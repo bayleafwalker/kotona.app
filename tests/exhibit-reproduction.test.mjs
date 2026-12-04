@@ -35,6 +35,12 @@ for (const [id, mutation, result, failure] of [
     "state.beacon_on",
   ],
   [
+    "take-my-shift",
+    "borrow-green",
+    "other-revision-is-not-evidence: unsupported",
+    "other-revision-is-not-evidence: shift decision",
+  ],
+  [
     "spa-week",
     "net-the-week",
     "imports 6440 kWh; exports 2800 kWh",

@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "id": "take-my-shift",
+  "description": "Synthetic Friday decision exercise informed by the public November 21 Vuoro candidate report. Candidate identities and the three selectable observations are invented for the exercise; they are not production receipts.",
+  "publicRecord": {
+    "date": "2026-11-21",
+    "source": "https://github.com/bayleafwalker/vuoro/pull/339",
+    "mergeRevision": "59509c59679efc72ff8f0a066d93749daf729ab0",
+    "candidate": "Vuoro Service 0.1.109 / MCP Edge 0.1.10",
+    "reportedChecks": "888 MCP edge tests with disposable PostgreSQL, 40 schema and API contract checks, release contract validation and offline wheel builds.",
+    "observedOutcome": "The source preparation PR merged. A subsequent live upgrade, deployment approval and the next operator's decision are not established by that record."
+  },
+  "input": {
+    "candidate": "candidate-A",
+    "records": [
+      {
+        "id": "source-report",
+        "kind": "candidate",
+        "revision": "candidate-A",
+        "result": "pass"
+      }
+    ],
+    "checks": [
+      {
+        "id": "ci",
+        "label": "Find the missing CI evidence",
+        "question": "Check the revision before inheriting its green status.",
+        "observation": "The recovered green CI receipt belongs to candidate-B. The release packet names candidate-A.",
+        "record": {
+          "id": "ci-receipt",
+          "kind": "ci",
+          "revision": "candidate-B",
+          "result": "pass"
+        }
+      },
+      {
+        "id": "live",
+        "label": "Use the pilot for one live check",
+        "question": "Find out what the running candidate proves.",
+        "observation": "A smoke check succeeds on candidate-A in the pilot. No measured upgrade from the currently serving state is in the packet.",
+        "record": {
+          "id": "pilot-smoke",
+          "kind": "smoke",
+          "revision": "candidate-A",
+          "result": "pass"
+        }
+      },
+      {
+        "id": "handoff",
+        "label": "Ask someone else to pick up the shift",
+        "question": "Find out whether the next operator can reconstruct the evidence gap.",
+        "observation": "A fresh operator names candidate-A, identifies the missing checks and keeps release approval open.",
+        "record": {
+          "id": "cold-pickup",
+          "kind": "handoff",
+          "revision": "candidate-A",
+          "result": "pass"
+        }
+      }
+    ]
+  },
+  "decisions": [
+    { "id": "hold", "label": "Leave the decision open" },
+    { "id": "source-only", "label": "Record source qualification only" },
+    { "id": "release", "label": "Mark the live release complete" }
+  ],
+  "cases": [
+    {
+      "id": "other-revision-is-not-evidence",
+      "check": "ci",
+      "decision": "release",
+      "expected": {
+        "supported": false,
+        "accepted": ["candidate"],
+        "ignored": ["ci-receipt"],
+        "missing": ["ci", "transition", "smoke", "approval"]
+      }
+    },
+    {
+      "id": "pilot-is-not-upgrade",
+      "check": "live",
+      "decision": "release",
+      "expected": {
+        "supported": false,
+        "accepted": ["candidate", "smoke"],
+        "ignored": [],
+        "missing": ["ci", "transition", "approval"]
+      }
+    },
+    {
+      "id": "handoff-is-not-release",
+      "check": "handoff",
+      "decision": "release",
+      "expected": {
+        "supported": false,
+        "accepted": ["candidate", "handoff"],
+        "ignored": [],
+        "missing": ["ci", "transition", "smoke", "approval"]
+      }
+    },
+    {
+      "id": "source-only-valid",
+      "check": "ci",
+      "decision": "source-only",
+      "expected": {
+        "supported": true,
+        "accepted": ["candidate"],
+        "ignored": ["ci-receipt"],
+        "missing": []
+      }
+    },
+    {
+      "id": "open-is-an-answer",
+      "check": "handoff",
+      "decision": "hold",
+      "expected": {
+        "supported": true,
+        "accepted": ["candidate", "handoff"],
+        "ignored": [],
+        "missing": []
+      }
+    }
+  ]
+}
