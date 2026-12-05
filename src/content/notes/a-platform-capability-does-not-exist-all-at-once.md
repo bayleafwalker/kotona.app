@@ -8,7 +8,11 @@ status: exploration
 lifecycle: current
 area: agent infrastructure
 published: 2026-08-16
-lastRevised: 2026-08-22
+lastRevised: 2026-12-05
+revisionSummary: >-
+  Stated that Outctl is retired as a frozen discovery artifact, separated what
+  was retired from what was kept, removed an untraced 95% reduction figure, and
+  compressed repeated defenses of the earlier project.
 projects:
   - vuoro
 relates:
@@ -31,8 +35,8 @@ tags:
   - project-history
 summary: >-
   Outctl began as an answer to tool results flooding model context. Programmatic
-  tool calling now moves that work into the harness, invalidating the original
-  product boundary while leaving a narrower durable-evidence question open.
+  tool calling now moves that work into the harness, which removed the original
+  product boundary. Outctl is retired; its measurements remain as evidence.
 explorePrompt: >-
   Use this note as one worked case of an infrastructure project meeting a
   platform capability that arrived while the project was being built. The
@@ -122,11 +126,9 @@ execute once
 -> preserve provenance
 ```
 
-This was not a strange architecture. It independently converged on part of the
-same topology vendors were building: intermediate data should be processed
-somewhere other than the model's ordinary conversation context.
-
-The important difference is where that processing belongs.
+It converged on part of the topology vendors were building: intermediate data
+should be processed somewhere other than the model's ordinary conversation
+context. The difference is where that processing belongs.
 
 Outctl placed it in an external command-evidence wrapper. PTC places ephemeral
 orchestration and filtering inside the model harness itself. Once that native
@@ -213,17 +215,12 @@ weak. The useful request is:
 Without the last part, a capability can be generally available and still be
 operationally imaginary.
 
-## Outctl was not a category error
-
-The discovery does not make the earlier work nonsensical.
+## What the Outctl work established
 
 Outctl reduced model-visible Kubernetes command output by about 84% in the clean
-direct-call comparisons. A later long-horizon pair reduced it by about 95%. It
-retained complete raw observations, provided deterministic retrieval, and forced
-the experiments to distinguish mechanism, diagnostic quality, economics and
-execution authority.
-
-Those results remain true about the implementation and the tested topology.
+direct-call comparisons. It retained complete raw observations, provided
+deterministic retrieval, and forced the experiments to distinguish mechanism,
+diagnostic quality, economics and execution authority.
 
 The work also exposed several things that a clean architectural sketch would not
 have:
@@ -240,9 +237,6 @@ The earlier note,
 [Measure the diagnosis, not only the transcript](/notes/measure-the-diagnosis-not-only-the-transcript/),
 remains a useful evaluation record for exactly that reason. The mechanism result
 survived more scrutiny than the product conclusion.
-
-Outctl also arrived at the right architectural instinct: do not make the model
-read every intermediate byte merely because a tool produced it.
 
 What it did not establish was exclusive product value. It proved the problem and
 one workable mechanism. It did not prove that the mechanism belonged in a new
@@ -323,8 +317,11 @@ code.
 
 ## The project decision
 
-Outctl should not continue as a general context-reduction wrapper or as a
-mandatory gateway in front of ordinary command execution.
+Outctl is retired. It does not continue as a general context-reduction wrapper
+or as a mandatory gateway in front of ordinary command execution. The repository
+remains as a
+[frozen discovery artifact](https://github.com/bayleafwalker/outctl/blob/1c2bb034204765cba891d080a3dc2df045e744d5/docs/DISCOVERY_KILL_2026-08-16.md),
+not a runtime anything depends on.
 
 The original rollout thesis is superseded:
 
@@ -347,14 +344,14 @@ Three decisions follow.
 parallel execution, generic filtering or default harness routing merely to
 recreate native PTC. Compression is a presentation policy, not the product.
 
-**Preserve the evidence and reusable edges.** The capture manifests,
-deterministic slices, sanitization policies, authority findings, conformance
-cases and A/B harnesses remain useful records. They should not be deleted merely
-because the product interpretation changed.
+**Keep the evidence, not the roadmap.** The capture manifests, deterministic
+slices, sanitization policies, authority findings, conformance cases and A/B
+harnesses stay in the frozen repository as historical controls. They should not
+be deleted merely because the product interpretation changed, and they are not a
+reason to resume feature work.
 
-**Require the residual scope to prove itself.** Outctl only earns continued
-implementation if it demonstrates something native PTC does not already own. The
-strongest candidate is a long-horizon evidence test:
+**Do not let the residual scope keep Outctl alive.** The part PTC does not
+obviously own is durable evidence. The strongest test for it is long-horizon:
 
 1. a native PTC program invokes several operational tools;
 2. complete observations receive stable external references;
@@ -364,28 +361,21 @@ strongest candidate is a long-horizon evidence test:
 6. it retrieves exact omitted evidence without rerunning the live operation;
 7. the execution identity, policy and provenance remain inspectable.
 
-If that can be implemented more simply as a runner capture adapter, tracing
-extension or ordinary artifact store, Outctl should not survive as a separate
-product.
+The discovery decision settled who would own that test if it is needed: a thin
+capture adapter at the harness boundary, feeding existing tracing and object
+storage, not Outctl. A project does not earn a life extension for correctly
+predicting its replacement.
 
-A project does not earn a life extension for correctly predicting its
-replacement.
-
-For now the honest status is **maintenance and architectural pivot**, not active
-rollout and not yet full archival. No more central integration work should
-proceed until the residual edge wins a concrete comparison.
+What happened to the question afterwards is in
+[The next Outctl experiment should not use Outctl](/notes/the-next-outctl-experiment-should-not-use-outctl/).
 
 ## Keep the notes that became wrong
 
 The older notes should not be silently deleted or rewritten until they appear
 clairvoyant.
 
-The direct-call measurements happened. The retrieval problems happened. The
-authority defect in the first harness happened. The conclusion that the
-mechanism deserved further study was reasonable under the execution topology
-that was visible at the time.
-
-What changed was the product boundary.
+The direct-call measurements, the retrieval problems and the authority defect in
+the first harness all happened. What changed was the product boundary.
 
 That is what the lifecycle metadata is for:
 
@@ -407,11 +397,10 @@ should remain current after revision. Its real subject is the binding between a
 general harness and a consequential environment. PTC makes that harness
 stronger. It does not remove the binding.
 
-The Outctl repository should state the pivot at the top rather than requiring a
-visitor to reconstruct it from experiment reports. Historical design and rollout
-documents should remain available with dated status notices. Current project
-pages should describe the narrowed direction and stop presenting an external
-context wrapper as missing infrastructure.
+The Outctl repository now states the decision at the top of its README rather
+than requiring a visitor to reconstruct it from experiment reports. Its design
+and rollout documents remain as historical context. No current project page
+presents an external context wrapper as missing infrastructure.
 
 The wrong notes are part of the evidence for the new one. Removing them would
 turn a useful correction into ordinary website gardening.
@@ -431,9 +420,8 @@ actually used the topology.
 
 Five months between experimental harness support and practical discovery is not
 long. Neither is five weeks between a named OpenAI release and a project
-decision. The fact that a vendor had already started shipping the answer does
-not make the exploration irrational. It makes the decommissioning decision
-time-sensitive.
+decision. A vendor already shipping the answer makes the decommissioning
+decision time-sensitive.
 
 The rule I would carry forward is:
 
@@ -444,20 +432,9 @@ The rule I would carry forward is:
 Then repeat the check while building. Frontier-agent infrastructure has a
 shorter architectural half-life than most of the systems around it.
 
-Outctl did not lose because the problem was imaginary. It lost the center
-because the platform implemented the right architecture.
-
 That native PTC invalidates Outctl's original hot-path necessity is the part of
 this I would defend hardest. Whether durable addressed evidence remains a
-separate problem is still open, and I doubt Outctl rather than a smaller runner
-capability is the thing that should own it.
-
-The next test is no longer another output-reduction pair. It is whether a
-cleared or compacted session can resume from explicit work state and externally
-addressed evidence produced through the native PTC path. If the answer is yes
-without Outctl's heavier architecture, more of Outctl should die.
-
-That would be a successful result.
+separate problem is still open, but it is no longer Outctl's question to answer.
 
 ## Sources and further study
 
