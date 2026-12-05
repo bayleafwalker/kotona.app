@@ -7,9 +7,9 @@ area: agent infrastructure
 published: 2026-08-17
 lastRevised: 2026-12-05
 revisionSummary: >-
-  Moved the chosen experiment and the conflicting dispatch decision ahead of the
-  product detail, moved per-candidate detail after the comparison, and pinned
-  the adoption-deciding product claims to the versions and docs revisions read.
+  Moved the chosen experiment and the dispatch-decision conflict ahead of the
+  product detail, pinned product claims to the versions read, and added dated
+  PgQueuer and DBOS spike results.
 projects:
   - vuoro
 relates:
@@ -295,6 +295,74 @@ proves desirable on its own terms. Windmill is the comparison to revisit if the
 need grows from agent execution into a wider internal automation platform.
 Temporal remains the mature reference. Restate remains the architecture worth
 watching.
+
+## Spike results, 2026-12-05
+
+I ran both spikes as small prototypes, not as a port of ActionQ. The question
+they had to answer was the one the ratified clause below turns on: if the
+runtime owns claim and retry, can delivery failures ever produce a settlement
+the acceptance side should not have accepted? Everything ran on one machine
+against a disposable PostgreSQL 16.16 instance: PgQueuer 2.3.1 and DBOS 3.7.0
+from PyPI. These are newer than the PgQueuer 1.3.2 documentation the candidate
+section below cites. Around each runtime sat the same three stand-in tables. An
+authority table gives each work item a current grant: an epoch plus the runner
+it is bound to. An effect log records every time the external effect ran. A
+settlement table accepts a result only when its epoch and runner match the
+current grant and nothing has been accepted for that item yet. Each fault ran
+three times, with a 4-second PgQueuer heartbeat timeout.
+
+PgQueuer, with every delivery asking the authority table for a new epoch:
+
+| Fault                                        | External effects  | Accepted settlements | Notes                                                    |
+| -------------------------------------------- | ----------------- | -------------------- | -------------------------------------------------------- |
+| Worker killed after taking delivery          | 1                 | 1 (new epoch)        | re-delivered after 3.9–4.0 s, i.e. the heartbeat timeout |
+| Response lost after the effect, keyed effect | 1                 | 1                    |                                                          |
+| Response lost after the effect, blind effect | 2                 | 1                    | the effect ran twice                                     |
+| Worker paused past the timeout, then resumed | 1 keyed / 2 blind | 1                    | two live deliveries; stale settlement rejected           |
+| Wrong runner identity, replayed settlement   | —                 | unchanged            | 2/2 rejected; 18/18 replays recorded as duplicates       |
+| Worker code changed between deliveries       | 1                 | 1                    | PgQueuer recorded no version; only my grant table did    |
+
+The paused-worker case is where the spike earned its cost. PgQueuer's own
+bookkeeping fences correctly: the stale worker's completion of the queue row did
+nothing, because the row now belonged to another queue manager. Nothing outside
+the queue is fenced. When the paused worker resumed before its replacement
+finished, it ran the external effect under its superseded epoch, and its
+settlement was rejected. The replacement's idempotency check then saw the effect
+already present and skipped its own, so the accepted settlement (epoch 2)
+vouched for an effect performed by epoch 1. All three runs did this. An
+idempotency key keeps the effect from running twice. It does not tell you which
+attempt ran it.
+
+DBOS, with the attempt as a workflow of three steps (bind grant, effect,
+settle):
+
+| Fault                                                 | External effects | Result                                                                  |
+| ----------------------------------------------------- | ---------------- | ----------------------------------------------------------------------- |
+| Crash inside the effect step, before its checkpoint   | 2                | step re-ran on recovery; one settlement                                 |
+| Crash after the effect step's checkpoint              | 1                | recovery resumed at settle                                              |
+| Crash after binding the grant                         | 1                | settlement accepted under the dead process's runner identity            |
+| Recovery attempted under a different app version      | 0                | workflow left pending; the original version later finished it           |
+| Process paused, second process recovers same workflow | 2                | DBOS detected the lost ownership at the next checkpoint; one settlement |
+
+Version-tagged recovery behaved as documented. The bind result is the larger
+finding. DBOS replays a checkpointed step's output, so a grant bound to a runner
+process passes from the dead process to whichever process recovers the workflow.
+Under DBOS the attempt's identity is the workflow ID. Anything I want fenced per
+runner has to be re-acquired outside a step, or bound to the workflow instead.
+
+What this settles is narrow. The delivery/authority distinction survived: no
+fault in either runtime got a stale or wrong attempt's settlement accepted,
+provided the acceptance side checked an epoch minted on every delivery. It did
+not make claim disappear. The part of ActionQ's claim that matters comes back as
+that fencing epoch, and it has to be checked at the effect boundary as well as
+at settlement. Without that, accepted evidence can describe work a superseded
+attempt did. That is evidence on the clause below, not a revision of it.
+
+What it does not establish: these were toy runners and stand-in tables, not
+ActionQ's contracts or code; it was one host with no network partition, three
+runs per fault, and fault timing driven by signals; it says nothing about load,
+Hatchet, or the other candidates; and ActionQ's own behaviour under the same
+faults was not measured for comparison.
 
 ## A ratified decision already disagrees with part of this
 
