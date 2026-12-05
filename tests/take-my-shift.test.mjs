@@ -79,5 +79,9 @@ test("a narrower claim exports open release checks and the historical limit", ()
     /Open release checks:\n- CI for the candidate revision\n- Upgrade from the serving state\n- Pilot smoke check\n- Recorded deployment approval/,
   );
   assert.match(handoff, /Excluded receipts: ci-receipt/);
+  assert.match(
+    handoff,
+    /Merge revision: 59509c59679efc72ff8f0a066d93749daf729ab0/,
+  );
   assert.match(handoff, /Historical limit: The source preparation PR merged/);
 });

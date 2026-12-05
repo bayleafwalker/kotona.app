@@ -64,6 +64,7 @@ export function formatShiftHandoff(fixture, checkId, decision) {
     "# Take my shift — exercise handoff",
     "Synthetic exercise; no production system was contacted.",
     `Public source report: ${fixture.publicRecord.source}`,
+    `Merge revision: ${fixture.publicRecord.mergeRevision}`,
     `Selected check: ${check.label}\nSynthetic observation: ${check.observation}`,
     `Decision: ${decisionLabel}\nEvidence assessment: ${result.supported ? "supported" : "unsupported"}`,
     `Recorded evidence in the exercise:\n${formatList(result.accepted)}`,

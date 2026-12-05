@@ -56,6 +56,8 @@ half an hour left and a choice about what to hand over to the next person.
 
 On November 21, 2026,
 [Vuoro's public source preparation PR](https://github.com/bayleafwalker/vuoro/pull/339)
+(merged as
+[`59509c5`](https://github.com/bayleafwalker/vuoro/commit/59509c59679efc72ff8f0a066d93749daf729ab0))
 reported offline wheel builds, 888 MCP edge tests with disposable PostgreSQL, 40
 schema and API contract checks and release contract validation. The source PR
 merged. There's enough evidence there to make a real decision interesting.
@@ -72,7 +74,7 @@ leave a claim someone else can pick up.
 A different release
 [passed its qualification and failed at startup](/notes/the-candidate-passed-the-upgrade-did-not/).
 That is an actual August 2026 incident. The old pod stayed ready, the rollback
-landed six minutes after the upgrade, and no migration ran. The checks had
+was merged six minutes after the upgrade, and no migration ran. The checks had
 established compatibility with a target state. They had not established the
 transition from the state actually serving.
 

@@ -27,13 +27,22 @@ import {
     <p><strong>{fixture.publicRecord.candidate}</strong></p>
     <p>{fixture.publicRecord.reportedChecks}</p>
     <a href={fixture.publicRecord.source}>Read the public source report ↗</a>
+    <a
+      href={`https://github.com/bayleafwalker/vuoro/commit/${fixture.publicRecord.mergeRevision}`}
+      >Merge revision {fixture.publicRecord.mergeRevision.slice(0, 7)} ↗</a
+    >
   </div>
   <fieldset class="shift-checks">
     <legend>Spend your last half hour on…</legend>
     {
       fixture.input.checks.map((check) => (
         <label class="shift-choice">
-          <input type="radio" name="shift-check" value={check.id} />
+          <input
+            type="radio"
+            name="shift-check"
+            value={check.id}
+            autocomplete="off"
+          />
           <span>
             <>
               <strong>{check.label}</strong>
@@ -72,7 +81,12 @@ import {
     {
       fixture.decisions.map((decision) => (
         <label class="shift-choice">
-          <input type="radio" name="shift-decision" value={decision.id} />
+          <input
+            type="radio"
+            name="shift-decision"
+            value={decision.id}
+            autocomplete="off"
+          />
           <span>{decision.label}</span>
         </label>
       ))
@@ -173,7 +187,8 @@ import {
       }
       const ignored = root.querySelector<HTMLElement>("[data-shift-ignored]")!;
       ignored.hidden = result.ignored.length === 0;
-      ignored.textContent = "Excluded receipt: different candidate revision.";
+      ignored.textContent =
+        "Excluded receipt: not a passing result for this candidate.";
       root.querySelector<HTMLElement>("[data-shift-pickup]")!.hidden =
         !result.accepted.includes("handoff");
       clearDecision();
