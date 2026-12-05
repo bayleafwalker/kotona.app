@@ -177,10 +177,10 @@ worried that deleting the server's deployment directory, with `prune: true`,
 would delete the workload as a side effect of a source cleanup.
 
 The opposite happened. When the gates were measured on 1 September, the
-directory and its Kustomization were gone, but the Deployment was still running
-and was 116 days old. Pruning removes what a live Kustomization owns. Removing
-the Kustomization removed the owner, and the objects were abandoned. Nothing
-reported this, because there was no longer a source of truth to compare against.
+directory and its Kustomization were gone, but the Deployment was still running.
+Pruning removes what a live Kustomization owns. Removing the Kustomization
+removed the owner, and the objects were abandoned. Nothing reported this,
+because there was no longer a source of truth to compare against.
 
 It was deleted that day after three checks: a cluster-wide sweep found only the
 Deployment, its Service and one ConfigMap; the one plausible consumer reached
