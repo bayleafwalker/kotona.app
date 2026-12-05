@@ -5,7 +5,11 @@ status: guiding
 lifecycle: current
 area: software assurance
 published: 2026-07-20
-lastRevised: 2026-08-08
+lastRevised: 2026-12-05
+revisionSummary: >-
+  Added a worked claim-argument-evidence case from a failed Vuoro release,
+  showing an unstated assumption, the counterexample that broke it, and the
+  narrower claim that replaced it.
 projects:
   - vuoro
 relates:
@@ -13,6 +17,7 @@ relates:
   - the-agent-is-not-the-application
   - the-work-between-the-ticket-and-the-agent
   - derived-status-is-earned
+  - the-candidate-passed-the-upgrade-did-not
 tags:
   - assurance
   - agents
@@ -201,6 +206,77 @@ Prevention will remain incomplete. Recovery therefore belongs in the design:
 
 An agent should not be able to grant itself a permission, redefine a failed
 check, or hide the information needed to undo its action.
+
+## One claim, worked through
+
+The first sources on the route are enough to write a small assurance case. This
+one comes from a
+[failed Vuoro release](/notes/the-candidate-passed-the-upgrade-did-not/). It is
+a release rather than an agent's change, but the opening question is the same:
+the work reported success, and I had to decide whether that result could be
+used.
+
+On 2026-08-02 a pull request pinned Vuoro `v0.1.33` into the `vuoro-shared`
+deployment. Written out, its gates amounted to this case:
+
+```text
+Claim C1     Image sha256:b980c34e... can replace the running image
+             in vuoro-shared.
+Context      The pull request changes only the image pin: no migration,
+             replica, producer or sentinel change.
+Argument     The image is the one built from the tagged source, its
+             configuration renders and validates, and it passed review.
+Evidence     E1  SLSA provenance, SPDX SBOM and attestation verified
+                 against the exact source and tag
+             E2  full validation, Kustomize renders, preflight harness,
+                 client dry-run
+             E3  tests against disposable databases built at schema
+                 version 6
+             E4  independent review
+Assumption   A1  (unstated) the test databases represent the state the
+                 image will start against
+```
+
+All of that evidence was valid. E1 is provenance: it shows where the image came
+from, not that it can run here. E2 and E3 verify the image against a specified
+state. Nothing validated it against the state production was actually in.
+
+The counterexample arrived six minutes after deployment. Production still had
+work schema 5 and execution schema 3, and the new pod refused to start with
+`CompositionError: runtime compatibility failed for: work, execution`. A1 was
+false, and C1 had rested on it. The old pod kept serving and an image-only
+rollback restored the previous digest: the recovery controls did their job where
+the argument had not.
+
+The replacement case narrows the claim and names the starting state:
+
+```text
+Claim C2     The image is ready without running DDL against the live
+             schemas plus a staged additive bridge, stays ready after a
+             restart, is ready after migration, and fails closed when
+             the capability grant is missing.
+Context      S0  live: work 5, execution 3
+             S1  additive maintenance bridge staged
+Evidence     E5  four-state matrix with fixtures created inside the
+                 image from its shipped adapter releases, run against
+                 the published digest
+             E6  the same matrix rerun after a later adapter release
+                 repinned the image
+Assumption   A2  the S0 fixture matches the live ledgers' versions
+Counter-     work 6 without the marker grant: expected to fail closed,
+example      and did, with InsufficientPrivilege on
+             sprintctl_schema_capability
+```
+
+The deliberate counterexample paid for itself. Its failure showed that the
+migration had to grant `SELECT` on the capability table in the same transaction
+that creates it.
+
+C2 is still a claim about disposable databases. The end-to-end walk in
+production was a separate gate, recorded as open on 8 August and completed later
+that month. Studying the early sources did not produce any new evidence here.
+What it changes is that A1 gets written down before deployment, where a matrix
+row can test it.
 
 ## AI-specific work worth following
 
