@@ -1,0 +1,392 @@
+---
+import fixture from "../data/exhibits/take-my-shift.json";
+import {
+  evidenceLabels,
+  releaseRequirements,
+} from "../lib/exhibits/take-my-shift.js";
+---
+
+<section
+  class="exhibit shift"
+  id="exhibit"
+  data-shift
+  aria-labelledby="shift-title"
+>
+  <div class="shift-slip">
+    <p class="exhibit-kicker">Friday / handoff exercise</p>
+    <div class="shift-clock" aria-label="Thirty simulated minutes available">
+      00:30
+    </div>
+  </div>
+  <h2 id="shift-title">You've got time for one more check.</h2>
+  <p class="shift-context">
+    Candidate qualification reported. Live release outcome unknown.
+  </p>
+  <div class="shift-baseline">
+    <p class="shift-label">On the desk</p>
+    <p><strong>{fixture.publicRecord.candidate}</strong></p>
+    <p>{fixture.publicRecord.reportedChecks}</p>
+    <a href={fixture.publicRecord.source}>Read the public source report ↗</a>
+    <a
+      href={`https://github.com/bayleafwalker/vuoro/commit/${fixture.publicRecord.mergeRevision}`}
+      >Merge revision {fixture.publicRecord.mergeRevision.slice(0, 7)} ↗</a
+    >
+  </div>
+  <fieldset class="shift-checks">
+    <legend>Spend your last half hour on…</legend>
+    {
+      fixture.input.checks.map((check) => (
+        <label class="shift-choice">
+          <input
+            type="radio"
+            name="shift-check"
+            value={check.id}
+            autocomplete="off"
+          />
+          <span>
+            <>
+              <strong>{check.label}</strong>
+              <small>{check.question}</small>
+            </>
+          </span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <button type="button" data-shift-spend disabled>Spend the half hour</button>
+  <div
+    class="shift-receipt"
+    data-shift-receipt
+    hidden
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    <p class="shift-label">Synthetic observation · 00:00 remaining</p>
+    <p data-shift-observation></p>
+    <ul class="shift-evidence" aria-label="Evidence available for this shift">
+      {
+        releaseRequirements.map((kind) => (
+          <li data-evidence={kind}>
+            <span>{evidenceLabels[kind as keyof typeof evidenceLabels]}</span>
+            <span data-evidence-status>Open</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p data-shift-ignored hidden></p>
+    <p data-shift-pickup hidden>Cold handoff pickup: passed.</p>
+  </div>
+  <fieldset class="shift-decisions" data-shift-decisions hidden>
+    <legend>What do you leave in the handoff?</legend>
+    {
+      fixture.decisions.map((decision) => (
+        <label class="shift-choice">
+          <input
+            type="radio"
+            name="shift-decision"
+            value={decision.id}
+            autocomplete="off"
+          />
+          <span>{decision.label}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <div class="shift-actions">
+    <button type="button" data-shift-reveal disabled
+      >Open the historical record</button
+    >
+    <button type="button" data-shift-reset hidden>Take the shift again</button>
+  </div>
+  <div
+    class="shift-envelope"
+    data-shift-envelope
+    hidden
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    <p class="shift-label">Your handoff</p>
+    <h3 data-shift-verdict></h3>
+    <p data-shift-explanation></p>
+    <p class="shift-label">Where the public record ends</p>
+    <p>{fixture.publicRecord.observedOutcome}</p>
+    <p>
+      There is an earlier record of a <a
+        href="/notes/the-candidate-passed-the-upgrade-did-not/"
+        >candidate passing its tests and failing the upgrade</a
+      >. It explains why the transition is a separate check.
+    </p>
+    <button type="button" data-shift-download>Download my handoff</button>
+    <a href="/exhibits/take-my-shift/fixtures.json" download
+      >Take the exercise packet with you (JSON)</a
+    >
+  </div>
+  <noscript
+    ><p>
+      JavaScript enables the exercise. The public candidate evidence and its
+      limits are described in the note and fixture data.
+    </p></noscript
+  >
+</section>
+
+<script>
+  import fixture from "../data/exhibits/take-my-shift.json";
+  import {
+    assessDecision,
+    evidenceLabels,
+    formatShiftHandoff,
+    inspectShift,
+  } from "../lib/exhibits/take-my-shift.js";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-shift]")) {
+    const receipt = root.querySelector<HTMLElement>("[data-shift-receipt]")!;
+    const decisions = root.querySelector<HTMLFieldSetElement>(
+      "[data-shift-decisions]",
+    )!;
+    const spend = root.querySelector<HTMLButtonElement>("[data-shift-spend]")!;
+    const reveal = root.querySelector<HTMLButtonElement>(
+      "[data-shift-reveal]",
+    )!;
+    const reset = root.querySelector<HTMLButtonElement>("[data-shift-reset]")!;
+    const envelope = root.querySelector<HTMLElement>("[data-shift-envelope]")!;
+    const checks =
+      root.querySelectorAll<HTMLInputElement>("[name=shift-check]");
+    const choices = root.querySelectorAll<HTMLInputElement>(
+      "[name=shift-decision]",
+    );
+    const clock = root.querySelector<HTMLElement>(".shift-clock")!;
+    const text = (selector: string, value: string) => {
+      root.querySelector<HTMLElement>(selector)!.textContent = value;
+    };
+    const selected = (name: string) =>
+      root.querySelector<HTMLInputElement>(`[name=${name}]:checked`)?.value;
+    function clearDecision() {
+      for (const choice of choices) choice.checked = false;
+      reveal.disabled = true;
+      envelope.hidden = true;
+    }
+    for (const option of checks) {
+      option.addEventListener("change", () => {
+        spend.disabled = false;
+      });
+    }
+    spend.addEventListener("click", () => {
+      const selectedCheck = selected("shift-check");
+      if (!selectedCheck) return;
+      const result = inspectShift(fixture.input, selectedCheck);
+      spend.hidden = true;
+      for (const check of checks) check.disabled = true;
+      clock.textContent = "00:00";
+      clock.setAttribute("aria-label", "No simulated minutes remaining");
+      text("[data-shift-observation]", result.check.observation);
+      for (const row of root.querySelectorAll<HTMLElement>("[data-evidence]")) {
+        const valid = result.accepted.includes(row.dataset.evidence ?? "");
+        row.dataset.accepted = String(valid);
+        row.querySelector<HTMLElement>("[data-evidence-status]")!.textContent =
+          valid ? "Recorded" : "Open";
+      }
+      const ignored = root.querySelector<HTMLElement>("[data-shift-ignored]")!;
+      ignored.hidden = result.ignored.length === 0;
+      ignored.textContent =
+        "Excluded receipt: not a passing result for this candidate.";
+      root.querySelector<HTMLElement>("[data-shift-pickup]")!.hidden =
+        !result.accepted.includes("handoff");
+      clearDecision();
+      receipt.hidden = false;
+      decisions.hidden = false;
+      reset.hidden = false;
+      choices[0]?.focus();
+    });
+    for (const choice of choices) {
+      choice.addEventListener("change", () => {
+        reveal.disabled = false;
+        envelope.hidden = true;
+      });
+    }
+    reveal.addEventListener("click", () => {
+      const check = selected("shift-check");
+      const decision = selected("shift-decision");
+      if (!check || !decision) return;
+      const result = assessDecision(fixture.input, check, decision);
+      text(
+        "[data-shift-verdict]",
+        result.supported
+          ? "Supported by the packet."
+          : "The packet cannot support that claim.",
+      );
+      text(
+        "[data-shift-explanation]",
+        result.supported
+          ? "Your claim stays within the evidence available to the next operator."
+          : `Still missing: ${result.missing.map((kind: string) => evidenceLabels[kind as keyof typeof evidenceLabels]).join(", ")}.`,
+      );
+      envelope.hidden = false;
+    });
+    root
+      .querySelector<HTMLButtonElement>("[data-shift-download]")!
+      .addEventListener("click", () => {
+        const check = selected("shift-check");
+        const decision = selected("shift-decision");
+        if (!check || !decision) return;
+        const file = new Blob([formatShiftHandoff(fixture, check, decision)], {
+          type: "text/markdown;charset=utf-8",
+        });
+        const url = URL.createObjectURL(file);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "my-shift.md";
+        root.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+    reset.addEventListener("click", () => {
+      for (const check of checks) {
+        check.checked = false;
+        check.disabled = false;
+      }
+      spend.disabled = true;
+      spend.hidden = false;
+      receipt.hidden = true;
+      decisions.hidden = true;
+      reset.hidden = true;
+      clock.textContent = "00:30";
+      clock.setAttribute("aria-label", "Thirty simulated minutes available");
+      clearDecision();
+      checks[0]?.focus();
+    });
+    root.dataset.initialized = "true";
+  }
+</script>
+
+<style>
+  .shift {
+    padding: clamp(1rem, 3vw, 1.6rem);
+  }
+  .shift-slip {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .shift-clock {
+    font: 600 1.6rem var(--font-mono);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .shift h2 {
+    margin: 0.4rem 0;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+  }
+  .shift-context {
+    color: var(--muted);
+    margin-block: 0.3rem 1.2rem;
+  }
+  .shift-baseline,
+  .shift-receipt,
+  .shift-envelope {
+    border: 1px solid var(--line-strong);
+    padding: 0.9rem 1rem;
+    background: var(--bg-strong);
+  }
+  .shift-label {
+    margin: 0 0 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font: 600 0.7rem var(--font-mono);
+    color: var(--muted);
+  }
+  .shift-receipt {
+    margin-top: 1rem;
+  }
+  .shift-baseline p,
+  .shift-receipt p,
+  .shift-envelope p {
+    margin-block: 0.45rem;
+  }
+  fieldset {
+    padding: 0;
+    border: 0;
+    margin: 1.25rem 0;
+    min-width: 0;
+  }
+  legend {
+    font-weight: 600;
+    padding: 0 0 0.6rem;
+  }
+  .shift-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.8rem;
+    margin: 0.4rem 0;
+    border: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .shift-choice:has(:checked) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 9%, var(--bg-strong));
+  }
+  .shift-choice:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .shift-choice input {
+    margin-top: 0.23rem;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+  .shift-choice small {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .shift-evidence {
+    padding: 0;
+    list-style: none;
+    margin: 0.9rem 0;
+    font-size: 0.86rem;
+  }
+  .shift-evidence li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6rem;
+    border-top: 1px solid var(--line);
+    margin: 0;
+    padding: 0.45rem 0;
+  }
+  .shift-evidence [data-evidence-status] {
+    flex: none;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+  .shift-evidence [data-accepted="true"] [data-evidence-status] {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .shift-actions {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin: 1rem 0;
+  }
+  .shift-envelope {
+    border-left: 4px solid var(--accent);
+  }
+  .shift-envelope button {
+    display: block;
+    margin: 1rem 0 0.6rem;
+  }
+  .shift-envelope h3 {
+    margin: 0.5rem 0;
+    font-size: 1.35rem;
+  }
+  .shift-envelope .shift-label:not(:first-child) {
+    margin-top: 1.3rem;
+  }
+  .shift [hidden] {
+    display: none !important;
+  }
+</style>

@@ -2,7 +2,9 @@
 import { buildRevision } from "../build";
 import trace from "../data/exhibits/decimal-iron-replay.json";
 
-type Props = { id: "three-clocks" | "decimal-iron-replay" | "spa-week" };
+type Props = {
+  id: "three-clocks" | "decimal-iron-replay" | "spa-week" | "take-my-shift";
+};
 const { id } = Astro.props;
 const recipes = {
   "three-clocks": {
@@ -22,6 +24,15 @@ const recipes = {
     rejection:
       "The mutation switches off the recorded beacon while retaining the assertion that observed it on. The command must exit 1 and identify state.beacon_on. This challenges the trace checker; it does not rerun the payment machine.",
     browser: "decimal-iron-replay",
+  },
+  "take-my-shift": {
+    note: "take-my-shift",
+    mutation: "borrow-green",
+    expected:
+      "Five independent decision cases agree. A green CI receipt for another candidate is excluded; a smoke check leaves the transition and approval open; holding the decision open after a cold pickup is supported.",
+    rejection:
+      "The mutation relabels the wrong-revision CI receipt as belonging to the candidate. The unchanged fixture must reject the borrowed evidence. The command exits 1 at other-revision-is-not-evidence.",
+    browser: "take-my-shift",
   },
   "spa-week": {
     note: "size-the-spa-to-the-river",

@@ -12,11 +12,13 @@ import {
   projectReplay,
 } from "../src/lib/exhibits/decimal-iron-replay.js";
 import { balanceWeek } from "../src/lib/exhibits/spa-week.js";
+import { assessDecision } from "../src/lib/exhibits/take-my-shift.js";
 
 const mutations = {
   "three-clocks": "wrong-parser",
   "decimal-iron-replay": "hide-beacon",
   "spa-week": "net-the-week",
+  "take-my-shift": "borrow-green",
 };
 const [id, flag, mutation, ...extra] = process.argv.slice(2);
 
@@ -30,6 +32,11 @@ function expectedMutationRejection(error) {
     );
   }
   if (error.code !== "ERR_ASSERTION") return false;
+  if (mutation === "borrow-green") {
+    return error.message.startsWith(
+      "other-revision-is-not-evidence: shift decision",
+    );
+  }
   const expectedCase =
     mutation === "wrong-parser"
       ? "published-corrected-recomputation: total in EUR cents"
@@ -43,7 +50,7 @@ if (
   (flag !== undefined && (flag !== "--mutation" || mutation !== mutations[id]))
 ) {
   process.stderr.write(
-    "Usage: node scripts/reproduce-exhibit.mjs <three-clocks|decimal-iron-replay|spa-week> [--mutation <wrong-parser|hide-beacon|net-the-week>]\n" +
+    "Usage: node scripts/reproduce-exhibit.mjs <three-clocks|decimal-iron-replay|spa-week|take-my-shift> [--mutation <wrong-parser|hide-beacon|net-the-week|borrow-green>]\n" +
       "Use the mutation for that exhibit only. Normal checks exit 0; a detected disagreement exits 1; usage errors exit 2; an escaped mutation or execution error exits 3.\n",
   );
   process.exitCode = 2;
@@ -134,6 +141,24 @@ if (
         `Fresh reconciliation: ${reconciled.scopes[1].difference}; beacon ${reconciled.beaconOn ? "ON" : "OFF"}`,
       );
       passMessage = `PASS decimal-iron-replay: ${fixture.scenarios.length} recorded scenarios checked; Python was not executed`;
+    } else if (id === "take-my-shift") {
+      if (mutation === "borrow-green") {
+        fixture.input.checks.find(
+          (check) => check.id === "ci",
+        ).record.revision = fixture.input.candidate;
+      }
+      for (const entry of fixture.cases) {
+        const result = assessDecision(
+          fixture.input,
+          entry.check,
+          entry.decision,
+        );
+        assert.deepEqual(result, entry.expected, `${entry.id}: shift decision`);
+        report(
+          `${entry.id}: ${result.supported ? "supported" : "unsupported"}`,
+        );
+      }
+      passMessage = `PASS take-my-shift: ${fixture.cases.length} independent decisions checked`;
     } else {
       for (const mode of ["average", "hourly"]) {
         const result = balanceWeek(

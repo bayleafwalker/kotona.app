@@ -1,0 +1,110 @@
+---
+title: Take my shift
+seoTitle: Take my shift — a Friday release decision
+role: exhibit
+status: guiding
+lifecycle: current
+area: release engineering
+published: 2026-12-04
+lastRevised: 2026-12-04
+projects:
+  - vuoro
+relates:
+  - the-candidate-passed-the-upgrade-did-not
+  - the-second-operator-is-the-test
+  - the-workshop-is-learning-my-accent
+tags:
+  - release-engineering
+  - verification
+  - handoff
+summary: >-
+  Spend the last half hour of a fictional Friday on one check and leave a
+  release decision for the next operator. A public Vuoro candidate report
+  supplies the premise; the exercise preserves what its evidence does not
+  establish.
+explorePrompt: >-
+  Choose a real handoff in a system you maintain where a decision remains open
+  and someone else could inherit the work. The worked exercise gave the next
+  operator a reported candidate qualification and time for only one additional
+  observation. A green receipt for a different revision was excluded, a pilot
+  smoke check could not establish a state transition, and a successful cold
+  pickup did not supply deployment approval. Holding a decision open and
+  recording a narrower source claim were legitimate outcomes. Its release
+  requirements were deliberately synthetic. Apply the distinction to your actual
+  system: identify what candidate identity means, the scope of each receipt,
+  relevant starting state, required authority and whether those conditions can
+  be observed at all. Challenge the exercise where a single additional check
+  really could settle the decision or where another operator cannot reproduce
+  the evidence. Produce a short handoff packet with known and unknown claims,
+  three competing next observations, and an independent rule that rejects at
+  least one plausible overclaim. Retain missing historical outcomes as missing.
+exhibit:
+  id: take-my-shift
+  implementation: src/lib/exhibits/take-my-shift.js
+  fixtures: src/data/exhibits/take-my-shift.json
+  presentation: src/components/TakeMyShift.astro
+  tests:
+    - tests/take-my-shift.test.mjs
+    - tests/browser/take-my-shift.spec.mjs
+---
+
+import TakeMyShift from "../../components/TakeMyShift.astro";
+import ReproduceExhibit from "../../components/ReproduceExhibit.astro";
+
+It's Friday evening. A release candidate has passed its package checks. You have
+half an hour left and a choice about what to hand over to the next person.
+
+On November 21, 2026,
+[Vuoro's public source preparation PR](https://github.com/bayleafwalker/vuoro/pull/339)
+(merged as
+[`59509c5`](https://github.com/bayleafwalker/vuoro/commit/59509c59679efc72ff8f0a066d93749daf729ab0))
+reported offline wheel builds, 888 MCP edge tests with disposable PostgreSQL, 40
+schema and API contract checks and release contract validation. The source PR
+merged. There's enough evidence there to make a real decision interesting.
+
+The shift below is a synthetic exercise built from that public starting point.
+The candidate identities and all three observations you can make are invented.
+No production service is contacted. Spend your half hour on one of them, then
+leave a claim someone else can pick up.
+
+<TakeMyShift />
+
+## The awkward part
+
+A different release
+[passed its qualification and failed at startup](/notes/the-candidate-passed-the-upgrade-did-not/).
+That is an actual August 2026 incident. The old pod stayed ready, the rollback
+was merged six minutes after the upgrade, and no migration ran. The checks had
+established compatibility with a target state. They had not established the
+transition from the state actually serving.
+
+The November public source report is a useful artifact of its own. It cannot
+settle which checks ran in a later environment, nor can it tell us what the next
+operator chose. The available public record stops there for this exercise. There
+is no invented Monday morning in the sealed envelope.
+
+I would rather hand over three precise unknowns than leave someone a cheerful
+sentence saying the release is done. It matters just as much if that someone is
+me, on Monday, having apparently forgotten the last useful part of Friday.
+
+## What the checks establish
+
+The browser and the unit tests use the same decision function. Each selectable
+observation adds one synthetic receipt. A receipt for the wrong candidate is
+excluded, a passing smoke check does not fill the transition requirement, and a
+successful pickup counts as pickup evidence. The release decision additionally
+requires a matching CI receipt, transition, smoke check and approval in this
+fixture. Holding the decision open or recording only the candidate qualification
+report remains supported. These are the exercise's evidence requirements, not a
+claim about the configuration of an actual release gate.
+
+The negative control changes the revision on the recovered CI receipt; the
+unchanged independent assertion must reject the resulting borrowed evidence. A
+complete set of matching fictional receipts can support the release claim, so
+the implementation is not merely a button that always says no.
+
+## Reproduce the exercise
+
+<ReproduceExhibit id="take-my-shift" />
+
+[Back to the workshop](/workshop/).
