@@ -5,7 +5,11 @@ status: exploration
 lifecycle: current
 area: agent workflow
 published: 2026-08-17
-lastRevised: 2026-08-22
+lastRevised: 2026-12-05
+revisionSummary: >-
+  Replaced the ladder of stronger evidence with a claim-by-observation matrix
+  that names what each layer does not observe, including a genuine receipt that
+  misses an intent error.
 projects:
   - vuoro
 relates:
@@ -33,23 +37,22 @@ explorePrompt: >-
   produces a correction, extension, or authorization at all? This instantiation
   names five observation layers — human-visible supervision, agent-declared
   state, execution observability, external effects, long-horizon consequences —
-  and argues each answers a different question with different evidentiary
-  weight, from a claim that must be externally reconstructed to a receipt that
-  settles what actually happened. Its constraints are a single operator,
-  sessions with real diffs and artifacts to reconstruct against, and only two
-  directly evidenced failure cases: a weak human assent later filed as a
-  ratified architectural decision, and a self-report that an external
-  reconstructor could reproduce without having been the model. Apply the
-  question to a system you actually supervise. Name which of the five layers you
-  can currently observe at all, which observations could support a
-  discriminating claim (declared scope diverged from touched scope, a stuck
-  retry loop, a crossed authority boundary) rather than raw collection, and
-  which links from observation to policy consequence you would trust enough to
-  automate versus keep manual. Say where your constraints diverge from a
-  single-operator setting — multiple reviewers, no artifact trail, regulated
-  change control — and which conclusions stop holding there. Produce a short
-  observation-to-policy inventory naming what you can check today, not a
-  restatement of the five-layer model.
+  and argues each answers a different question: a declared claim must be
+  externally reconstructed, and a receipt settles what ran without showing
+  whether it matched intent. Its constraints are a single operator, sessions
+  with real diffs and artifacts to reconstruct against, and only two directly
+  evidenced failure cases: a weak human assent later filed as a ratified
+  architectural decision, and a self-report that an external reconstructor could
+  reproduce without having been the model. Apply the question to a system you
+  actually supervise. Name which of the five layers you can currently observe at
+  all, which observations could support a discriminating claim (declared scope
+  diverged from touched scope, a stuck retry loop, a crossed authority boundary)
+  rather than raw collection, and which links from observation to policy
+  consequence you would trust enough to automate versus keep manual. Say where
+  your constraints diverge from a single-operator setting — multiple reviewers,
+  no artifact trail, regulated change control — and which conclusions stop
+  holding there. Produce a short observation-to-policy inventory naming what you
+  can check today, not a restatement of the five-layer model.
 ---
 
 I had a rule I trusted: judge an agent by the next thing I have to tell it. A
@@ -111,22 +114,17 @@ what it actually touched, what state it left behind, what that state becomes
 later — is a separate observation, and each kind needs its own evidentiary
 weight before it can drive a decision.
 
-Laid out as a path rather than a single check:
+Laid out as claims, each layer is an observation that can support one kind of
+claim and leaves something else unobserved:
 
-```text
-human-visible supervision      correction / extension / authorization
-        v
-agent-declared state           intent, scope, confidence, claimed influences
-        v
-execution observability        context used, tools invoked, branches taken,
-                                retries, evidence retrieved, state touched
-        v
-external effects                repository state, target receipts,
-                                runtime state, reconciled records
-        v
-long-horizon consequences      architectural drift, product behaviour,
-                                accumulated policy decisions
-```
+| Claim                                                            | Observation that can support it                                                                                     | Not observed                                                                            | Case here                                                                       |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| The result needed repair, more work, or only a signature         | Human-visible supervision: correction, extension, or authorization                                                  | Omissions the human never notices; a weak assent promoted into durable intent           | Merged-PR case: clean authorization, false record                               |
+| The agent intended this scope and was influenced by these inputs | Agent-declared state: intent, scope, confidence, claimed influences                                                 | Whether the account is introspective or only reconstructable from the prompt and output | Isolated-completions pilot: an external reconstructor produced the same account |
+| The work stayed inside its declared scope                        | Execution observability: diff, commands run, files opened, tests touched, retries, compared against the declaration | What should have happened; a well-executed version of the wrong plan                    | None yet                                                                        |
+| The permitted operation is the one that ran                      | External effects: a runner-owned receipt binding executable, identity, and scope                                    | Whether the operation was wise, or whether what was asked was itself a misreading       | None yet                                                                        |
+| The system reached this state                                    | External effects: reconciled target state, repository state, runtime state                                          | What the agent meant to do                                                              | None yet                                                                        |
+| The composed system still resembles the intended one             | Long-horizon review of accumulated effect, triggered by a milestone or a date                                       | Any single transaction                                                                  | None yet                                                                        |
 
 The old rule still owns the top layer, and it is still cheap and still worth
 running on every session. What it was never going to do is stand in for the
@@ -144,16 +142,16 @@ output. That does not make the declaration worthless — a declared scope is sti
 auditable — but it means the declaration cannot be the evidence that closes the
 loop. It is the thing the next layer has to check.
 
-**Execution observability** is stronger because it can be compared against the
-declaration instead of trusted on its own. The working pattern from that same
-note — declare scope, then reconstruct it independently from the diff, the
-commands run, the files opened, the tests touched — treats divergence as the
-signal, not the declaration itself. A declared three-file change that touched
-fourteen files is worth an interrupt regardless of what the model would say if
-asked about it.
+**Execution observability** answers the scope question better than the
+declaration because it can be compared against it instead of trusted on its own.
+The working pattern from that same note — declare scope, then reconstruct it
+independently from the diff, the commands run, the files opened, the tests
+touched — treats divergence as the signal, not the declaration itself. A
+declared three-file change that touched fourteen files is worth an interrupt
+regardless of what the model would say if asked about it.
 
-**External effects** are stronger again, because they are receipts rather than
-narration.
+**External effects** answer a different question again, because they are
+receipts rather than narration.
 [Authority must travel with the action](/notes/authority-must-travel-with-the-action/)
 is the same argument from the authorization side: a command string that looks
 like the permitted operation is not proof it was the permitted operation, and
@@ -211,14 +209,13 @@ running all four on every session would be its own kind of overbuilt.
 
 ## Where the model may fail
 
-The layering assumes each lower layer is strictly more trustworthy than the one
-above it, and that is not always true. A receipt can be real and still attach to
-the wrong intent — the runner faithfully executed exactly what was asked, and
-what was asked was itself a misreading. In that case the receipt is airtight and
-the failure is still upstream, in the declaration or in the human's
-authorization, and no amount of execution-layer rigor recovers it. The path is a
-useful ordering of evidentiary weight, not a guarantee that a lower layer always
-catches what a higher one missed.
+Reading the matrix top to bottom as a ladder of stronger evidence would be a
+mistake. A receipt can be real and still attach to the wrong intent — the runner
+faithfully executed exactly what was asked, and what was asked was itself a
+misreading. In that case the receipt is airtight and the failure is still
+upstream, in the declaration or in the human's authorization, and no amount of
+execution-layer rigor recovers it. A lower row answers its own claim; it does
+not catch what a higher one missed.
 
 The genuinely open question is not this decomposition. It is which link in the
 chain from observation to consequence has earned enough trust to automate:
@@ -237,8 +234,9 @@ a settled answer for where the line sits, only the claim that it is not in the
 same place for all three.
 
 That the next-prompt rule is necessary and insufficient, I would defend. The
-five-layer path I would defend only as a first cut, and where the line for
-automation sits I would not defend at all. The next test is narrow: take a case
-where the top layer looked clean and the outcome was still wrong — the merged-PR
-case is one — and check which of the four lower layers would actually have
-flagged it before the long-horizon review had to.
+five layers, read as claims rather than as a ladder, I would defend only as a
+first cut, and where the line for automation sits I would not defend at all. The
+next test is narrow: take a case where the top layer looked clean and the
+outcome was still wrong — the merged-PR case is one — and check which of the
+four lower layers would actually have flagged it before the long-horizon review
+had to.
