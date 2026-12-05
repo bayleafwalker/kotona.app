@@ -5,7 +5,11 @@ status: exploration
 lifecycle: current
 area: organizational systems
 published: 2026-08-08
-lastRevised: 2026-08-08
+lastRevised: 2026-12-05
+revisionSummary: >-
+  Filled the empty decision record with a real case from my agent-operations
+  repository, showing which parts of the recommendation a late measurement
+  changed and which ones held.
 projects: []
 relates: []
 tags:
@@ -80,23 +84,111 @@ can reject a fact, add a missing consumer, change the objective, challenge an
 assumption, or accept a different trade-off. A bare conclusion does not provide
 that opportunity.
 
-The minimum record looks something like this:
+The minimum record has the same fields at any scale. I have no platform
+retirement I can publish, so here it is filled from a smaller real decision in
+my own agent-operations repository, where an AI agent drafted the analysis and I
+held the ruling.
+
+The question was whether one string, `mechanical_bulk`, should keep doing two
+jobs. As a _route_ it said who executes a delegated task: which model, which
+agent, how many attempts. As an _action class_ it said whether a passing test
+gate could mark that task's output as a candidate without a human review record.
+The code looked both up with the same key. A tracker item had asked for the
+route to be split.
 
 ```yaml
-decision: retire the legacy platform by the end of the programme
-known_consumers: []
-constraints: []
-options_considered: []
-preferred_option: ""
-reason: ""
-open_assumptions: []
-would_change_the_answer: []
-decided_by: ""
-review_date: ""
+decision:
+  keep one name for the execution route and the review-skipping permission?
+known_consumers:
+  - 34 frozen task packets (the fixed specification a worker runs against), all
+    on this route
+  - 19 run receipts that embed the route name as audit records
+  - seven repositories that opt into the route; only one grants the permission
+constraints:
+  - the validator rejects a review-skipping class that is not also a route
+  - editing a frozen packet changes its hash and unlinks its receipts
+  - every affected file is protected, so no delegated worker may make the change
+options_considered:
+  - "A: rename the class only (blocked by the validator)"
+  - "B: rename route and class together (breaks history, pays no debt)"
+  - "C: optional action_class on the packet, falling back to the route"
+  - "D: keep the collision, document it, close the item"
+preferred_option: C
+reason: >-
+  the next route added would silently inherit whatever permission sits under its
+  name; under C the grant needs a written ruling, and no history is edited
+open_assumptions:
+  - route and permission are about to diverge because a second route is coming
+would_change_the_answer:
+  - the owner rules that route and permission are one axis by design
+  - a build-from-spec task needs a different model, agent or attempt budget
+  - six months on, every packet's action_class still equals its route
+decided_by: "" # empty on purpose: the document said "NOT a ruling"
+review_date: "" # none; it named a test that could be run before any change
 ```
 
 This is not a mathematical proof. It is enough structure to make disagreement
 specific and to revisit the answer later.
+
+## What a late fact changed
+
+The
+[decision document](https://github.com/bayleafwalker/agentops/blob/ddc8fd014b165de6c2eb3fb4fce2b69c099a9b5b/docs/plans/agentops/2026-08-25-mechanical-bulk-boundary-decision.md)
+named its cheapest falsifier: draft one build-from-spec packet against the
+existing route and see whether any field other than the precondition changes.
+The
+[probe](https://github.com/bayleafwalker/agentops/blob/11fbe010ef5745570a95eb8a06e25652b25ddb0d/docs/plans/agentops/2026-08-26-build-from-spec-probe.md)
+ran the next day. No field changed, and four build-from-spec tasks had already
+run on the existing route without anyone noticing. Adding a second route also
+turned out to cost more than first stated: a routing entry plus an allowlist
+edit in every repository meant to use it.
+
+So the open assumption failed. No second route was coming, and the third
+falsifier ("every packet's action class still equals its route") would hold on
+the first day for all 38 packets.
+
+The record made it possible to say exactly what moved:
+
+- The recommendation on the evidence moved from C to D. The urgency argument for
+  decoupling was gone.
+- Options A and B stayed rejected for the same reasons, and the constraints and
+  consumer counts still held.
+- The reason for C survived in a narrower form. It was no longer a prediction
+  about routes but a principle: permission to skip human review should not be
+  inherited from an execution binding. The
+  [follow-up brief](https://github.com/bayleafwalker/agentops/blob/e40e73d60be7f87c35065ed021fc21ddcf0754c7/docs/plans/agentops/2026-08-26-open-owner-decisions.md)
+  handed that back as a values question: D on the evidence, C if inherited
+  authority is unacceptable in principle, "only B is not" defensible.
+
+I ruled C, on principle: authority is durable and stated, execution is
+transient. The optional `action_class` field landed, the original tracker item
+was closed as written, and a successor item was opened.
+
+The same brief also carried three other "owner decisions". My assessment
+afterwards, which the repository keeps at the top of the document:
+
+> zero to one of the four required fresh human judgment... the human was mostly
+> being used as a very expensive Enter key.
+
+Three questions had been collapsed into one bucket. Could the answer be derived?
+For all four, yes, and three had already been derived before the brief was
+written. May the agent perform the action? That is an authorization gate, which
+wants a resolved action to ratify rather than a question. Is a new value choice
+necessary? At most for this one, and probably not even here: an earlier ruling
+already said that a green gate "on this class" disposes a candidate. Doctrine
+was attached to the class while the code looked it up by route. The brief argued
+C against D on a prediction when the existing ruling's own words settled where
+authority attaches.
+
+Two things from this case matter for the model in this note. The record earned
+its keep: naming falsifiers in advance made a one-day measurement enough to move
+the recommendation without reopening everything else. And commitment is not one
+kind of work. Ratifying a derived action and making a new value choice both need
+the accountable person, but only the second needs their judgment. An agent that
+escalates every question to that person has not preserved authority; it has
+spent their attention on confirmations. This is one decision in a single-owner
+system, not an architecture board, so I hold that as an observation rather than
+a rule.
 
 ## Complete knowledge is not the requirement
 
