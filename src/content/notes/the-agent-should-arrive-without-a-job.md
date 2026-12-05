@@ -5,8 +5,8 @@ role: synthesis
 status: exploration
 lifecycle: current
 area: agent architecture
-published: 2026-12-04T18:18:21+02:00
-lastRevised: 2026-12-04T18:18:21+02:00
+published: 2026-12-04
+lastRevised: 2026-12-04
 projects: []
 relates:
   - why-production-access-changes-the-shape-of-agent-tooling
@@ -87,7 +87,8 @@ An agent should arrive with knowledge, reasoning capabilities, general
 procedures and the ability to learn. It should not need to arrive with a
 predetermined occupation.
 
-The blank slate is not the intelligence. It is the assignment.
+**Working model.** The blank slate is not the intelligence. It is the
+assignment.
 
 | Responsibility   | Permanently specialized agent | Purpose-neutral agent system     |
 | ---------------- | ----------------------------- | -------------------------------- |
@@ -142,9 +143,9 @@ question here.
 
 ## Give the agent a museum
 
-A small museum discovers that its inventory has diverged from its original
-accession records. Some objects have acquired new identifiers; others are
-described differently across the paper and electronic catalogues.
+Consider a hypothetical small museum whose inventory has diverged from its
+original accession records. Some objects have acquired new identifiers; others
+are described differently across the paper and electronic catalogues.
 
 The assignment is to reconcile the catalogue.
 
@@ -249,7 +250,7 @@ second assignment?
 
 This is not a measure of model intelligence alone. A better model may improve
 the result, but so may better documentation, tools, institutional knowledge or
-means of verifying work. A system can become considerably more general without a
+means of verifying work. A system may become considerably more general without a
 corresponding change in the underlying model.
 
 An organization could even compare two general-purpose systems using the same
