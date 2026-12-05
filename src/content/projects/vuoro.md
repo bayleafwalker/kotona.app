@@ -34,7 +34,7 @@ evidence:
     0.1.97 and Sprintctl 0.22.0 artifacts for its evaluation.
   proofLinks:
     - label: Pinned settlement demo and prerequisites
-      href: https://github.com/bayleafwalker/vuoro/blob/b0066ec139943316c6ccf7d16bb88e5bd9b1f2a6/packages/vuoro-demo/README.md
+      href: https://github.com/bayleafwalker/vuoro/blob/077ac923747a2e0f34cec71e1427f149e2a911a0/packages/vuoro-demo/README.md
     - label: Dated hosted-to-native case and capture limits
       href: https://github.com/bayleafwalker/agentops/blob/891d07113323c81589e751bf2e6dad76e4de565c/docs/evidence/2026-10-09-mi1-bindery/README.md
     - label: Current service candidate and migration boundary
@@ -106,7 +106,7 @@ completed worker process and an accepted work item remain separate events.
 
 | Scope                  | Public entry point                                                                                                                                                                                                                                  | What it establishes                                                                                                                                        |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Local evaluation       | The [disposable settlement consumer](https://github.com/bayleafwalker/vuoro/blob/b0066ec139943316c6ccf7d16bb88e5bd9b1f2a6/packages/vuoro-demo/README.md) has an install recipe, prerequisite check, receipt output and deliberate failure controls. | A route to run the scripted scenario on an owned local database. Its source availability is not a fresh test-pass receipt.                                 |
+| Local evaluation       | The [disposable settlement consumer](https://github.com/bayleafwalker/vuoro/blob/077ac923747a2e0f34cec71e1427f149e2a911a0/packages/vuoro-demo/README.md) has an install recipe, prerequisite check, receipt output and deliberate failure controls. | A route to run the scripted scenario on an owned local database. Its source availability is not a fresh test-pass receipt.                                 |
 | Recorded real work     | The [9 October handoff record](https://github.com/bayleafwalker/agentops/blob/891d07113323c81589e751bf2e6dad76e4de565c/docs/evidence/2026-10-09-mi1-bindery/README.md) links the public report and merged changes.                                  | A bounded published account of hosted-to-native continuation and protected evidence publication. Raw provider captures remain private.                     |
 | Source implementation  | Current work adapters, workspace storage, documentation retrieval and Sovite execution interfaces are in the pinned repositories below.                                                                                                             | Inspectable implementation; installation and live qualification must be checked separately. Service 0.1.106 is explicitly a release-preparation candidate. |
 | Intended outcome       | The amended delivery plan requires a real domain improvement, recoverable operation and measured operator burden.                                                                                                                                   | Accepted delivery scope, with qualification gates still attached.                                                                                          |
@@ -119,12 +119,13 @@ walkthrough or a source repository does not establish an installed workflow.
 ## Inspect the local settlement workflow
 
 The demo's
-[pinned guide](https://github.com/bayleafwalker/vuoro/blob/b0066ec139943316c6ccf7d16bb88e5bd9b1f2a6/packages/vuoro-demo/README.md)
-requires Python 3.12+, PostgreSQL 16 tools, Git and a non-root Unix user. It
-starts a private temporary database and loopback service; it accepts no
-production database URL or cloud credentials. The demo pins Vuoro client 0.1.2,
-Vuoro service 0.1.97 and Sprintctl 0.22.0. Service 0.1.106 is the separately
-inspected release-preparation candidate.
+[pinned guide](https://github.com/bayleafwalker/vuoro/blob/077ac923747a2e0f34cec71e1427f149e2a911a0/packages/vuoro-demo/README.md)
+installs the published wheel without a source checkout. It requires Python
+3.12+, PostgreSQL 16 tools, Git and a non-root Unix user. It starts a private
+temporary database and loopback service; it accepts no production database URL
+or cloud credentials. The demo pins Vuoro client 0.1.2, Vuoro service 0.1.97 and
+Sprintctl 0.22.0. Service 0.1.106 is the separately inspected
+release-preparation candidate.
 
 The scenario follows one work item and its dependent:
 
