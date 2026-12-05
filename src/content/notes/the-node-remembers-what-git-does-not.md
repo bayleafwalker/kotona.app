@@ -5,7 +5,11 @@ status: guiding
 lifecycle: current
 area: GitOps operations
 published: 2026-08-06
-lastRevised: 2026-08-08
+lastRevised: 2026-12-05
+revisionSummary: >-
+  Added the upstream open-iscsi version boundary for the rejected iSCSI field,
+  with a synthetic record pair and its limits, and a sibling case where group
+  membership hid a permission boundary that directory modes did not show.
 projects:
   - gitops-cluster
 relates:
@@ -189,6 +193,65 @@ startup.
 A rollback can restore code without restoring the conditions under which the old
 code last worked.
 
+## Where the version boundary sits
+
+The field name has a short upstream history, and it explains why a parser
+rejected a record on the same machine that had written it.
+
+- open-iscsi 2.1.11 (released February 2025) added rate limiting for
+  session-reopen log messages and persisted the setting in node records as
+  `node.session.conn_reopen_log_freq`
+  ([commit](https://github.com/open-iscsi/open-iscsi/commit/7d04b6fdb0ae8281d8a85473bccae66b48fffc67)).
+- Eight days later, upstream renamed it to `node.session.sess_reopen_log_freq`
+  ([commit](https://github.com/open-iscsi/open-iscsi/commit/de0a7b314e69dd360f50026ae5a2e14a91204185)).
+  That rename first shipped in a release with 2.1.12, in July 2026.
+- In both releases, the library code that lists node records returns an error
+  for any parameter name it does not recognize, and it stops the whole listing
+  at the first record that fails
+  ([2.1.11 listing loop](https://github.com/open-iscsi/open-iscsi/blob/4b3e853ab468a95d8a035efa8fc4298a6c6318a3/libopeniscsiusr/node.c#L152-L179)).
+  That error code is 7, which matches the exit status in the incident. I have
+  not traced `iscsiadm`'s own exit path to confirm they are the same error.
+- 2.1.13 (September 2026) downgraded an unknown name to a warning and accepted
+  the old name as a deprecated alias. Its
+  [commit message](https://github.com/open-iscsi/open-iscsi/commit/8112cdd9514df076dc64ca3d4e85283aa701ce7e)
+  names the problem directly: the rename was "causing issues when upgrading from
+  2.1.11 to 2.1.12 for existing DB entries."
+
+A minimal synthetic pair shows the boundary:
+
+```text
+# written by 2.1.11; rejected by 2.1.12
+node.session.conn_reopen_log_freq = 1
+
+# written by 2.1.12; rejected by 2.1.11
+node.session.sess_reopen_log_freq = 1
+```
+
+Each side rejects the other's records, so the boundary breaks in both
+directions: an upgrade can fail on records the old release wrote, and a rollback
+can fail on records the new release rewrote. A record containing
+`sess_reopen_log_freq` was written by code that included the rename, so the
+parser that rejected it predated the rename.
+
+That is consistent with the rollback story above, but it is not proof that these
+exact releases were involved. Talos ships open-iscsi in an extension image, and
+I have not established which open-iscsi build each Talos version on these nodes
+carried. An extension can also be built from upstream source between releases.
+The version boundary is therefore stated here from upstream source, not from the
+nodes.
+
+One consequence changes the preflight question. The release currently running
+parses its own records without complaint, so checking whether the database is
+readable on the running node passes right up to the moment of upgrade. The
+useful check asks whether the version being moved _to_ can read what is on disk
+now. A
+[generalized, read-only preflight](https://github.com/bayleafwalker/homelab-gitops-template/blob/402b5e22d2a98740cd9494ccd81031110fa01318/scripts/iscsi-record-preflight.sh)
+in my public GitOps template takes that position. It blocks on any persisted
+record or active session across a configured version boundary rather than
+searching for this one field name, because the next rename will be a different
+field. It also reports an unconfigured version mapping as undetermined rather
+than as a pass.
+
 ## The fix was an operating control, not a theory
 
 The cluster did not need a universal explanation of every possible iSCSI record
@@ -317,6 +380,34 @@ state that the older version then inherited, or both versions may be consulting
 a pre-existing defect outside the package boundary.
 
 Rollback remains useful. It simply does not travel backward in time.
+
+## The same shape in a permission boundary
+
+The same mistake appeared in a different system: a workstation where a delegated
+agent worker runs under its own user ID, separate from the coordinating user
+whose repositories it must not write. Reading directory modes was the obvious
+audit, and it was not sufficient.
+
+The containment check for that worker records the reason in a comment: a
+supplementary group "is invisible in the directory modes and survives a
+rebuild." A group the worker picked up later could grant write access that no
+mode string on the protected directory reveals. The check therefore asserts the
+worker's exact group set, which may contain only its own group and one shared
+workspace group. It also tries the forbidden write rather than reasoning from
+modes. Its header notes that a mode-only audit had already been wrong once, with
+an agent writing where nobody believed it could.
+
+The reverse case came next. A disposable workspace with correct modes was cloned
+by the coordinating user, so its files belonged to that user and group. The
+worker fell through to "other" and could not edit its own workspace. From
+outside, that permission error looks exactly like containment working. The fix
+added a round-trip check, in which each identity writes a file the other
+created, because a one-way check that the worker can write its workspace root
+passes in precisely that broken state.
+
+The parallel with the iSCSI directory is direct. The layout and the modes look
+like the boundary. The parser and the kernel decide where it actually is, so the
+check has to ask them.
 
 ## The resulting operating boundary
 
