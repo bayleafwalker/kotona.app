@@ -327,9 +327,16 @@ their DNS records and certificates during deployment. The Worker permanently
 redirects every `www.kotona.app` request to the same path and query on
 `kotona.app` with HTTP 308.
 
+The deployment configuration disables the alternate `workers.dev` and version
+preview URLs. The two declared custom domains are the intended public entry
+points; local review uses Astro preview.
+
 Security headers are set in Astro middleware, including a nonce-based Content
 Security Policy that permits the Cloudflare Web Analytics beacon without
-allowing arbitrary inline scripts.
+allowing arbitrary inline scripts. Static assets bypass the middleware and
+receive the same non-CSP security headers through `public/_headers`. The unit
+and Worker smoke tests check that the two policies agree; the per-request CSP
+nonce remains a document-rendering concern.
 
 Production builds receive the triggering commit SHA from the deploy workflow.
 The revision is exposed in the footer, `/version.json`, `llms.txt`, and the

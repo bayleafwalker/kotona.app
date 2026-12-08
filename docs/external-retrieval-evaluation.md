@@ -17,7 +17,11 @@ and it is not fixed by publishing another machine surface.
 
 ## Status
 
-The instrument is frozen; no run has been recorded yet. The questions live in
+The instrument is frozen. A search-only baseline was recorded on 2026-12-07:
+[`docs/research/2026-12-07-external-retrieval.md`](research/2026-12-07-external-retrieval.md).
+It records delivered links and positions, not synthesized answer quality or
+lifecycle fidelity. An independent answer-generation run remains open. The
+questions live in
 [`external-retrieval-questions.json`](external-retrieval-questions.json): 18
 questions across six categories, each naming the documents that would count as a
 correct answer.
