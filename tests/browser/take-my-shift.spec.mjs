@@ -30,12 +30,21 @@ async function spend(shift, check) {
     await expect(option).toBeDisabled();
 }
 
+async function visibleBelowHeader(locator) {
+  await expect(locator).toBeInViewport();
+  const bounds = await locator.boundingBox();
+  const header = await locator.page().locator(".site-header").boundingBox();
+  expect(bounds.y).toBeGreaterThanOrEqual(
+    Math.max(0, header.y + header.height),
+  );
+}
+
 async function sign(shift, ...claims) {
   for (const claim of claims)
     await shift.locator(`[name=shift-decision][value=${claim}]`).check();
   await shift.getByRole("button", { name: "Hand it over" }).click();
   await expect(shift.locator("[data-shift-verdict]")).toBeFocused();
-  await expect(shift.locator("[data-shift-verdict]")).toBeInViewport();
+  await visibleBelowHeader(shift.locator("[data-shift-verdict]"));
 }
 
 for (const viewport of viewports) {
@@ -104,7 +113,7 @@ for (const viewport of viewports) {
       .getByRole("button", { name: "What would make release complete true?" })
       .click();
     await expect(shift.locator("[data-shift-monday-title]")).toBeFocused();
-    await expect(shift.locator("[data-shift-monday-title]")).toBeInViewport();
+    await visibleBelowHeader(shift.locator("[data-shift-monday-title]"));
     await expect(shift.locator("[data-shift-monday-verdict]")).toBeInViewport();
     await expect(shift.locator("[data-shift-monday-records] li")).toHaveCount(
       4,
