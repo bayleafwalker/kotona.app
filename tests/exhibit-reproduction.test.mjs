@@ -53,6 +53,14 @@ for (const [id, mutation, result, failure] of [
     const baseline = run(id);
     assert.equal(baseline.status, 0, baseline.stderr);
     assert.ok(baseline.stdout.includes(result), baseline.stdout);
+    if (id === "take-my-shift") {
+      assert.ok(
+        baseline.stdout.includes("monday-completes-release: supported"),
+      );
+      assert.ok(
+        baseline.stdout.includes("6 independent relay scenarios checked"),
+      );
+    }
     assert.ok(baseline.stdout.includes(`PASS ${id}:`));
     const broken = run(id, "--mutation", mutation);
     assert.equal(broken.status, 1, broken.stderr);
