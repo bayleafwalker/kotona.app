@@ -9,6 +9,7 @@ modules as the page and checks the committed fixture expectations.
 | ------------------- | --------------------- | ------------------------- |
 | Three clocks        | `three-clocks`        | `--mutation wrong-parser` |
 | Decimal Iron replay | `decimal-iron-replay` | `--mutation hide-beacon`  |
+| Take my shift       | `take-my-shift`       | `--mutation borrow-green` |
 | Spa stress week     | `spa-week`            | `--mutation net-the-week` |
 
 For example, from the pinned checkout:
@@ -26,11 +27,21 @@ unknown exhibit or mutation exits 2. An escaped mutation or unexpected execution
 error exits 3 and never prints a passing result. The reader can rerun the first
 command without a reset or cleanup.
 
+Take my shift checks six relay scenarios, including a hypothetical Monday
+continuation. The sixth case names four additional fixture receipts; the runner
+appends them rather than altering Friday’s records. The wrong-revision mutation
+must exit 1 at `other-revision-is-not-evidence`.
+
 Decimal Iron's site command checks an exported trace and its displayed values.
 The note separately provides a Python recipe at the upstream revision carried by
 that trace. The upstream runner executes the payment reference and its harmful
 mutations. Comparing its regenerated JSON against the published fixture is a
 separate check; source digests alone do not establish that it ran.
+
+A reader landing directly at an exhibit’s anchor should know the assignment, the
+available evidence, the decision and the acceptance criteria before committing
+an action. Claims about supported and unsupported outcomes must be reachable in
+the interface or through its reproduction recipe.
 
 The optional browser recipe installs the locked site dependencies, provisions
 Chromium, builds the site, and checks the exhibit's controls and presentation.
