@@ -97,5 +97,7 @@ groups, the vendor has found a better ad to send everybody.
 You can leave my first name out. I’d like the six rows.
 
 [macros]: https://www.linkedin.com/help/lms/answer/a425136
-[survey]: https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/the-surprising-economics-of-b2b-growth-the-new-survival-threshold-and-what-it-takes-to-thrive
-[campaign]: https://blog.adobe.com/en/publish/2024/03/06/ibm-reimagines-content-creation-digital-marketing-adobe-firefly-generative-ai
+[survey]:
+  https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/the-surprising-economics-of-b2b-growth-the-new-survival-threshold-and-what-it-takes-to-thrive
+[campaign]:
+  https://blog.adobe.com/en/publish/2024/03/06/ibm-reimagines-content-creation-digital-marketing-adobe-firefly-generative-ai
