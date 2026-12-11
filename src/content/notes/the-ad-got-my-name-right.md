@@ -76,10 +76,18 @@ benchmark.
 
 ## What I could actually do
 
-There’s a perfectly sensible reason for a data platform vendor to reach someone
-like me. I can evaluate a technical claim. I might spot something worth showing
-a colleague. So give me a small case I can judge. A policy was corrected in
-April, effective from January. Show me what your product says we knew when we
+A company doesn’t buy the way the ad imagines. Noticing a problem, having the
+authority to fix it and having the budget to pay for it rarely sit with one
+person, and no profile says when they will line up. Suppose the vendor could
+read every conversation I’ve ever had with an AI. They would know my technical
+preferences and what I’m curious about. They still wouldn’t know whether my
+employer has a data quality project, who owns it or when its budget opens. The
+missing information isn’t about me.
+
+There’s still a perfectly sensible reason for a data platform vendor to reach
+someone like me. I can evaluate a technical claim. I might spot something worth
+showing a colleague. So give me a small case I can judge. A policy was corrected
+in April, effective from January. Show me what your product says we knew when we
 issued the February report. Six rows would do. If the answer holds up, I have a
 reason to remember you when the subject comes up at work.
 
