@@ -13,27 +13,52 @@ import {
   aria-labelledby="shift-title"
 >
   <div class="shift-slip">
-    <p class="exhibit-kicker">Friday / handoff exercise</p>
-    <div class="shift-clock" aria-label="Thirty simulated minutes available">
-      00:30
-    </div>
+    <p class="exhibit-kicker">Friday 17:30 · relay exercise</p>
+    <div class="shift-clock" data-shift-clock>1 check left</div>
   </div>
-  <h2 id="shift-title">You've got time for one more check.</h2>
+  <h2 id="shift-title" tabindex="-1">Take my shift.</h2>
   <p class="shift-context">
-    Candidate qualification reported. Live release outcome unknown.
+    I've gone home. You have the last half hour to make one check, then sign
+    only what the evidence supports. Monday-me inherits whatever you sign. No
+    production system is contacted.
   </p>
   <div class="shift-baseline">
-    <p class="shift-label">On the desk</p>
-    <p><strong>{fixture.publicRecord.candidate}</strong></p>
+    <p class="shift-label">Friday evidence ledger</p>
+    <p>
+      <strong>{fixture.input.candidate}</strong> · synthetic stand-in for {
+        fixture.publicRecord.candidate
+      }
+    </p>
+    <p>All five checks are required to claim a live release is complete:</p>
+    <ul class="shift-evidence" aria-label="Friday release prerequisites">
+      {
+        releaseRequirements.map((kind) => (
+          <li data-evidence={kind} data-accepted={String(kind === "candidate")}>
+            <span>{evidenceLabels[kind as keyof typeof evidenceLabels]}</span>
+            <span data-evidence-status>
+              {kind === "candidate" ? "Recorded" : "Open"}
+            </span>
+            <small data-evidence-detail hidden />
+          </li>
+        ))
+      }
+    </ul>
+    <p data-shift-pickup hidden>
+      Additional evidence: cold handoff pickup passed (not a release
+      prerequisite).
+    </p>
     <p>{fixture.publicRecord.reportedChecks}</p>
-    <a href={fixture.publicRecord.source}>Read the public source report ↗</a>
-    <a
-      href={`https://github.com/bayleafwalker/vuoro/commit/${fixture.publicRecord.mergeRevision}`}
-      >Merge revision {fixture.publicRecord.mergeRevision.slice(0, 7)} ↗</a
-    >
+    <p>
+      Public record ends here: <a href={fixture.publicRecord.source}
+        >Source report ↗</a
+      > · <a
+        href={`https://github.com/bayleafwalker/vuoro/commit/${fixture.publicRecord.mergeRevision}`}
+        >Merge {fixture.publicRecord.mergeRevision.slice(0, 7)} ↗</a
+      >
+    </p>
   </div>
   <fieldset class="shift-checks">
-    <legend>Spend your last half hour on…</legend>
+    <legend>1 · Spend the half hour</legend>
     {
       fixture.input.checks.map((check) => (
         <label class="shift-choice">
@@ -54,35 +79,21 @@ import {
     }
   </fieldset>
   <button type="button" data-shift-spend disabled>Spend the half hour</button>
-  <div
-    class="shift-receipt"
-    data-shift-receipt
-    hidden
-    aria-live="polite"
-    aria-atomic="true"
-  >
-    <p class="shift-label">Synthetic observation · 00:00 remaining</p>
+  <div class="shift-receipt" data-shift-receipt hidden aria-live="polite">
+    <p class="shift-label" tabindex="-1">Friday · synthetic observation</p>
     <p data-shift-observation></p>
-    <ul class="shift-evidence" aria-label="Evidence available for this shift">
-      {
-        releaseRequirements.map((kind) => (
-          <li data-evidence={kind}>
-            <span>{evidenceLabels[kind as keyof typeof evidenceLabels]}</span>
-            <span data-evidence-status>Open</span>
-          </li>
-        ))
-      }
-    </ul>
-    <p data-shift-ignored hidden></p>
-    <p data-shift-pickup hidden>Cold handoff pickup: passed.</p>
   </div>
-  <fieldset class="shift-decisions" data-shift-decisions hidden>
-    <legend>What do you leave in the handoff?</legend>
+  <fieldset class="shift-decisions" data-shift-decisions disabled>
+    <legend>2 · Sign what's true</legend>
+    <p>
+      Choose any defensible claims after your check. Leave all unchecked to hold
+      the decision open. Each signed line is assessed separately.
+    </p>
     {
       fixture.decisions.map((decision) => (
         <label class="shift-choice">
           <input
-            type="radio"
+            type="checkbox"
             name="shift-decision"
             value={decision.id}
             autocomplete="off"
@@ -92,34 +103,59 @@ import {
       ))
     }
   </fieldset>
-  <div class="shift-actions">
-    <button type="button" data-shift-reveal disabled
-      >Open the historical record</button
+  <button type="button" data-shift-reveal disabled>Hand it over</button>
+  <div class="shift-envelope" data-shift-envelope hidden>
+    <p class="shift-label">Friday · signed and assessed</p>
+    <h3 data-shift-verdict tabindex="-1">3 · What Monday gets</h3>
+    <ul
+      class="shift-claims"
+      data-shift-claims
+      aria-label="Friday claim assessments"
     >
-    <button type="button" data-shift-reset hidden>Take the shift again</button>
-  </div>
-  <div
-    class="shift-envelope"
-    data-shift-envelope
-    hidden
-    aria-live="polite"
-    aria-atomic="true"
-  >
-    <p class="shift-label">Your handoff</p>
-    <h3 data-shift-verdict></h3>
-    <p data-shift-explanation></p>
-    <p class="shift-label">Where the public record ends</p>
+    </ul>
+    <p class="shift-label">Your handoff note</p>
+    <div class="shift-actions">
+      <button type="button" data-shift-copy>Copy note</button>
+      <button type="button" data-shift-download>Download .md</button>
+    </div>
+    <p data-shift-copy-status role="status"></p>
+    <pre data-shift-note tabindex="0" aria-label="Friday handoff note"></pre>
     <p>{fixture.publicRecord.observedOutcome}</p>
     <p>
-      There is an earlier record of a <a
+      Nothing you could do on Friday establishes the upgrade. An earlier <a
         href="/notes/the-candidate-passed-the-upgrade-did-not/"
-        >candidate passing its tests and failing the upgrade</a
-      >. It explains why the transition is a separate check.
+        >actual failed upgrade</a
+      > explains why this check is separate.
     </p>
-    <button type="button" data-shift-download>Download my handoff</button>
-    <a href="/exhibits/take-my-shift/fixtures.json" download
-      >Take the exercise packet with you (JSON)</a
+    <button type="button" data-shift-monday
+      >What would make release complete true?</button
     >
+    <div class="shift-receipt" data-shift-continuation hidden>
+      <h3 data-shift-monday-title tabindex="-1">
+        Monday · hypothetical continuation
+      </h3>
+      <p>
+        Four synthetic receipts arrive for candidate-A. These are invented, not
+        subsequent public history. Friday's note and verdict stay as signed.
+      </p>
+      <p data-shift-monday-verdict></p>
+      <ul
+        class="shift-claims"
+        data-shift-monday-records
+        aria-label="New Monday receipts"
+      >
+      </ul>
+      <p>
+        The earlier wrong-revision receipt, if found, stays excluded. New
+        evidence changes Monday's assessment, not Friday's.
+      </p>
+    </div>
+    <div class="shift-actions">
+      <button type="button" data-shift-reset>Take the shift again</button>
+      <a href="/exhibits/take-my-shift/fixtures.json" download
+        >Download exercise fixtures (JSON)</a
+      >
+    </div>
   </div>
   <noscript
     ><p>
@@ -132,6 +168,7 @@ import {
 <script>
   import fixture from "../data/exhibits/take-my-shift.json";
   import {
+    assessClaims,
     assessDecision,
     evidenceLabels,
     formatShiftHandoff,
@@ -139,126 +176,205 @@ import {
   } from "../lib/exhibits/take-my-shift.js";
 
   for (const root of document.querySelectorAll<HTMLElement>("[data-shift]")) {
-    const receipt = root.querySelector<HTMLElement>("[data-shift-receipt]")!;
+    const element = (selector: string) =>
+      root.querySelector<HTMLElement>(selector)!;
+    const button = (selector: string) =>
+      root.querySelector<HTMLButtonElement>(selector)!;
+    const receipt = element("[data-shift-receipt]");
     const decisions = root.querySelector<HTMLFieldSetElement>(
       "[data-shift-decisions]",
     )!;
-    const spend = root.querySelector<HTMLButtonElement>("[data-shift-spend]")!;
-    const reveal = root.querySelector<HTMLButtonElement>(
-      "[data-shift-reveal]",
-    )!;
-    const reset = root.querySelector<HTMLButtonElement>("[data-shift-reset]")!;
-    const envelope = root.querySelector<HTMLElement>("[data-shift-envelope]")!;
+    const spend = button("[data-shift-spend]");
+    const reveal = button("[data-shift-reveal]");
+    const reset = button("[data-shift-reset]");
+    const monday = button("[data-shift-monday]");
+    const envelope = element("[data-shift-envelope]");
+    const continuation = element("[data-shift-continuation]");
     const checks =
       root.querySelectorAll<HTMLInputElement>("[name=shift-check]");
     const choices = root.querySelectorAll<HTMLInputElement>(
       "[name=shift-decision]",
     );
-    const clock = root.querySelector<HTMLElement>(".shift-clock")!;
+    const rows = root.querySelectorAll<HTMLElement>("[data-evidence]");
     const text = (selector: string, value: string) => {
-      root.querySelector<HTMLElement>(selector)!.textContent = value;
+      element(selector).textContent = value;
     };
-    const selected = (name: string) =>
-      root.querySelector<HTMLInputElement>(`[name=${name}]:checked`)?.value;
-    function clearDecision() {
-      for (const choice of choices) choice.checked = false;
-      reveal.disabled = true;
-      envelope.hidden = true;
-    }
+    const selectedCheck = () =>
+      root.querySelector<HTMLInputElement>("[name=shift-check]:checked")?.value;
+    const label = (kind: string) =>
+      evidenceLabels[kind as keyof typeof evidenceLabels];
+    const bringIntoView = (target: HTMLElement) => {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start", behavior: "instant" });
+    };
+    const list = (selector: string, lines: string[]) => {
+      element(selector).replaceChildren(
+        ...lines.map((line) => {
+          const item = document.createElement("li");
+          item.textContent = line;
+          return item;
+        }),
+      );
+    };
+    let fridayNote = "";
+    let spent = false;
+
     for (const option of checks) {
       option.addEventListener("change", () => {
-        spend.disabled = false;
+        spend.disabled = spent;
       });
     }
     spend.addEventListener("click", () => {
-      const selectedCheck = selected("shift-check");
-      if (!selectedCheck) return;
-      const result = inspectShift(fixture.input, selectedCheck);
-      spend.hidden = true;
+      const checkId = selectedCheck();
+      if (!checkId || spent) return;
+      spent = true;
+      const result = inspectShift(fixture.input, checkId);
+      spend.disabled = true;
       for (const check of checks) check.disabled = true;
-      clock.textContent = "00:00";
-      clock.setAttribute("aria-label", "No simulated minutes remaining");
+      text("[data-shift-clock]", "0 checks left");
       text("[data-shift-observation]", result.check.observation);
-      for (const row of root.querySelectorAll<HTMLElement>("[data-evidence]")) {
+      for (const row of rows) {
         const valid = result.accepted.includes(row.dataset.evidence ?? "");
         row.dataset.accepted = String(valid);
         row.querySelector<HTMLElement>("[data-evidence-status]")!.textContent =
           valid ? "Recorded" : "Open";
+        const detail = row.querySelector<HTMLElement>(
+          "[data-evidence-detail]",
+        )!;
+        detail.hidden = !(
+          row.dataset.evidence === result.check.record.kind &&
+          result.ignored.includes(result.check.record.id)
+        );
+        if (!detail.hidden) {
+          detail.textContent =
+            "Excluded: green for candidate-B, not candidate-A.";
+        }
       }
-      const ignored = root.querySelector<HTMLElement>("[data-shift-ignored]")!;
-      ignored.hidden = result.ignored.length === 0;
-      ignored.textContent =
-        "Excluded receipt: not a passing result for this candidate.";
-      root.querySelector<HTMLElement>("[data-shift-pickup]")!.hidden =
+      element("[data-shift-pickup]").hidden =
         !result.accepted.includes("handoff");
-      clearDecision();
       receipt.hidden = false;
-      decisions.hidden = false;
-      reset.hidden = false;
-      choices[0]?.focus();
+      decisions.disabled = false;
+      reveal.disabled = false;
+      // Keep the new observation and the updated ledger available before signing.
+      bringIntoView(element("[data-shift-receipt] p"));
     });
-    for (const choice of choices) {
-      choice.addEventListener("change", () => {
-        reveal.disabled = false;
-        envelope.hidden = true;
-      });
-    }
     reveal.addEventListener("click", () => {
-      const check = selected("shift-check");
-      const decision = selected("shift-decision");
-      if (!check || !decision) return;
-      const result = assessDecision(fixture.input, check, decision);
-      text(
-        "[data-shift-verdict]",
-        result.supported
-          ? "Supported by the packet."
-          : "The packet cannot support that claim.",
+      const check = selectedCheck();
+      if (!check || !spent || !envelope.hidden) return;
+      const claims = Array.from(choices)
+        .filter((choice) => choice.checked)
+        .map((choice) => choice.value);
+      const results = assessClaims(fixture.input, check, claims);
+      fridayNote = formatShiftHandoff(fixture, check, claims);
+      list(
+        "[data-shift-claims]",
+        Object.entries(results).map(([id, result]) => {
+          const claim =
+            id === "hold"
+              ? "Leave the decision open"
+              : fixture.decisions.find((entry) => entry.id === id)!.label;
+          return `${claim}: ${result.supported ? "supported" : "unsupported — missing " + result.missing.map(label).join(", ")}`;
+        }),
       );
-      text(
-        "[data-shift-explanation]",
-        result.supported
-          ? "Your claim stays within the evidence available to the next operator."
-          : `Still missing: ${result.missing.map((kind: string) => evidenceLabels[kind as keyof typeof evidenceLabels]).join(", ")}.`,
-      );
+      text("[data-shift-note]", fridayNote);
+      decisions.disabled = true;
+      reveal.disabled = true;
       envelope.hidden = false;
+      bringIntoView(element("[data-shift-verdict]"));
     });
-    root
-      .querySelector<HTMLButtonElement>("[data-shift-download]")!
-      .addEventListener("click", () => {
-        const check = selected("shift-check");
-        const decision = selected("shift-decision");
-        if (!check || !decision) return;
-        const file = new Blob([formatShiftHandoff(fixture, check, decision)], {
-          type: "text/markdown;charset=utf-8",
-        });
-        const url = URL.createObjectURL(file);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "my-shift.md";
-        root.append(link);
-        link.click();
-        link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    monday.addEventListener("click", () => {
+      const check = selectedCheck();
+      if (!check || !fridayNote || !continuation.hidden) return;
+      const result = assessDecision(
+        fixture.input,
+        check,
+        "release",
+        fixture.mondayRecords,
+      );
+      list(
+        "[data-shift-monday-records]",
+        fixture.mondayRecords.map(
+          (record) =>
+            `${label(record.kind)} — pass for ${record.revision} (${record.id})`,
+        ),
+      );
+      text(
+        "[data-shift-monday-verdict]",
+        result.supported
+          ? "Live release complete: supported in this hypothetical Monday record."
+          : `Live release complete: unsupported — missing ${result.missing.map(label).join(", ")}`,
+      );
+      continuation.hidden = false;
+      monday.disabled = true;
+      bringIntoView(element("[data-shift-monday-title]"));
+    });
+    button("[data-shift-copy]").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(fridayNote);
+        text("[data-shift-copy-status]", "Friday note copied.");
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(element("[data-shift-note]"));
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        text(
+          "[data-shift-copy-status]",
+          "Note selected. Copy it manually or download the Markdown.",
+        );
+      }
+    });
+    button("[data-shift-download]").addEventListener("click", () => {
+      const file = new Blob([fridayNote], {
+        type: "text/markdown;charset=utf-8",
       });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "my-shift.md";
+      root.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
     reset.addEventListener("click", () => {
+      spent = false;
+      fridayNote = "";
       for (const check of checks) {
         check.checked = false;
         check.disabled = false;
       }
+      for (const choice of choices) choice.checked = false;
       spend.disabled = true;
-      spend.hidden = false;
+      reveal.disabled = true;
+      monday.disabled = false;
+      decisions.disabled = true;
       receipt.hidden = true;
-      decisions.hidden = true;
-      reset.hidden = true;
-      clock.textContent = "00:30";
-      clock.setAttribute("aria-label", "Thirty simulated minutes available");
-      clearDecision();
-      checks[0]?.focus();
+      envelope.hidden = true;
+      continuation.hidden = true;
+      element("[data-shift-pickup]").hidden = true;
+      for (const row of rows) {
+        const valid = row.dataset.evidence === "candidate";
+        row.dataset.accepted = String(valid);
+        row.querySelector<HTMLElement>("[data-evidence-status]")!.textContent =
+          valid ? "Recorded" : "Open";
+        const detail = row.querySelector<HTMLElement>(
+          "[data-evidence-detail]",
+        )!;
+        detail.hidden = true;
+        detail.textContent = "";
+      }
+      text("[data-shift-clock]", "1 check left");
+      text("[data-shift-note]", "");
+      text("[data-shift-copy-status]", "");
+      list("[data-shift-claims]", []);
+      list("[data-shift-monday-records]", []);
+      text("[data-shift-monday-verdict]", "");
+      bringIntoView(element("#shift-title"));
     });
     root.dataset.initialized = "true";
   }
 </script>
-
 <style>
   .shift {
     padding: clamp(1rem, 3vw, 1.6rem);
@@ -270,7 +386,7 @@ import {
     gap: 0.5rem;
   }
   .shift-clock {
-    font: 600 1.6rem var(--font-mono);
+    font: 600 0.85rem var(--font-mono);
     color: var(--accent);
     font-variant-numeric: tabular-nums;
   }
@@ -349,12 +465,16 @@ import {
     font-size: 0.86rem;
   }
   .shift-evidence li {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.6rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.3rem 0.6rem;
     border-top: 1px solid var(--line);
     margin: 0;
     padding: 0.45rem 0;
+  }
+  .shift-evidence [data-evidence-detail] {
+    grid-column: 1 / -1;
+    color: var(--muted);
   }
   .shift-evidence [data-evidence-status] {
     flex: none;
@@ -375,9 +495,32 @@ import {
   .shift-envelope {
     border-left: 4px solid var(--accent);
   }
-  .shift-envelope button {
-    display: block;
-    margin: 1rem 0 0.6rem;
+  .shift-envelope pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.8rem;
+    max-width: 100%;
+  }
+  .shift-claims {
+    padding-left: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+  .shift-slip {
+    flex-wrap: wrap;
+  }
+  .shift-envelope {
+    margin-top: 1rem;
+  }
+  .shift [tabindex="-1"] {
+    scroll-margin-top: 1rem;
+  }
+  @media (min-width: 801px) {
+    .shift [tabindex="-1"] {
+      scroll-margin-top: 5.5rem;
+    }
+  }
+  .shift-choice:has(:disabled) {
+    cursor: default;
   }
   .shift-envelope h3 {
     margin: 0.5rem 0;

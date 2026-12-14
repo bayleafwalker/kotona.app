@@ -12,7 +12,10 @@ import {
   projectReplay,
 } from "../src/lib/exhibits/decimal-iron-replay.js";
 import { balanceWeek } from "../src/lib/exhibits/spa-week.js";
-import { assessDecision } from "../src/lib/exhibits/take-my-shift.js";
+import {
+  assessClaims,
+  extraShiftRecords,
+} from "../src/lib/exhibits/take-my-shift.js";
 
 const mutations = {
   "three-clocks": "wrong-parser",
@@ -148,17 +151,23 @@ if (
         ).record.revision = fixture.input.candidate;
       }
       for (const entry of fixture.cases) {
-        const result = assessDecision(
+        const result = assessClaims(
           fixture.input,
           entry.check,
-          entry.decision,
+          entry.decisions,
+          extraShiftRecords(fixture, entry.extraRecords),
         );
         assert.deepEqual(result, entry.expected, `${entry.id}: shift decision`);
         report(
-          `${entry.id}: ${result.supported ? "supported" : "unsupported"}`,
+          `${entry.id}: ${Object.values(result).every((claim) => claim.supported) ? "supported" : "unsupported"}`,
         );
+        for (const [claim, assessment] of Object.entries(result)) {
+          report(
+            `  ${claim}: ${assessment.supported ? "supported" : "unsupported"}`,
+          );
+        }
       }
-      passMessage = `PASS take-my-shift: ${fixture.cases.length} independent decisions checked`;
+      passMessage = `PASS take-my-shift: ${fixture.cases.length} independent relay scenarios checked`;
     } else {
       for (const mode of ["average", "hourly"]) {
         const result = balanceWeek(
