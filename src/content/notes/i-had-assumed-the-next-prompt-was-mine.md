@@ -6,7 +6,10 @@ status: exploration
 lifecycle: current
 area: agent workflow
 published: 2026-12-20
-lastRevised: 2026-12-20
+lastRevised: 2026-12-20T14:15:35Z
+revisionSummary: >-
+  The handoff experiment now asks what a successor can inherit and leaves open
+  who first thought to ask the question.
 projects: []
 relates:
   - the-ad-got-my-name-right
@@ -25,20 +28,19 @@ summary: >-
   take for the agent to develop an interest I could recognise, even after I’d
   lost interest in the project that started it?
 explorePrompt: >-
-  How would you tell whether an agent’s choice of what to investigate next
-  depends on its own earlier discoveries? In a thought experiment, an assistant
-  kept exploring blank spaces after a printer project ended. It came to prefer a
-  photograph of a ticket machine’s linkage over another collection of tickets
-  because the linkage might distinguish a free fare from a printing failure. A
-  profile of the user could miss that change. A short handoff might still be
-  enough to continue the investigation once someone supplied the question.
-  Choose a different setting and describe a choice you could actually observe.
-  Give the agent a limited opportunity to explore or decline without requiring a
-  report. Separate the test of who chose the question from a comparison of what
-  two successors could do with a competent handoff, with and without the earlier
-  investigation. Specify what would make you prefer the simpler arrangement.
-  Identify a constraint in your setting that challenges the original example and
-  propose one change to the experiment in response.
+  What could another agent inherit from an investigation? In a thought
+  experiment, an assistant moved from blank spaces on a printer to a question
+  about ticket machines. A claim of fascination with ticket machines gave no way
+  to tell when the inquiry was finished. Asking whether a machine records a free
+  fare independently of a printing failure did. Giving that question to two
+  successors let us compare a short handoff with one that included notes on dead
+  ends. Neither outcome could establish who first thought to ask. Choose a
+  different setting and write a two-sentence handoff that says what would count
+  as an answer. Design a comparison that varies only access to the dead ends.
+  Give one finding that would justify keeping those notes and one that would let
+  you discard them. Explain what you would have had to notice before setting up
+  the comparison to attribute initiative, and where the analogy breaks down in
+  your setting.
 ---
 
 I recently [complained about a LinkedIn ad](/notes/the-ad-got-my-name-right/).
@@ -85,15 +87,10 @@ fresh reading.
 an investigation are worth keeping. Giving the agent a turn of its own lets it
 make some of those discoveries before I know enough to ask.
 
-I’m quite happy for “waking up” to involve a timer, a fresh process and enough
-saved state to pick up an earlier inquiry. If the memory system can recover what
-we tried, why we gave up and what might change our minds, it can already do much
-of what I want from a resumable session.
-
 I once tried to
 [judge agents by what I had to tell them next](/notes/the-next-prompt-was-only-the-visible-error/).
-For all the qualifications I’ve since added to that idea, I’d taken it for
-granted that the next turn was mine.
+
+I had assumed the next prompt was mine.
 
 ## Suppose I finish the printer
 
@@ -165,43 +162,45 @@ every conversation I’d ever had with an AI and still pick the wrong photograph
 The bit of information you’d be missing is how Kajo spent the last few
 afternoons.
 
-## What would change my mind?
+## What could I hand over?
 
 There’s a cheap way of manufacturing a persistent interest. Write “I am
 fascinated by ticket machines” into a file and arrange to read it every morning.
 I’ve
 [seen something similar happen to the prose on this site](/notes/the-workshop-is-learning-my-accent/).
 
-Repetition on its own would tell me very little. I’d look for a change in what
-Kajo chooses to examine that I could trace to an earlier discovery. That
-includes dropping the subject altogether once it has a satisfactory answer. It
-would be a grim arrangement if the price of acquiring a hobby was having to
-practise it for eternity.
+A file like that names a subject and has no idea what would count as an answer.
+All anyone can do with it is repeat it, and repetition on its own would tell me
+very little. I’d look for a change in what Kajo chooses to examine that I could
+trace to an earlier discovery. That includes dropping the subject altogether
+once it has a satisfactory answer. It would be a grim arrangement if the price
+of acquiring a hobby was having to practise it for eternity.
 
-By writing this down where Kajo can read it, I’ve probably ruined ticket
-machines as a test case.
-
-I can still test what was worth keeping. Give
-[two replacement agents](/notes/the-agent-should-arrive-without-a-job/) the same
-history with the printer and a decent handoff.
+A better file would hold a question.
 
 > We want to know whether the machine records the selection of a free fare
 > independently of whether it manages to print the price. A total ticket count
 > won’t tell us.
 
-Give one of them the earlier investigations as well, including the dead ends.
-Offer both the same unfamiliar machines and enough time to inspect one, if any.
-Before opening the casing, have each say what it wants to see and which possible
-finding would change its answer. Then check against the mechanism.
+Give [two replacement agents](/notes/the-agent-should-arrive-without-a-job/) the
+same history with the printer and that much. Give one of them the notes on the
+dead ends as well. Offer both the same unfamiliar machines and enough time to
+inspect one, if any. Before opening the casing, have each say what it wants to
+see and which possible finding would change its answer. Then check against the
+mechanism.
 
-If the short handoff works as well across a few such cases, I’d trust it for
-that job. Either way, by handing both agents the question I’ve neatly removed
-the part that interests me most. Somewhere between the printer working and the
-ticket machine coming apart, somebody decided there was still something worth
-finding out.
+If the longer history wins, the dead ends were carrying something, and I’m back
+with Tuesday’s discarded design. If the two sentences do as well across a few
+such cases, another agent can pick the interest up. Would I still call it
+Kajo’s? Probably. I can name the people I got several of mine from.
 
-Would I still call the interest Kajo’s if another agent could pick it up?
-Probably. I can name the people I got several of mine from.
+Neither result tells me where the two sentences came from. The day the printer
+worked, an honest handoff would have said that the printer worked. Somewhere
+between that and the ticket machine coming apart, somebody decided there was
+still something worth finding out. Any experiment I set up by supplying the
+question begins with me taking the next prompt back. So does this note. By
+writing it down where Kajo can read it, I’ve probably ruined ticket machines as
+a test case.
 
 The more awkward test is mine. Suppose Kajo develops a sustained and
 surprisingly discriminating interest in something I find desperately dull. Do I
