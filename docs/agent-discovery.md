@@ -101,6 +101,16 @@ Revisit these decisions only when the site gains a real endpoint or protected
 action. Add the discovery document in the same change as that service and test
 the advertised URL, authentication flow, and failure response.
 
+## Proposed external task storage experiment
+
+The [task capsule discovery plan](plans/task-capsule-discovery.md) is a proposal,
+not published service discovery. It preserves the read-only site boundary. An
+optional link to an independently qualified storage service may be added after
+its contract, consent, failure behavior, and continuation evidence are verified.
+Ordinary crawling does not allocate storage or confer authority. No advertised
+service, API, payment offer, or change to the content policy follows from this
+plan alone.
+
 ## DNS-AID is zone configuration
 
 DNS-AID cannot be delivered by this Worker. It requires records in the
