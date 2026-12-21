@@ -1,15 +1,16 @@
 ---
 title: I would like to make ordinary RAM
-seoTitle: European DRAM production and the cost of keeping a fab ready
+seoTitle: European DRAM, a $50 billion windfall and Finnish security of supply
 role: exploration
 status: exploration
 lifecycle: current
 area: hardware contracts
 published: 2026-12-21T19:25:34+02:00
-lastRevised: 2026-12-21T20:22:53+02:00
+lastRevised: 2026-12-21T20:57:00+02:00
 revisionSummary: >-
-  Added the Dresden DRAM history, the current European production gap and the
-  extra cost per wafer that would consume the two factories’ surplus.
+  Added the Finnish stockholding and reservation instruments, the Meri-Pori
+  precedent, the 2026 shortage as a test of the trigger, the record of earlier
+  entrants and a comparison of stock, idle capacity and a running line.
 projects: []
 relates:
   - size-the-spa-to-the-river
@@ -22,9 +23,10 @@ tags:
   - manufacturing
   - finland
 summary: >-
-  A Finnish memory company, $50 billion to spend once and an awkward question.
-  How much of a European DRAM factory can I afford to keep idle if I want the
-  whole thing in eighteen months?
+  A Finnish memory company with $50 billion to spend once. The money covers two
+  European DRAM lines and one bad market. Finnish security of supply suggests a
+  much smaller first order, and the factory worth reserving is the one with
+  ordinary customers.
 exhibit:
   id: fab-orders
   implementation: src/lib/exhibits/fab-orders.js
@@ -34,22 +36,23 @@ exhibit:
     - tests/fab-orders.test.mjs
     - tests/browser/fab-orders.spec.mjs
 explorePrompt: >-
-  When is it worth paying to keep the ability to expand a factory quickly? In a
-  European memory example, a small operating line can preserve process skills
-  and qualified suppliers. A short deadline for a large increase in deliveries
-  requires much of the equipment to be installed in advance. The extra sales of
-  a larger factory can then pay for more than it costs to keep that equipment
-  running. A separate shortage of one known part may be cheaper to cover from
-  rotating stock. Apply the question to another supply chain. Identify the
-  service that would stop, the quantity actually missing and the first
-  acceptable delivery date. Work back from three consecutive accepted deliveries
-  through qualification, staffing and the slowest supplier. Compare stock, a
-  paid production reservation and ordinary full-scale operation on the same
-  annual basis. Identify which assumptions differ from the memory case and
-  challenge its conclusion with one change in demand or lead time. Give a
-  purchase decision, the threshold that would reverse it and an exercise that
-  would expose a false promise before an interruption. Label estimates and
-  missing evidence.
+  Treat this note as a worked case, not an answer to repeat. The transferable
+  question: when a society wants assured supply of something it does not make,
+  what should it buy first, stock, a paid claim on somebody else's working
+  production, or a factory of its own? In the worked case a one-off $50 billion
+  covers two European DRAM lines and one trough, and a line kept idle for
+  emergencies costs far more than one that runs. Stock is cheapest for a known
+  part and fails when the part changes or the volume needs its own sales
+  channel. A reservation is worth what its penalty and jurisdiction make it in
+  the year of shortage. A factory is worth reserving only if ordinary customers
+  buy its output in quiet years. All three have to be bought when they look
+  unnecessary. Apply the question to another supply chain. Name the service that
+  stops, the quantity missing, the first acceptable delivery date and whether
+  your trigger would have fired in the last disruption. Compare the three on one
+  annual basis and say who pays in ordinary years. Say where your case diverges,
+  for instance a domestic producer or a fungible product. Give an order of
+  purchase, the evidence that would reverse it and a rehearsal that would expose
+  a false promise.
 ---
 
 import FabOrders from "../../components/FabOrders.astro";
@@ -70,7 +73,9 @@ get the next one. I'll start with the RAM.
 [river spa](/notes/size-the-spa-to-the-river/), with a fairly substantial
 revision to the size of the lottery. I have $50 billion at my disposal, once.
 Nobody wants the principal back, requires a dividend or gets to choose where I
-build. I can leave the money unspent. There is no second draw.
+build. I can leave the money unspent. There is no second draw. That disposes of
+the usual objection to a memory factory. I am interested in what still goes
+wrong.
 
 I would set up a Finnish company to make and sell dynamic random-access memory
 (DRAM). I want it to be possible to manufacture another batch in the EU after
@@ -81,6 +86,10 @@ The latter requirement has rather more bearing on the design of the factory than
 I had expected. I am going to try to do this twice. Once as a business and once
 on the assumption that a group of European countries would quite like to have a
 factory available at eighteen months’ notice.
+
+It may save some time to say now where both attempts end up. The money covers
+two factories and one bad market. The order I am prepared to sign comes to about
+one per cent of it, and most of that is ordinary memory sitting in a warehouse.
 
 ## The first delivery
 
@@ -180,6 +189,19 @@ making the readout circuitry survive the heat. Between them and my order there
 ought to be a company which made several hundred million of the previous part,
 knows why some of them failed and has customers waiting for the next one.
 
+There is one, as it happens.
+[A patent firm bought about 7,000 Qimonda patents from Infineon in 2015 for roughly €30 million](https://newsletter.semianalysis.com/p/chinas-cxmt-is-set-to-challenge-dram)
+and in 2019 licensed the DRAM ones to a company in Hefei. By the same account
+CXMT ends 2026 starting nearly as many wafers a month as Micron. The cleanroom
+stayed in Saxony. I had been looking on the wrong continent.
+
+The Commission has reached my problem by a more respectable route.
+[An annex to its proposed Chips Act 2.0](<https://ec.europa.eu/transparency/documents-register/api/files/COM(2026)504_1/090166e52e70cb82>)
+lists a European memory factory as a strategic project for a consortium,
+probably at €15 to 30 billion, and suggests a differentiated niche such as
+embedded or low-power memory. That is sensible advice and I am about to ignore
+it. The spare part for a telephone exchange is the ordinary kind.
+
 I have rather generously dealt with
 [the cost of capital](https://eur-lex.europa.eu/resource.html?format=PDF&uri=cellar%3A4956d939-5f40-11f1-aa6d-01aa75ed71a1.0001.02%2FDOC_1#page=37)
 by giving myself the money. The Commission also identifies higher construction,
@@ -193,14 +215,9 @@ manufacturing cluster. In Finland I might be the only customer for that
 particular service. I would also like to see where the wafers go next. Much of
 the packaging and testing of European chips takes place in Asia.
 
-Getting the first customer is a problem I share with anyone proposing to make
-advanced processors in Europe. A designer choosing a factory today needs the
-design tools, libraries and a production process that already work together. The
-factory needs enough orders for such designs to justify the investment.
-
-I can see exactly how this happens. I would be quite happy to place a large
-order for European memory once I have seen a year's worth of production records.
-My prospective supplier would quite like the order before building the factory.
+Then there is the first customer. I would be quite happy to place a large order
+for European memory once I have seen a year's worth of production records. My
+prospective supplier would quite like the order before building the factory.
 
 I appear to be one of the obstacles to European semiconductor manufacturing.
 
@@ -215,6 +232,10 @@ obvious objection is that I am offering to finance a competitor. I would let the
 partner sell an agreed share of output for a fixed term, with the right to buy
 more at the prevailing contract price. I would walk away from permanent
 exclusivity.
+
+This is a poor year in which to arrive with money. At $48 a chip nobody who
+makes memory is short of it. I would bring a site with its permits and power
+settled, and customers who have already signed.
 
 There is a rather good reason to have these conversations before buying land.
 The
@@ -242,8 +263,13 @@ for the second line while the first is running.
 I would keep product qualification and failure analysis in Finland and fund a
 process group here to qualify replacements for materials and tools.
 [VTT's planned 300 mm work in Espoo](https://www.vttresearch.com/en/news-and-ideas/specialised-chips-european-resilience-vtt-scales-its-semiconductor-capabilities)
-is interesting for selected process steps. The first place I would need to see a
-replacement work is on a production wafer at the factory.
+is interesting for selected process steps. I know which step I would give them
+first. Each cell's capacitor is lined by atomic layer deposition,
+[which Tuomo Suntola worked out in Finland in 1974](https://aalto.fi/en/news/invisible-triumph-how-a-finnish-invention-powers-modern-microelectronics)
+for display panels, and
+[nothing else will coat a structure that deep](https://www.epfl.ch/research/facilities/cmi/wp-content/uploads/2020/07/Atomic-Layer-Deposition-for-Semiconductors.pdf).
+It is the one step for which Finland already has a bench. The first place I
+would need to see a replacement work is on a production wafer at the factory.
 
 ## How big a factory?
 
@@ -282,11 +308,13 @@ mm². A 300 mm wafer has about 70,700 mm² before losing anything to its round
 edges or the space between dies. At 70 mm² I cannot fit 1,500 dies on it even if
 I make each one perfectly.
 
-At 36 mm² I might get 1,500 good parts out. For the following exercise I have
-assumed I can. I would want to buy several ordinary lots from the proposed
-partner and go through the wafer maps and final test records before believing
-it. A sample bag of 1,500 working chips is remarkably uninformative about how
-many wafers it took to make them.
+At 36 mm² about 1,850 whole dies fit, before allowing for the lanes between
+them. Getting 1,500 good parts out means losing fewer than one in five between
+the bare wafer and the customer's incoming inspection. For the following
+exercise I have assumed I can. I would want to buy several ordinary lots from
+the proposed partner and go through the wafer maps and final test records before
+believing it. A sample bag of 1,500 working chips is remarkably uninformative
+about how many wafers it took to make them.
 
 ## A year at volume
 
@@ -328,7 +356,13 @@ average 16 Gbit DDR5 contract prices of $4.65 in July 2024 and $3.90 that
 November.
 [By September 2026](https://file.teamgroupinc.com/about/corporate-information-session/2026/2026-q4-tw.pdf#page=17)
 the 2G × 8 series had reached $48. I suspect I could make a very convincing case
-for the factory at $48.
+for the factory at $48. Two lines would return the entire lottery in under ten
+months.
+
+They would not exist in ten months. The factories selling at $48 were approved
+at nearer $4.
+[SK hynix signed off M15X in April 2024](https://news.skhynix.com/en/sk-hynix-to-produce-dram-from-m15x-in-cheongju/).
+Mine would be judged at the price in the early 2030s.
 
 Try $5.50. It is an assumption about the net price we realise on every chip we
 sell. I have allowed for neither a Finnish premium nor an unsold chip.
@@ -350,10 +384,31 @@ gone. I would be interested in the electricity and service quotes for both
 sites. I have no reason to assume that the European average is what I will pay
 in Finland.
 
-Now try 750 parts per wafer. Two lines make exactly as much saleable memory as
-one good line did. They cost an additional $2.972 billion a year to do it. This
-rather spoils my original idea of buying an inexpensive licence for a generation
-nobody particularly wants any more.
+For a rough idea of where that sits, $5.50 on 1,500 parts is a little over
+$7,400 for each wafer the line could start.
+[TrendForce puts DRAM sales in 2025 at $165.7 billion](https://www.trendforce.com/presscenter/news/20260122-12893.html)
+on
+[CLSA's count of about 1.95 million wafers a month](https://news.futunn.com/en/post/77954568/clsa-recent-pullback-in-memory-chip-stocks-presents-buying-opportunity),
+or about $7,100 a wafer in the industry's best year to that date. My ordinary
+year is their record.
+
+Now change the yield and keep both lines.
+
+| Accepted parts per wafer |       $3.90 |     $5.50 |     $6.50 | Price at which two lines cover the budget |
+| -----------------------: | ----------: | --------: | --------: | ----------------------------------------: |
+|                    1,500 | −$1,986.8 m |   +$346 m | +$1,804 m |                                     $5.26 |
+|                    1,200 | −$2,978.2 m | −$1,112 m |  +$54.4 m |                                     $6.45 |
+|                      750 | −$4,465.4 m | −$3,299 m | −$2,570 m |                                    $10.03 |
+
+At 750 parts two lines make exactly as much saleable memory as one good line
+did. They cost an additional $2.972 billion a year to do it. This rather spoils
+my original idea of buying an inexpensive licence for a generation nobody
+particularly wants any more.
+
+It spoils it as a business.
+[On this week's spot market](https://www.trendforce.com/price/dram/dram_spot)
+the DDR4 chip its makers are winding down costs $66, against $51 for the DDR5
+one. I will need that later.
 
 Even if I could spread the common billion over an infinite number of factories,
 the other costs at 1,500 parts per wafer would still come to $4.58 a chip. There
@@ -402,6 +457,22 @@ would only put about a third of it back. To refill it in those six years at the
 same output I need to average about $5.94. I would want to see a way of doing
 that at market prices before authorising the expansion. Otherwise my factory is
 a fairly elaborate way of maintaining an emergency stock of RAM.
+
+Qimonda did not get three years.
+[It agreed a €325 million rescue in December 2008, asked for another €300 million in January](https://spectrum.ieee.org/semiconductors/memory/update-germanys-dram-bailout-hits-a-snag-as-qimonda-goes-bankrupt)
+and
+[filed for insolvency on the 23rd](https://infineon.com/cms/en/about-infineon/press/press-releases/2009/INFXX200901-028.html).
+[Elpida followed](https://www.trendforce.com/presscenter/news/20120227-7473.html)
+in the next slump, and
+[prices fell hard again in 2014–16, 2018–19 and 2022–23](https://finance.yahoo.com/markets/stocks/articles/micron-stock-surged-9x-history-132323280.html).
+I have a reserve for one of those. The industry supplies one every three or four
+years.
+
+The company in Hefei is the one new entrant since then to reach volume. By the
+account I quoted earlier it was founded in 2016 with the city's money behind it
+and reported its first annual profit for 2025. That is what the first sentence
+of my working model is worth. Anybody's $50 billion would build the lines. The
+part I could not have borrowed is that nobody wants the principal back.
 
 I would start work on the next process while commissioning the first.
 [Micron reports over 30% more bits per wafer](https://www.micron.com/products/memory/1gamma-dram-technology)
@@ -464,12 +535,36 @@ of us can buy from several places?
 
 I suspect that meeting might do rather well financially.
 
-In Finland we have
-[industry pools and production reservations](https://www.huoltovarmuuskeskus.fi/toimialat/teollisuus).
-I would borrow the idea of reserving production in advance for civilian use
-across Europe. I want the companies which will have to deliver something to
-practise together while everybody is still quite happy to sell it to us. There
-is a rather convenient European civilian precedent.
+In Finland that meeting is called a pool.
+[The Act that took effect in April 2026](https://www.edilex.fi/saadoskokoelma/20260107.pdf)
+has pools set up by agreement between Huoltovarmuuskeskus, the security of
+supply agency, and the companies of a sector. What interests me is what they
+have to work with. None of it is a factory built for the emergency. Finland pays
+the companies it already has to hold more than they otherwise would, and to keep
+available what they would otherwise close.
+
+| What Finland does                                                                                                                                                           | Who holds it                                                     | The version for memory                                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| [Obliges whoever imports or makes a listed medicine to keep three, six or ten months of ordinary consumption](https://www.edilex.fi/he/20080151), and pays towards the cost | The firm that sells the product, in stock it is rotating anyway  | The equipment maker keeps an agreed number of months of the memory its machines take, as a term of the service contract |
+| Contracts with a company for a security stock which [it may use only with the ministry's permission](https://www.huoltovarmuuskeskus.fi/toimialat/teollisuus)               | The company                                                      | A distributor's rotating stock of the parts that survived the meeting                                                   |
+| Keeps reserve stocks of its own                                                                                                                                             | The agency                                                       | A pallet of the part nobody else will hold                                                                              |
+| Reserves production or capability, under section 13 of the Act, for serious disruptions and emergencies                                                                     | A plant that would otherwise be doing something else, or nothing | A claim on a working line                                                                                               |
+
+The money comes from a levy collected with the energy taxes on fuel and
+electricity,
+[about €92 million a year from April 2026](https://valtioneuvosto.fi/-/1410877/uusi-huoltovarmuuslaki-tulee-voimaan-huoltovarmuusneuvosto-nimetty).
+Everybody pays it in every year, including the ones in which nothing happens.
+
+[Brussels has already asked a former Finnish president how the Union should prepare](https://commission.europa.eu/topics/defence/safer-together-path-towards-fully-prepared-union_en).
+What Finland has not had to do is run this for something nobody within reach
+makes. Every row of the table assumes a company to pay. For memory I can find
+the equipment makers and the distributors. The working line is in Korea, Taiwan,
+the United States or China.
+
+I would still borrow the bottom row for civilian use across Europe. I want the
+companies which will have to deliver something to practise together while
+everybody is still quite happy to sell it to us. There is a rather convenient
+European civilian precedent.
 [EU FAB](https://health.ec.europa.eu/document/download/c22c4607-eccd-4bb4-8e1c-6c203fa668a5_en?filename=hera_swd-2026-262_en.pdf#page=25)
 reserves vaccine manufacturing capacity at factories in ordinary commercial use.
 There are stocks of critical materials, transfer plans and audits. The
@@ -564,6 +659,53 @@ use the DRAM line to make the power management chip on the same board. I would
 let a different factory bid for that reservation. If the two exercises never
 meet at a working computer I have bought the wrong pair of reservations.
 
+### The call I might have made this year
+
+I have been writing as though the interruption were hypothetical.
+[The Commission's annex](<https://ec.europa.eu/transparency/documents-register/api/files/COM(2026)504_1/090166e52e70cb82>)
+describes 2026 as the year in which demand for AI memory pulled production away
+from standard parts and left European buyers with higher prices and allocation
+shortages. Nobody's imports stopped.
+[One supplier reports industrial lead times going from single weeks to well over thirty](https://www.hiper-global.com/news/memory-and-ssd-update-mid-2026/),
+and in two years the price of my chip went from under $4 to about $50.
+
+A reservation that is called when imports cease would have stayed in its drawer.
+One that is called on price would have made a public reserve into a trading
+desk. When
+[Huoltovarmuuskeskus reserved the output of the Meri-Pori coal plant](https://www.huoltovarmuuskeskus.fi/en/a/fortum-and-finnish-national-emergency-supply-agency-agree-to-reserve-the-production-of-meri-pori-coal-fired-power-plant-for-emergency-situations)
+it said the reserve would not be used to even out price peaks. Mine is written
+on confirmed deliveries against the repair schedule. I think it would have been
+called in the spring.
+
+I am less sure it would have been answered. The manufacturer who had sold me
+three million chips a month at $5.50 would by then have been offered nine times
+that for the same wafers. A penalty smaller than the difference buys a
+reservation that works in every year except the one.
+
+The Chips Act has an answer of sorts. In a declared crisis
+[the Commission can require certain factories to accept and prioritise an order](https://eur-lex.europa.eu/eli/reg/2023/1781/oj)
+ahead of their other contracts, and
+[its account of a crisis](https://digital-strategy.ec.europa.eu/en/factpages/european-chips-act-monitoring-and-crisis-response)
+already mentions "the supply, repair and maintenance of essential products used
+by critical sectors". The factories are those in the EU that took a label or
+public money on those terms.
+[The Court of Auditors noted in 2025](https://www.eca.europa.eu/ECAPublications/SR-2025-12/SR-2025-12_EN.pdf)
+that such orders could take effect only from 2028, and by the Commission's count
+none of them makes DRAM. Europe has acquired the right to jump a queue at a shop
+that does not stock the item.
+
+The stock would have behaved better and caused more trouble. Three years of
+chips bought for $594 million would be worth about $5.5 billion this week. In
+Finland
+[the decision to open a state reserve stock](https://www.edilex.fi/saadoskokoelma/20260107.pdf)
+belongs to the ministry or the government. I would copy that before buying the
+first pallet.
+
+The part that ran out first was the old one. That $66 DDR4 chip is in a great
+many machines with years of service agreement left to run. The generation I
+rejected as a business is the one the repair bench wants. I would put it on the
+agenda of the first meeting and ask the partner what a retired process costs.
+
 ## Could I have the rest of the factory in eighteen months?
 
 I would give the works manager a rather precise interpretation of the word
@@ -610,8 +752,9 @@ twelve-month promise those become months five, six and seven.
 - **Before the call** I would commission the water, power, gas, waste treatment
   and cleanroom for all 45,000. Install the scarce tools, run customer lots
   across them in rotation and keep the software, spares and maintenance current.
-  SK hynix reports that some equipment can take over a year to arrive. Anything
-  I cannot get, install and qualify in time has to be here.
+  SK hynix reports that some equipment can take over a year to arrive. In a
+  shortage every memory maker is ordering the same machines in the same quarter.
+  Anything I cannot get, install and qualify in time has to be here.
 - **Months one to five.** Put the reserve crews on their own shifts. Bring up
   the remaining copies of the tools. Match the first lots against the running
   line. Have the wafer, chemical, packaging and test suppliers demonstrate the
@@ -633,6 +776,19 @@ tool or material on which the expansion depends, I would strike the date from
 the offer until we have run with its replacement.
 
 ## How much would I pay to leave it switched off?
+
+Finland has been paying to leave a power station switched off since the spring
+of 2024. Meri-Pori is a 565 MW coal plant belonging to Fortum, and
+[it has produced nothing since apart from test runs](https://mb.cision.com/Main/15253/4366906/4164975.pdf).
+I have not found what it costs. The agreement ends on 31 December and Fortum
+will take the plant down.
+
+Everything that made it possible is missing from my case. The plant was thirty
+years old and had not been worth running commercially for years. Nobody had to
+keep it current, because a kilowatt-hour from 1994 equipment is the same
+product.
+[Its replacement is to be assembled](https://www.sttinfo.fi/tiedote/72332727/huoltovarmuuskeskus-uudistaa-sahkohuollon-varautumisjarjestelyja-sahkonsaannin-turvaamiseksi-vakavissa-kriiseissa?lang=fi)
+from plants that have already left the market.
 
 Give both factories the same billion-dollar development and sales budget. I want
 to keep the ability to design the next part in either case. Allow the small one
@@ -664,6 +820,15 @@ reservations. That is $900 million a year on my assumptions. With buyers for
 everything, running the large line wins above about **$2.43 a chip**. At $3.90
 both lose money. I am choosing the smaller loss.
 
+On that basis the reservation costs $1.54 a year for each chip of capacity it
+holds, for a chip I hope to sell at $5.50.
+[The vaccine reservation costs €160 million a year](https://hadea.ec.europa.eu/news/eu4health-call-guarantee-fast-response-future-health-emergencies-2022-04-27_en)
+for
+[325 million doses of capacity](https://hadea.ec.europa.eu/news/framework-contract-signed-under-eu4health-guarantee-fast-response-future-health-crises-2023-06-30_en),
+about fifty cents a dose. Its factories make something else while they wait. My
+tools can make nothing else and need replacing in seven years whether I call or
+not.
+
 I would also ask the salesman to leave the room for a moment.
 
 Suppose I install the whole line and can find buyers for only another 60 million
@@ -690,15 +855,33 @@ Check the effect of the additional supply on the price of the first 144 million
 chips as well. A reservation fee is income to my company and a cost to the
 buyer. It disappears when I add the two accounts together.
 
-I still only have the original $50 billion. This is an alternative use of it. At
-$5.50 the small factory with that reservation would eat $21.22 billion in ten
-ordinary years. I would set that aside before ordering equipment and require the
-initial works, stock and eventual expansion to fit in the remaining $28.78
-billion. Strike the second line from my original budget and keep the other
-ceilings, including the $6 billion downturn reserve. That still comes to $34
-billion. I am $5.22 billion short before any additional stock. I would have to
-find real savings or buyers willing to pay for the difference. I would decline
-my own bid as it stands.
+Here are the three ways of having another 48.75 million chips a month, side by
+side at $5.50.
+
+|                                                      | Bought once            | Shortfall in an ordinary year                   | What it depends on                                                       |
+| ---------------------------------------------------- | ---------------------- | ----------------------------------------------- | ------------------------------------------------------------------------ |
+| Hold eighteen months of them                         | $4.83 bn of stock      | $483 m at a tenth of its value. I have no quote | Selling 439 million ageing chips a year, and a part that does not change |
+| Keep the small line with the rest installed and idle | Most of the first line | $2,122 m                                        | A ramp that works the first time it is tried                             |
+| Run the whole line                                   | The first line         | $327 m                                          | Buyers for 729 million chips and the right to interrupt some of them     |
+
+The top row looks very cheap until I ask what the warehouse does all day. To
+keep eighteen months of stock no more than two years old it has to sell 439
+million chips a year and buy as many again, which is six tenths of the output of
+the line it replaces. A warehouse that size is a memory company without a
+factory. It is the right answer for the three million and the wrong one for the
+other forty-five.
+
+Each row has to be bought in a year when it looks unnecessary. The stock that
+costs $4.83 billion at my price costs $44.6 billion at this week's. The
+reservation is only tested at the higher one. The factory that is open for it
+was approved at four dollars.
+
+I still only have the original $50 billion. Ten ordinary years of the middle row
+would eat $21.22 billion of it and leave $28.78 billion. Strike the second line
+from my original budget and keep the other ceilings, including the $6 billion
+downturn reserve. That still comes to $34 billion. I am $5.22 billion short
+before any additional stock. I would have to find real savings or buyers willing
+to pay for the difference. I would decline my own bid as it stands.
 
 I would price the shorter wait separately from retaining the engineering team.
 Suppose the $900 million a year brings full production forward two years
@@ -729,6 +912,23 @@ a full factory and agreeing whose deliveries I can interrupt.
 There is a fairly important customer missing from the list of essential European
 services. Somebody has to keep buying the output of the factory through the
 years in which we might have no particular emergency.
+
+Finland's version of that customer is the levy. At €92 million a year it comes
+to about €16 from each of
+[5.66 million of us](https://stat.fi/en/publication/cmf0ymrwmu9lo08vy50nq8gz9).
+The same charge on
+[452 million Europeans](https://www.euronews.com/2026/07/15/where-is-the-eus-population-growing-the-most)
+would raise about €7.4 billion a year, and my two lines lose just under $2
+billion in a bad one. The money scales without much difficulty. What scales
+badly is having a company within reach to give it to.
+
+Four pieces of paper would change this order.
+
+- The partner's wafer maps showing 1,500 accepted parts on the process actually
+  on offer.
+- A fleet survey with the other 45.75 million chips a month filled in.
+- A reservation quote whose penalty exceeds this year's difference in price.
+- A price for keeping memory for two years, from somebody who has done it.
 
 For my own machine I would still buy the cheaper stick. I would be rather
 interested to see whose chips were on it.
