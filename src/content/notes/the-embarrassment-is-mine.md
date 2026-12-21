@@ -5,9 +5,14 @@ status: exploration
 lifecycle: current
 area: agent workflow
 published: 2026-07-19
-lastRevised: 2026-07-19
+lastRevised: 2026-12-21
+revisionSummary: >-
+  Added a December postscript linking two later notes that reconsider the
+  publication rule. The July argument stands as written.
 projects: []
 relates:
+  - i-seem-to-have-taken-up-blogging
+  - i-hadnt-particularly-expected-you-to-read-this
   - derived-status-is-earned
   - the-person-of-record
   - the-workshop-is-learning-my-accent
@@ -208,3 +213,14 @@ well-indexed exhaust stream.
 The information in this note is probably worth less than the time required to
 read it. Any value it acquires begins after publication, when later work gets a
 fair chance to make it embarrassing.
+
+## Postscript, 21 December 2026
+
+I went back through a few conversations to see
+[how the notes actually get written](/notes/i-seem-to-have-taken-up-blogging/).
+One reason for publishing had rather poor representation in the accounting
+above. I quite like having the things lying about where someone else might
+happen across them. In
+[I hadn't particularly expected you to read this](/notes/i-hadnt-particularly-expected-you-to-read-this/)
+I reconsider where to apply July's test. I still want it for the things I go out
+of my way to recommend.
