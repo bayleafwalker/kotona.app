@@ -3,7 +3,12 @@ import { buildRevision } from "../build";
 import trace from "../data/exhibits/decimal-iron-replay.json";
 
 type Props = {
-  id: "three-clocks" | "decimal-iron-replay" | "spa-week" | "take-my-shift";
+  id:
+    | "three-clocks"
+    | "decimal-iron-replay"
+    | "spa-week"
+    | "take-my-shift"
+    | "fab-orders";
 };
 const { id } = Astro.props;
 const recipes = {
@@ -33,6 +38,15 @@ const recipes = {
     rejection:
       "The mutation relabels the wrong-revision CI receipt as belonging to the candidate. The unchanged fixture must reject the borrowed evidence. The command exits 1 at other-revision-is-not-evidence.",
     browser: "take-my-shift",
+  },
+  "fab-orders": {
+    note: "making-ordinary-ram",
+    mutation: "drop-sales",
+    expected:
+      "At $5.50 per chip with all 585 million extra chips sold and $900 million a year spent on readiness, running the full line saves $1,795 million a year.",
+    rejection:
+      "Remove the extra sales while still making every chip. The calculation now favours the reserve by $1,422.5 million. The unchanged expectation must reject that answer at sell-the-output with exit 1.",
+    browser: "fab-orders",
   },
   "spa-week": {
     note: "size-the-spa-to-the-river",

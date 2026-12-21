@@ -1,0 +1,670 @@
+---
+title: I would like to make ordinary RAM
+seoTitle: European DRAM production and the cost of keeping a fab ready
+role: exploration
+status: exploration
+lifecycle: current
+area: hardware contracts
+published: 2026-12-21T19:25:34+02:00
+lastRevised: 2026-12-21T19:25:34+02:00
+projects: []
+relates:
+  - size-the-spa-to-the-river
+  - owning-the-means-of-recovery
+draft: false
+tags:
+  - semiconductors
+  - dram
+  - sovereignty
+  - manufacturing
+  - finland
+summary: >-
+  A Finnish memory company, $50 billion to spend once and an awkward question.
+  How much of a European DRAM factory can I afford to keep idle if I want the
+  whole thing in eighteen months?
+exhibit:
+  id: fab-orders
+  implementation: src/lib/exhibits/fab-orders.js
+  fixtures: src/data/exhibits/fab-orders.json
+  presentation: src/components/FabOrders.astro
+  tests:
+    - tests/fab-orders.test.mjs
+    - tests/browser/fab-orders.spec.mjs
+explorePrompt: >-
+  When is it worth paying to keep the ability to expand a factory quickly? In a
+  European memory example, a small operating line can preserve process skills
+  and qualified suppliers. A short deadline for a large increase in deliveries
+  requires much of the equipment to be installed in advance. The extra sales of
+  a larger factory can then pay for more than it costs to keep that equipment
+  running. A separate shortage of one known part may be cheaper to cover from
+  rotating stock. Apply the question to another supply chain. Identify the
+  service that would stop, the quantity actually missing and the first
+  acceptable delivery date. Work back from three consecutive accepted deliveries
+  through qualification, staffing and the slowest supplier. Compare stock, a
+  paid production reservation and ordinary full-scale operation on the same
+  annual basis. Identify which assumptions differ from the memory case and
+  challenge its conclusion with one change in demand or lead time. Give a
+  purchase decision, the threshold that would reverse it and an exercise that
+  would expose a false promise before an interruption. Label estimates and
+  missing evidence.
+---
+
+import FabOrders from "../../components/FabOrders.astro";
+import ReproduceExhibit from "../../components/ReproduceExhibit.astro";
+
+I would like to go to a computer shop in Finland, sort the suitable memory
+modules by price, and find to my considerable annoyance that somebody has
+undercut me by two euros.
+
+I would quite like to be the second cheapest.
+
+In considering
+[what I could recover independently](/notes/owning-the-means-of-recovery/) I
+allowed myself a spare computer. It seems reasonable to ask where I intend to
+get the next one. I'll start with the RAM.
+
+**Working model.** Apply the financing arrangements of the
+[river spa](/notes/size-the-spa-to-the-river/), with a fairly substantial
+revision to the size of the lottery. I have $50 billion at my disposal, once.
+Nobody wants the principal back, requires a dividend or gets to choose where I
+build. I can leave the money unspent. There is no second draw.
+
+I would set up a Finnish company to make and sell dynamic random-access memory
+(DRAM). I want it to be possible to manufacture another batch in the EU after
+the original technology supplier has ceased to assist us. I also want people who
+couldn't care less where their RAM came from to buy most of it.
+
+The latter requirement has rather more bearing on the design of the factory than
+I had expected. I am going to try to do this twice. Once as a business and once
+on the assumption that a group of European countries would quite like to have a
+factory available at eighteen months’ notice.
+
+## The first delivery
+
+Take an ordinary 16 GB desktop DDR5 module.
+[This one from Kingston](https://www.kingston.com/datasheets/KVR56U46BS8-16.pdf)
+has eight 16 Gbit memory chips.
+[Nanya sells a chip of that general description](https://www.nanya.com/en/Product/9034/NT5FF2048M8A3-Q5).
+The distinction between the two products is going to occupy quite a few years.
+
+I would lease a fairly unremarkable industrial unit in Espoo. At one end I want
+the computers my customers actually sell, including the oldest motherboard
+revision they still have to support. At the other I want to be able to take a
+returned module, identify which batch each component came from and reproduce
+what happened to it. Somewhere between the two I need a person who has
+previously had to decide whether to recall a batch of memory.
+
+My first hires would be that person, a DRAM process integration lead who has
+brought a line into volume production, and somebody who has bought memory in
+sufficient quantities to know the price I will actually get for it.
+
+In the first three months I would ask a computer manufacturer for its next
+tender, two sets of boards and the conditions under which it would accept a
+second supplier. I would pay an existing European assembler to make two lots of
+1,000 modules with bought-in DRAM.
+[Poland already has an industry making modules](https://www.goodram.com/en/brand/).
+
+Change the [power management chip](https://www.renesas.com/en/products/p8911)
+between lots, with the customer's knowledge. Repeat the cold starts, memory
+training, thermal cycling and sustained traffic tests on the agreed board and
+firmware combinations. Have the customer put both revisions through incoming
+inspection. Keep the first bill of materials available until the second passes.
+
+If the customer will accept either lot, at what price will they reorder? I would
+like a purchase order with the same warranty, delivery terms and price review as
+the incumbent gets. The first 2,000 can be an engineering expense.
+
+## How small I can stay
+
+Suppose the wholesale price leaves me $2 per module after buying the components,
+paying the assembler, testing, freight, expected returns and the cost of
+carrying stock. A $2 million annual engineering and support operation needs a
+million modules a year. At 100,000 units I need $20 from each just to employ the
+same people.
+
+I would ask the assembler to quote for one of its existing designs, unchanged.
+Suppose I can sell the same board to three system builders taking 120,000,
+80,000 and 50,000 units a year. Share the lab, buy testing by the batch and cap
+my own annual fixed costs at $400,000. The process development team belongs on a
+separate budget. The little company has to work even if I abandon the plans for
+a fab.
+
+At 250,000 modules I have $100,000 left. An increase of five cents in the cost
+of each of the eight chips takes all of it. I would put the supplier's price
+review date alongside the customer's before signing either order. If I have to
+quote for a year and can only buy for a month, I would offer to assemble the
+customer's own allocation of chips for a fee.
+
+That is about as small a memory business as I would try on those terms. It gets
+the benefit of somebody else's very large factory. It would also run out of DRAM
+at much the same time as its competitors.
+
+I would keep it. It gives the people designing our first chip a customer with an
+unusually short walk to the complaints department.
+
+## What I would ask for in return
+
+I would approach an established memory manufacturer with an offer to pay for its
+next two production lines in Europe. The manufacturer gets capacity it can sell
+through its existing channels and a share of the proceeds. In return I want a
+European operating company with the people, process rights and equipment to run
+both lines, sell independently and develop the successor process here. The
+obvious objection is that I am offering to finance a competitor. I would let the
+partner sell an agreed share of output for a fixed term, with the right to buy
+more at the prevailing contract price. I would walk away from permanent
+exclusivity.
+
+There is a rather good reason to have these conversations before buying land.
+The
+[2013 Micron and Nanya technology transfer option](https://www.sec.gov/Archives/edgar/data/723125/000072312513000042/a2013q2ex10-126.htm)
+defines the qualified factory down to its street address. It makes provision for
+transferring material, wafers and a session with technical personnel. Under
+section 3.2, further engineering assistance would have to be negotiated
+separately. I would quite like some of that.
+
+I would negotiate the site, the rights and the resident engineering team
+together. Put our engineers on the donor line for a process change. Have them
+follow a bad lot through wafer inspection, electrical test, analysis and
+correction. Agree in advance who can change a mask, replace a tool, retain test
+software, train the next shift and move production if the original company is
+sold. Price the third-party licences separately. Pay the last transfer
+instalment against repeated saleable production by the receiving team.
+
+My first site search would be around Dresden. I would ask for a competing
+Finnish proposal for the same plant. I want dates and prices for power on two
+independent feeds, water intake, purification and reclamation, permitted
+effluent, bulk gas supply and an on-call equipment engineer arriving at three in
+the morning. I would have the facilities lead walk me through the works needed
+for the second line while the first is running.
+
+I would keep product qualification and failure analysis in Finland and fund a
+process group here to qualify replacements for materials and tools.
+[VTT's planned 300 mm work in Espoo](https://www.vttresearch.com/en/news-and-ideas/specialised-chips-european-resilience-vtt-scales-its-semiconductor-capabilities)
+is interesting for selected process steps. The first place I would need to see a
+replacement work is on a production wafer at the factory.
+
+## How big a factory?
+
+In August 2026
+[Nanya described a $16 billion fab](https://www.nanya.com/en/IR/16/Press%20Release?IRId=13160)
+with a planned capacity of 45,000 wafer starts a month. I will use one such fab
+as my unit of expansion and call it a line. Each line is a fairly substantial
+factory in its own right.
+
+My first instruction to the directors would be to keep $6 billion out of the
+construction budget.
+
+| Use of the original capital                                              |    Ceiling |
+| ------------------------------------------------------------------------ | ---------: |
+| Finnish operation, product development, process rights and transfer team |      $3 bn |
+| First 300 mm line including shared site works                            |     $18 bn |
+| Second line, subject to a separate decision                              |     $16 bn |
+| European chip packaging, test and failure analysis equipment             |      $3 bn |
+| Working capital, start-up losses and construction contingency            |      $4 bn |
+| Cash to carry the operating company through a downturn                   |      $6 bn |
+| **Total**                                                                | **$50 bn** |
+
+These are allocations I am making in US dollars to keep the arithmetic in one
+currency. Nobody has offered to build the plant or part with the technology at
+these prices. A site that consumes the downturn reserve in earthworks is too
+expensive.
+
+I would specify output in **packaged chips that a customer will accept per wafer
+started**. Count the wafers we scrap, the parts that miss the required speed
+grade and the losses in packaging and final test against us.
+
+[Early 16 Gbit DDR5 dies](https://www.techinsights.com/blog/industry-leading-ddr5-technology)
+measured roughly 66–75 mm². A
+[later Micron example](https://www.techinsights.com/ko/node/57875) measured 36
+mm². A 300 mm wafer has about 70,700 mm² before losing anything to its round
+edges or the space between dies. At 70 mm² I cannot fit 1,500 dies on it even if
+I make each one perfectly.
+
+At 36 mm² I might get 1,500 good parts out. For the following exercise I have
+assumed I can. I would want to buy several ordinary lots from the proposed
+partner and go through the wafer maps and final test records before believing
+it. A sample bag of 1,500 working chips is remarkably uninformative about how
+many wafers it took to make them.
+
+## A year at volume
+
+Allow 90% utilisation once the line has settled. One line starts 486,000 wafers
+a year. At 1,500 good parts per start it supplies 729 million chips. Two lines
+supply the memory in 182.25 million of those 16 GB modules a year.
+
+For scale,
+[Gartner counted just over 270 million PCs](https://www.gartner.com/en/newsroom/press-releases/2026-1-20-gartner-says-worldwide-pc-shipments-increased-9-point-3-percent-in-fourth-quarter-of-2025-and-9-point-1-percent-for-the-full-year)
+shipped worldwide in 2025. Plenty of them cannot take that stick of RAM at all.
+
+I would sell packaged components to module manufacturers and equipment makers
+internationally. The Finnish module business, even at a million sticks a year,
+takes just over half a per cent of the two lines' output. The partner's sales
+channel is probably worth as much attention in the negotiation as the process
+licence.
+
+Here is the annual budget I would give the team to try to disprove. All five
+amounts are assumptions.
+
+| Cost                                                                                         |               Allowance |
+| -------------------------------------------------------------------------------------------- | ----------------------: |
+| Process development, chip design, qualification, sales and administration across the company |            $1 bn a year |
+| Shift crews, standing service contracts and site overhead                                    |  $500 m per line a year |
+| Equipment replacement and process upgrades                                                   | $1.5 bn per line a year |
+| Wafers, chemicals, energy and other costs varying with starts                                |        $2,000 per start |
+| Packaging, test, royalties and delivery, spread over accepted parts                          |          $0.50 per chip |
+
+The renewal allowance buys $10.5 billion of replacements per line over seven
+years.
+[Micron uses seven years](https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm)
+as the usual accounting life of production equipment. I would have the equipment
+team replace my average with a dated list of what they can reuse, what needs
+upgrading and what has to come out. I have charged no depreciation on top of it,
+no return on the original money and no tax on a surplus.
+
+[TrendForce reported](https://www.trendforce.com/news/2024/12/10/news-conventional-dram-prices-plunge-amid-oversupply-raising-concerns-for-taiwanese-firms/)
+average 16 Gbit DDR5 contract prices of $4.65 in July 2024 and $3.90 that
+November.
+[By September 2026](https://file.teamgroupinc.com/about/corporate-information-session/2026/2026-q4-tw.pdf#page=17)
+the 2G × 8 series had reached $48. I suspect I could make a very convincing case
+for the factory at $48.
+
+Try $5.50. It is an assumption about the net price we realise on every chip we
+sell. I have allowed for neither a Finnish premium nor an unsold chip.
+
+| Net price per chip | One line, annual surplus or shortfall | Two lines, annual surplus or shortfall |
+| -----------------: | ------------------------------------: | -------------------------------------: |
+|              $3.90 |                           −$1,493.4 m |                            −$1,986.8 m |
+|              $5.50 |                               −$327 m |                                +$346 m |
+|              $6.50 |                               +$402 m |                              +$1,804 m |
+
+At $5.50 one line falls $327 million short of paying its way. The second takes
+the company to a $346 million surplus. Spreading the common billion across twice
+as many chips saves about 69 cents a chip. We still have to staff and replace
+the equipment in both factories.
+
+Now try 750 parts per wafer. Two lines make exactly as much saleable memory as
+one good line did. They cost an additional $2.972 billion a year to do it. This
+rather spoils my original idea of buying an inexpensive licence for a generation
+nobody particularly wants any more.
+
+Even if I could spread the common billion over an infinite number of factories,
+the other costs at 1,500 parts per wafer would still come to $4.58 a chip. There
+is no number of these factories that makes $3.90 work indefinitely.
+
+## The order I would be reluctant to sign
+
+The first one.
+
+One line needs about $5.95 per chip to stand on its own. If I have to build the
+second to rescue the first, I might as well sign for both now.
+
+I would go back to the partner with the $327 million shortfall. Which parts of
+the billion-dollar design and development budget are we both proposing to spend
+on the same work? If a joint programme saves our company $400 million a year
+after royalties, with rights to use and develop the results independently, one
+line clears $73 million at $5.50. I would ask for the work packages, staff and
+licences behind that figure. Otherwise I would stay on the partner's wafers
+until the first line can carry itself. Buying more wafers elsewhere does nothing
+for the fixed costs of a factory I have already built.
+
+I would also want the monthly cash requirement through qualification priced
+against the $4 billion set aside for the ramp, stock and overruns. A year's
+delay in getting a product accepted has to fit in there somewhere.
+
+For the second decision, go back to the full budget. I won't assume the partner
+shares development costs indefinitely. The second set of tools commits me to
+finding a home for another 729 million chips a year. The $346 million disappears
+if the extra supply reduces our realised price across both lines by 24 cents. At
+80% utilisation and the same $5.50 price I am already $248 million short.
+
+I would have the sales team put actual customer programmes against the starts,
+quarter by quarter. A commitment has a volume, a price formula, the machines it
+is qualified for, a date after which the buyer can walk away and a remedy if
+either party fails to deliver. Deduct the partner's margin. Don't count an order
+both through the partner and through the module house it supplies.
+
+At $5.50 I need about 84.2% utilisation across the two lines to cover the
+budget, assuming the same yield and that I can sell the output. I would want to
+see how we clear that figure after the largest tentative deal is removed. If we
+can't, the second hall can wait.
+
+At $3.90 the two lines lose just under $2 billion a year after renewal. Three
+such years consume almost the entire reserve. Six subsequent years at $5.50
+would only put about a third of it back. To refill it in those six years at the
+same output I need to average about $5.94. I would want to see a way of doing
+that at market prices before authorising the expansion. Otherwise my factory is
+a fairly elaborate way of maintaining an emergency stock of RAM.
+
+I would start work on the next process while commissioning the first.
+[Micron reports over 30% more bits per wafer](https://www.micron.com/products/memory/1gamma-dram-technology)
+in one generation change. I would ask the process lead what our own change costs
+in additional steps, downtime and lost yield, and when customers will accept the
+result. The 16 Gbit device is a convenient unit for today's sums. By the time
+the buildings are ready we may well have to qualify a different part to get the
+first order.
+
+## What I would commission, in order
+
+1. **Espoo, year one.** Deliver the two lots, win a repeat order and handle the
+   first return. Keep two qualified sources of finished chips and rotate the
+   reserve through deliveries.
+2. **At the partner, years one to three.** Buy wafer starts. Have the wafers
+   probed, diced, packaged and tested on the proposed European route. Compare
+   results with sister wafers finished by the partner. Get the buyers to accept
+   parts from both routes. Resolve the rights, site costs and orders while it is
+   still possible to walk away.
+3. **On the first European line, roughly years four to seven.** Run the same
+   design through both factories. Trace a failed module back to its wafer and
+   die position. Hold the affected lots, correct the process and have a
+   different shift produce the replacement. Leave the old supply route open
+   through customer qualification and a full maintenance cycle.
+4. **Before releasing the second line.** Replace every estimate above with
+   measured throughput, agreed prices and the actual renewal schedule. Repeat
+   the calculation for the product that will be shipping when that line opens.
+
+## The first service call
+
+For the independence test I would take a scheduled service on a production tool
+and arrange to do it without the original supplier's engineers, network or
+licence server. Our own qualified crew has to install the spare, calibrate the
+tool, run the monitor wafers and release a fresh lot through to a paying
+customer. Repeat with a locally supported substitute for the spare.
+
+Those are two quite different achievements. I can keep a cupboard full of
+imported parts for the first exercise. For the second I need somebody who can
+make one. Even
+[ASML sources critical assemblies in the United States](https://www.asml.com/en/company/stories/2022/making-euv-lab-to-fab).
+I would keep a list of the processes still living off the cupboard, how long
+each can last and which one stops deliveries first. That first stoppage
+determines what I would pay the Finnish process group to work on next.
+
+## The factory I would be quite prepared to run at a loss
+
+Suppose I fail to find buyers for all that memory.
+
+Somewhere in Europe somebody is deciding whether to renew a service agreement
+for a fleet of industrial computers for another eight years. I would like to
+know which spare parts they have priced for the eighth year. I would be
+particularly interested in the ones for which they have allowed the cost of
+replacing the computer.
+
+I would get a few of those people in a room in Finland. Bring the repair records
+from the telephone exchanges, railway workshops and electricity companies. Have
+the equipment manufacturers bring the boards. How much of the list can we remove
+by agreeing, when we next buy the equipment, on a memory configuration that all
+of us can buy from several places?
+
+I suspect that meeting might do rather well financially.
+
+In Finland we have
+[industry pools and production reservations](https://www.huoltovarmuuskeskus.fi/toimialat/teollisuus).
+I would borrow the idea of reserving production in advance for civilian use
+across Europe. I want the companies which will have to deliver something to
+practise together while everybody is still quite happy to sell it to us. There
+is a rather convenient European civilian precedent.
+[EU FAB](https://health.ec.europa.eu/document/download/c22c4607-eccd-4bb4-8e1c-6c203fa668a5_en?filename=hera_swd-2026-262_en.pdf#page=25)
+reserves vaccine manufacturing capacity at factories in ordinary commercial use.
+There are stocks of critical materials, transfer plans and audits. The
+manufacturing order is paid for separately.
+
+I would invite the participating countries and operators to buy one such
+reservation between them. Each equipment maker gets paid for ordinary
+deliveries. A separate annual fee keeps the people employed, the equipment
+serviced and the second sources qualified through the years in which nobody
+calls. I would withhold the last instalment until we have exercised the
+reservation.
+
+### The first five months
+
+Take one part that survived the meeting. Suppose a loss of imports leaves a hole
+of three million of our 16 Gbit chips a month across the participating
+countries. That is the memory in 375,000 of my example modules. This is a
+quantity for a tender. I have no survey suggesting that Europe needs precisely
+that many, or that a desktop DIMM will fit a telephone exchange.
+
+Give the joint buyer the right to call when confirmed deliveries fall short of
+the agreed repair and replacement schedule. Agree the minimum allocation for
+each service before inviting bids. When everybody calls on Monday the total
+still has to be three million. I would be quite annoyed to discover that Finland
+and Germany had both reserved the same Tuesday afternoon in Poland.
+
+I would offer a smaller factory on a shared European site.
+[Winbond planned the first 10,000 wafers a month at Kaohsiung](https://www.winbond.com/export/sites/winbond/about-winbond/investor/financial-information/annual-report/report/2022-Winbond-Electronics-Corporation-Annual-Report_Final.pdf#page=8)
+while it already had a much larger plant elsewhere in Taiwan. That was a
+different DRAM process. I am borrowing the size. I would have to negotiate for
+the engineering support Winbond already had.
+
+Install and qualify equipment for 10,000 starts a month. Run 8,000 in ordinary
+trade. Keep selling the same part. Let customers who accept interruption have a
+discount on the output of 1,000 of those starts. Put the right to redirect work
+already in progress into the agreement with the packaging house as well.
+
+At 1,500 accepted parts a wafer, here is the exercise I would ask them to run.
+Start with nine million parts held in the forms in which the customers can
+actually use them, rotated through ordinary sales.
+
+| Month      | Where the three million come from                                                  | Stock at the end |
+| ---------- | ---------------------------------------------------------------------------------- | ---------------: |
+| 1 to 5     | Divert 1.5 million each month and draw the other half from stock                   |      1.5 million |
+| 6 to 10    | Divert 1.5 million and receive three million extra each month. Put the excess back |        9 million |
+| 11 onwards | Supply the three million from extra production. Resume the interrupted orders      |        9 million |
+
+The extra 2,000 starts have to go in every month from the first month. I have
+allowed five months for them to reach the customer.
+[The industry association describes lead times of up to 26 weeks](https://www.semiconductors.org/chipmakers-are-ramping-up-production-to-address-semiconductor-shortage-heres-why-that-takes-time/).
+A month late and we have emptied the cupboard. At 1,200 usable parts a wafer I
+can divert only 1.2 million and the extra production covers 2.4 million a month.
+The nine million run out at the end of month five. It takes another fifteen
+months of diverting orders to put them back. Even then I have to keep taking
+600,000 chips a month from somebody else.
+
+At $5.50 the chips in the opening stock cost $49.5 million. Three entire years
+of the missing imports cost $594 million at the same price, before boards,
+rotation and obsolescence. I would ask a distributor to bid on those three
+years. I would also ask a large manufacturer to price the same reservation on a
+working line. That $594 million buys stock we can sell or use. The annual cost
+of holding it is a separate, smaller number unless we have to write it off. For
+one known part with a long shelf life I rather fancy the distributor's chances.
+
+### What the warehouse would have to learn to do
+
+In year four the equipment manufacturer sends me a new board. The old part will
+no longer do. I would quite like to have been in on that decision in year two.
+
+This is where I might spend a fairly offensive amount of money keeping a small
+factory running. I want a process group that has shipped a change of generation,
+a mask supplier that has corrected a design with us, a local firm that gets
+regular orders to rebuild a pump, and a packaging house that can tell me which
+testers will run out of time first. Give them ordinary purchase orders every
+year. Ask each for a price and delivery date for just over five times the
+ordinary volume. Check whether three of them have offered me the services of the
+same engineer.
+
+Every year I would take the people who are supposed to commission the next line
+off the shift roster. Give them a second set of tools for a limiting process
+step and have them match its results to the first. Have the replacements run the
+old line through maintenance. Send the split lots through both test houses to
+the customer's repair bench. Pay against accepted deliveries from both routes
+and the orders the original shift still filled.
+
+I would also want one supplier a year to lose a piece of business to its
+qualified replacement. I have a fairly good idea how much priority I will get
+from a company whose last order from me was a sample in 2026.
+
+That buys me the ability to reproduce a particular family of processes. I cannot
+use the DRAM line to make the power management chip on the same board. I would
+let a different factory bid for that reservation. If the two exercises never
+meet at a working computer I have bought the wrong pair of reservations.
+
+## Could I have the rest of the factory in eighteen months?
+
+I would give the works manager a rather precise interpretation of the word
+_have_. For three consecutive months ending in month eighteen I want customers
+to accept 60.75 million packaged chips a month. That is one 45,000-start line
+running at 90% with the yield we used earlier. The little line is included in
+the total.
+
+That is another 48.75 million chips a month on top of the twelve million the
+small plant normally ships. The repair order above accounts for three million of
+the increase. I would ask the buyer to identify the equipment programmes that
+lose the other 45.75 million in the same interruption. An empty column here
+would save us a great deal of money.
+
+I have found a reasonably encouraging timetable.
+[SK hynix approved construction of M15X in April 2024](https://news.skhynix.com/en/sk-hynix-to-produce-dram-from-m15x-in-cheongju/).
+It
+[opened the cleanroom in October 2025 and started wafers in the first quarter of 2026](https://www.sec.gov/Archives/edgar/data/2120882/000119312526299963/d32785d424b4.htm).
+In October 2026 it was
+[aiming for maximum capacity by the end of the year](https://news.skhynix.com/en/q3-2026-business-results/).
+That is fourteen months if I am allowed to decide when to start the clock.
+
+This was an extension beside an existing operation, for high-bandwidth memory.
+The last date was a target for capacity. My customers would still be waiting for
+the wafers going in that December.
+
+[Nanya completed a cleanroom in October 2016](https://www.nanya.com/Content/InvestorCalendar/257_NTC_2017%20Yuanta%20FHC%20Asia%20Investment%20and%20Fortune%20Forum_ENG_0613Y17.pdf#page=19).
+By the end of 2017 it
+[had reached 38,000 monthly starts on the new process](https://www.nanya.com/en/IR/16/Press%20Release?IRId=408).
+It also had 30,000 a month on the old one. I would quite like to borrow those
+people.
+
+For an expansion requiring a new building and utilities I would budget six to
+nine years from the decision to sustained deliveries. With serviced cleanroom
+space, a working process and reserved equipment slots I would allow three to
+five. Those are my planning allowances. Even
+[Micron's March 2026 plan for an existing cleanroom in Taiwan](https://investors.micron.com/news/press-release/2026/Micron-Completes-Acquisition-of-PSMCs-Tongluo-P5-Site-in-Taiwan-03-15-2026/default.aspx)
+put meaningful shipments in its 2028 financial year.
+
+Work backwards from my delivery test. Allow five months in production again. I
+need the full rate of starts in months eleven, twelve and thirteen. For a
+twelve-month promise those become months five, six and seven.
+
+- **Before the call** I would commission the water, power, gas, waste treatment
+  and cleanroom for all 45,000. Install the scarce tools, run customer lots
+  across them in rotation and keep the software, spares and maintenance current.
+  SK hynix reports that some equipment can take over a year to arrive. Anything
+  I cannot get, install and qualify in time has to be here.
+- **Months one to five.** Put the reserve crews on their own shifts. Bring up
+  the remaining copies of the tools. Match the first lots against the running
+  line. Have the wafer, chemical, packaging and test suppliers demonstrate the
+  increased rate together. For a twelve-month commitment I would want this
+  exercise completed before signing.
+- **Months six to eleven.** Increase starts in batches, stopping at each
+  bottleneck to check queue times, scrap and yield. Keep the original route
+  shipping until customers clear each additional route. A six-month queue at
+  final test would rather take the shine off the opening ceremony.
+
+At 1,200 good parts a wafer I could run all 45,000 starts and deliver only 54
+million a month. My buyer will quite reasonably decline to pay me for being
+busy.
+
+I would consider eighteen months a demanding acceptance test for a factory we
+have largely built. For twelve I would buy rights to redirect production on a
+line already working at scale. If the event we are preparing for also cuts off a
+tool or material on which the expansion depends, I would strike the date from
+the offer until we have run with its replacement.
+
+## How much would I pay to leave it switched off?
+
+Give both factories the same billion-dollar development and sales budget. I want
+to keep the ability to design the next part in either case. Allow the small one
+$250 million a year to staff and service the site and $500 million for renewal.
+Those two figures are guesses. Keep the variable costs unchanged.
+
+At 8,000 starts a month that makes 144 million chips a year for $2.014 billion.
+The DRAM alone in my $44 set of eight now costs me **$112**. Selling at $5.50
+leaves $1.222 billion a year to find, before I have paid a cent for the
+eighteen-month promise.
+
+I can save $1.25 billion a year in standing and renewal costs by staying small.
+I also give up 585 million chips a year. Making those extra chips costs $780
+million for the wafers and $292.5 million to finish them.
+
+Here is the most I can spend **each year, over and above the small factory**, on
+keeping the expansion available before running the large one costs less. Assume
+I can sell the whole output of either factory at the stated net price.
+
+| Price per chip | What the extra sales leave after variable costs |                    Room to pay for readiness |
+| -------------- | ----------------------------------------------: | -------------------------------------------: |
+| $2.50          |                                    $390 million |                                 $860 million |
+| $3.90          |                                  $1,209 million |                                  $41 million |
+| $5.50          |                                  $2,145 million | Already $895 million worse off staying small |
+
+Suppose I allow for keeping another $5.6 billion of installed tools current on
+the same seven-year cycle, and $100 million a year for extra staff, service and
+reservations. That is $900 million a year on my assumptions. With buyers for
+everything, running the large line wins above about **$2.43 a chip**. At $3.90
+both lose money. I am choosing the smaller loss.
+
+I would also ask the salesman to leave the room for a moment.
+
+Suppose I install the whole line and can find buyers for only another 60 million
+chips a year at $5.50. If I can throttle starts to match, those buyers
+contribute $220 million. I need $350 million to cover the difference between the
+two standing budgets after the $900 million reservation. In that case the
+reserve saves $130 million. I cross over at about 95.5 million extra sales a
+year. If I have to keep the whole factory running to guarantee the date, I incur
+the full $1,072.5 million in variable costs. At zero recovery on unsold parts I
+need to sell nearly 259 million extra chips.
+
+Try changing just the order book. The comparison below uses the same annual
+assumptions and gives unsold output no value. It checks the arithmetic. Whether
+a line can hold its delivery date at the lower rate is a separate matter for the
+factory exercise.
+
+<FabOrders />
+
+I would put the actual bids through this calculation. Deduct any discount needed
+to interrupt the large factory's existing customers. Charge the reserve for
+exercises, keeping the hall usable and any extra stock needed while it catches
+up. Add the cost of an activation times the expected number of calls per year.
+Check the effect of the additional supply on the price of the first 144 million
+chips as well. A reservation fee is income to my company and a cost to the
+buyer. It disappears when I add the two accounts together.
+
+I still only have the original $50 billion. This is an alternative use of it. At
+$5.50 the small factory with that reservation would eat $21.22 billion in ten
+ordinary years. I would set that aside before ordering equipment and require the
+initial works, stock and eventual expansion to fit in the remaining $28.78
+billion. Strike the second line from my original budget and keep the other
+ceilings, including the $6 billion downturn reserve. That still comes to $34
+billion. I am $5.22 billion short before any additional stock. I would have to
+find real savings or buyers willing to pay for the difference. I would decline
+my own bid as it stands.
+
+I would price the shorter wait separately from retaining the engineering team.
+Suppose the $900 million a year brings full production forward two years
+compared with expanding the same small fab in the ordinary way. If the other
+plant stayed at its ordinary rate until the day it caught up, the two-year head
+start would be worth at most 1.17 billion additional chips. A gradual increase
+at the other plant reduces that advantage. After ten years of paying $900
+million a year to accelerate the expansion, I have spent at least $7.69 per
+extra chip available during that interval before making any of them. I would pay
+that quite happily if a missing $5.50 chip was holding up a train. I would like
+to see how many trains we are discussing.
+
+## The order I would place
+
+I would start by paying for the fleet survey, common replacement parts, rotating
+stock and a trial reservation on a working line. I would run the first
+cross-border exercise with somebody else's factory while negotiating for my own.
+Pick a machine waiting for repair. Follow it all the way back into service. A
+pallet of perfectly good memory sitting beside it on Friday afternoon would make
+an excellent photograph for the next tender.
+
+I remain quite interested in the small fab if it buys Europe an engineering team
+and a group of suppliers able to build the next one. I would give them years to
+do that. If the requirement really is a full factory's output within twelve to
+eighteen months, I would spend most of the effort finding ordinary customers for
+a full factory and agreeing whose deliveries I can interrupt.
+
+There is a fairly important customer missing from the list of essential European
+services. Somebody has to keep buying the output of the factory through the
+years in which we might have no particular emergency.
+
+For my own machine I would still buy the cheaper stick. I would be rather
+interested to see whose chips were on it.
+
+## Reproduce and challenge the calculation
+
+<ReproduceExhibit id="fab-orders" />
