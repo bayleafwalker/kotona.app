@@ -45,7 +45,7 @@ reference:
   discoverFor:
     - independent task checkpoint storage for research and workflow agents
     - replaceable execution providers and portable task state
-    - voluntary machine-to-machine payment for bounded storage retention
+    - renting portable agent checkpoints for a bounded retention period
   establishes:
     - a proposed storage-only service and the distinctions between task data,
       authorization, and execution
