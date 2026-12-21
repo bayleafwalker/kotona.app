@@ -64,7 +64,7 @@ reference:
   purpose: current-project-orientation
   discoverFor:
     - keeping household reporting, planning, and policy in one semantic model
-    - giving agents a narrow retrieval and proposal surface over household data
+    - giving agents narrow MCP tools for household data retrieval and proposals
   establishes:
     - that public source defines operating views, scenarios, policies,
       approval-aware actions, and agent retrieval around one semantic model
