@@ -5,8 +5,8 @@ role: exploration
 status: exploration
 lifecycle: current
 area: creative tooling
-published: 2026-12-21T17:10:01+02:00
-lastRevised: 2026-12-21T17:10:01+02:00
+published: 2026-12-21T15:48:01+02:00
+lastRevised: 2026-12-21T15:48:01+02:00
 projects: []
 relates:
   - i-seem-to-have-taken-up-blogging
@@ -20,6 +20,17 @@ summary: >-
   An imaginary republic acquires a customs administration. A search result gets
   worse. Both can follow from letting someone have a perfectly innocent hobby in
   public.
+explorePrompt: >-
+  Pick something you maintain in public that you would keep working on with no
+  visitors. Describe what you get out of it and what a stranger might reasonably
+  infer from encountering one isolated page. In this note a speculative factory
+  study has value to its author even if nobody reads it, yet it can waste a
+  stranger's time if a search result makes it look like an operating cost
+  record. Find the equivalent risk in your example. Try the strongest case for
+  actively recommending it, including an audience the author never considered.
+  Write the short description you would want to survive in a search result and
+  identify one place you would deliberately promote the work or decline to do
+  so. What evidence would change that choice?
 ---
 
 I would be quite pleased to come across a website devoted to the administration

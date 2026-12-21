@@ -5,8 +5,8 @@ role: exploration
 status: exploration
 lifecycle: current
 area: creative tooling
-published: 2026-12-21T17:10:00+02:00
-lastRevised: 2026-12-21T17:10:00+02:00
+published: 2026-12-21T15:48:00+02:00
+lastRevised: 2026-12-21T15:48:00+02:00
 projects: []
 relates:
   - i-hadnt-particularly-expected-you-to-read-this
@@ -22,6 +22,18 @@ summary: >-
   The note about LinkedIn advertising started with a request to roast me. I went
   back through a few conversations to see how much of the route into an argument
   survives publication.
+explorePrompt: >-
+  Choose a piece of work you developed in conversation with a person or a model.
+  Before reopening the exchange, write down where you think the central question
+  and the most useful example came from. Then compare your recollection with the
+  surviving record. In this case the author supplied a grievance about
+  advertising, while the model supplied an offer he might actually accept. In
+  another case the author found two questions in what began as one observation
+  about furniture. Look for an instance where your collaborator changed your
+  mind and one where they simply found words for an existing view. Leave gaps
+  where the record runs out. Produce a short account of the change you would
+  most regret losing if only the finished work survived. Would keeping that
+  account affect how you credit, revise or reuse the work?
 ---
 
 [The ad got my name right](/notes/the-ad-got-my-name-right/) started with me
