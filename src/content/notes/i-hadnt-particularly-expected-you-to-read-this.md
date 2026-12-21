@@ -132,10 +132,10 @@ The fact that we all had a thoroughly enjoyable afternoon is of limited
 consolation to you.
 
 We tend to discuss the economics of this arrangement from the point of view of
-the publisher. My marginal cost of admitting another reader is negligible. The
-reader may have to do quite a bit of work to establish where that estimate came
-from. I can afford to produce these little obligations considerably faster than
-anyone can discharge them.
+the publisher. It costs me next to nothing for the web server to deliver another
+copy of that estimate. It might cost you the better part of an afternoon to
+establish where it came from. I can afford to produce these little obligations
+considerably faster than anyone can discharge them.
 
 In July I proposed
 [a fairly restrictive rule for publishing here](/notes/the-embarrassment-is-mine/).
