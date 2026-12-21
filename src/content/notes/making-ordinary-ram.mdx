@@ -6,7 +6,10 @@ status: exploration
 lifecycle: current
 area: hardware contracts
 published: 2026-12-21T19:25:34+02:00
-lastRevised: 2026-12-21T19:25:34+02:00
+lastRevised: 2026-12-21T20:22:53+02:00
+revisionSummary: >-
+  Added the Dresden DRAM history, the current European production gap and the
+  extra cost per wafer that would consume the two factories’ surplus.
 projects: []
 relates:
   - size-the-spa-to-the-river
@@ -141,6 +144,65 @@ at much the same time as its competitors.
 
 I would keep it. It gives the people designing our first chip a customer with an
 unusually short walk to the complaints department.
+
+## Could I get the chips from Dresden?
+
+I have found a European supplier. I have a slight problem with the date of the
+annual report.
+
+[Infineon's list of Qimonda factories in 2008](https://www.sec.gov/Archives/edgar/data/1107457/000132693208000356/f02092e20vf.htm)
+has a very satisfactory row in it. Dresden, 300 millimetres, DRAM. In 2011
+[Infineon bought the cleanroom and equipment from the insolvency administrator](https://www.infineon.com/assets/row/public/documents/corporate/investors/presentations/archive/quarterly-report-q2-fy11-e2.pdf#page=21).
+It had a use for the equipment in power semiconductors.
+
+There is a perfectly good reason to make power semiconductors in Europe. We have
+customers for them. European carmakers and industrial equipment manufacturers
+also buy a great many sensors, microcontrollers and analogue chips.
+[ESMC's plans for Dresden](https://www.esmc.eu/en/how_we_work.html) include
+40,000 wafers a month, very nearly the size of the factory I have in mind. They
+are even the right diameter.
+
+I would get into some difficulty at the point where I ask them to make the
+memory cells. Each bit needs a transistor and a capacitor. I need rather more
+than sixteen billion pairs on each die.
+[Imec in Belgium describes one of the complications](https://www.imec-int.com/en/articles/technology-platform-thermally-stable-dram-peripheral-transistors).
+The circuitry which reads the memory has to survive temperatures of 550–600 °C
+or more in the process of making the memory array. ESMC is offering logic
+processes. I need somebody who has worked out how to make the two parts of a
+DRAM chip together, at a cost and yield at which I can sell it.
+
+The
+[Commission's June 2026 assessment](https://eur-lex.europa.eu/resource.html?format=PDF&uri=cellar%3A4956d939-5f40-11f1-aa6d-01aa75ed71a1.0001.02%2FDOC_1#page=24)
+found little memory manufacturing in Europe and identified no EU producer in the
+DRAM market. ASML in the Netherlands makes the machines that print the finest
+patterns on wafers. In Leuven people are working on precisely the problem of
+making the readout circuitry survive the heat. Between them and my order there
+ought to be a company which made several hundred million of the previous part,
+knows why some of them failed and has customers waiting for the next one.
+
+I have rather generously dealt with
+[the cost of capital](https://eur-lex.europa.eu/resource.html?format=PDF&uri=cellar%3A4956d939-5f40-11f1-aa6d-01aa75ed71a1.0001.02%2FDOC_1#page=37)
+by giving myself the money. The Commission also identifies higher construction,
+energy and labour costs than in competing regions. It cites industry estimates
+of ten to eighteen months for permits in the EU. There goes most of my eighteen
+months if I wait for a shortage to apply.
+
+I would price the operating costs for each site. A service company can divide
+the cost of keeping a specialist nearby among several customers in a large
+manufacturing cluster. In Finland I might be the only customer for that
+particular service. I would also like to see where the wafers go next. Much of
+the packaging and testing of European chips takes place in Asia.
+
+Getting the first customer is a problem I share with anyone proposing to make
+advanced processors in Europe. A designer choosing a factory today needs the
+design tools, libraries and a production process that already work together. The
+factory needs enough orders for such designs to justify the investment.
+
+I can see exactly how this happens. I would be quite happy to place a large
+order for European memory once I have seen a year's worth of production records.
+My prospective supplier would quite like the order before building the factory.
+
+I appear to be one of the obstacles to European semiconductor manufacturing.
 
 ## What I would ask for in return
 
@@ -281,6 +343,12 @@ At $5.50 one line falls $327 million short of paying its way. The second takes
 the company to a $346 million surplus. Spreading the common billion across twice
 as many chips saves about 69 cents a chip. We still have to staff and replace
 the equipment in both factories.
+
+That leaves about $356 per wafer started across 972,000 starts. If I have
+underestimated what it costs to operate in Europe by that much, the surplus is
+gone. I would be interested in the electricity and service quotes for both
+sites. I have no reason to assume that the European average is what I will pay
+in Finland.
 
 Now try 750 parts per wafer. Two lines make exactly as much saleable memory as
 one good line did. They cost an additional $2.972 billion a year to do it. This
