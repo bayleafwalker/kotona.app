@@ -171,8 +171,8 @@ December 2026 observations or planning thresholds, not delivered quotes.
   actual price after storage and power accessories may defeat the reason for
   choosing it.
 
-I have since seen asking prices of €47 for a used 4 GB Wyse 5070, €110 for an
-8 GB Radxa X4, €160 for the 16 GB variant, and €180 for an 8 GB CM4. These are
+I have since seen asking prices of €47 for a used 4 GB Wyse 5070, €110 for an 8
+GB Radxa X4, €160 for the 16 GB variant, and €180 for an 8 GB CM4. These are
 observed offers rather than independently verified, delivered quotes. The €47
 machine needs a RAM upgrade to meet the 8 GB target; its disk, condition and
 included power supply still need checking. For four machines, including a spare,
@@ -182,8 +182,8 @@ different components still missing from each.
 For an equipped-node comparison I would use the following illustrative
 allowances:
 
-- Wyse: €47 plus €20–55 for a required memory upgrade and, as needed, an SSD
-  and supply, or €67–102 per machine (€268–408 for four).
+- Wyse: €47 plus €20–55 for a required memory upgrade and, as needed, an SSD and
+  supply, or €67–102 per machine (€268–408 for four).
 - Radxa X4, 8 GB: €110 plus €35–60 for NVMe, cooling and node-side power
   accessories, or €145–170 per machine (€580–680 for four).
 - Radxa X4, 16 GB: the same accessories, or €195–220 per machine (€780–880 for
