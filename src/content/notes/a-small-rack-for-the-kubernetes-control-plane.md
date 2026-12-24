@@ -30,7 +30,9 @@ explorePrompt: >-
   Turing Pi and compute modules before buying boards, but treats the carrier,
   its switch and supply as one failure domain. The CM4 storage connectivity
   limits also mean that nominally similar slots cannot be treated as
-  interchangeable. Apply the problem to a different rack or edge environment.
+  interchangeable. Cheap refurbished computers set the purchase-price baseline;
+  new modules must justify their premium through density, performance or
+  manageability. Apply the problem to a different rack or edge environment.
   Identify equipment already owned, service requirements, correlated failures,
   storage constraints and delivered cost, including accessories. Compare a
   shared carrier, separate computers and retaining the existing hardware.
@@ -169,14 +171,45 @@ December 2026 observations or planning thresholds, not delivered quotes.
   actual price after storage and power accessories may defeat the reason for
   choosing it.
 
-Given four equipped machines, I would provisionally allow €320–440 for the
-refurbished route, or €560–800 for the new x86 SBC route. These are allowances,
-not computed market averages. Add €30–60 for a simple chassis and €40–150 for
-additional power and management equipment, depending on what is already owned.
-The two routes therefore land roughly at €390–650 and €630–1,010 respectively. A
-newly purchased switch, UPS or substantial electrical work would be extra. At
-these prices I would not replace functioning control nodes to save rack space.
-Reusing the Turing Pi is a much smaller commitment.
+I have since seen asking prices of €47 for a used 4 GB Wyse 5070, €110 for an
+8 GB Radxa X4, €160 for the 16 GB variant, and €180 for an 8 GB CM4. These are
+observed offers rather than independently verified, delivered quotes. The €47
+machine needs a RAM upgrade to meet the 8 GB target; its disk, condition and
+included power supply still need checking. For four machines, including a spare,
+the acquisition prices alone are €188, €440, €640 and €720 respectively, with
+different components still missing from each.
+
+For an equipped-node comparison I would use the following illustrative
+allowances:
+
+- Wyse: €47 plus €20–55 for a required memory upgrade and, as needed, an SSD
+  and supply, or €67–102 per machine (€268–408 for four).
+- Radxa X4, 8 GB: €110 plus €35–60 for NVMe, cooling and node-side power
+  accessories, or €145–170 per machine (€580–680 for four).
+- Radxa X4, 16 GB: the same accessories, or €195–220 per machine (€780–880 for
+  four).
+- CM4, 8 GB: €180 before adapter and storage. Four new modules would cost €720
+  before fitting any storage or buying a carrier.
+
+These additional costs are budget assumptions, not supplier quotes. Add €30–60
+for a simple chassis and €40–150 for additional shared power and management
+equipment, depending on what is already owned and avoiding double-counting of
+node-side accessories. The resulting refurbished budget is €338–618; the 8 GB X4
+budget is €650–890 and the 16 GB X4 budget is €850–1,090. A newly purchased
+switch, UPS or substantial electrical work would be extra.
+
+The cheap Wyse can absorb €63 in upgrades before reaching the price of the bare
+8 GB X4. It has already paid for its case, cooling and much of its physical
+integration. The X4's argument is density, performance and the convenience of
+PoE, rather than a lower purchase price. At €180 for a new CM4, I would not
+expand the Turing Pi with new CM4s solely to fill its sockets. Using the modules
+I already possess is a different calculation: the relevant costs are now the
+adapter and storage, not the replacement price of the module.
+
+I would keep functioning independent control nodes, qualify the existing Turing
+Pi for experiments, and use the Wyse as the price baseline for any additional
+independent voting members. The X4 remains the more compelling new-board option
+if compact cassette geometry justifies its premium.
 
 The independent design I would investigate is a roughly 2U, 10-inch rack chassis
 with four vertical SBC cassettes and a depth target of 150–200 mm. Each cassette
