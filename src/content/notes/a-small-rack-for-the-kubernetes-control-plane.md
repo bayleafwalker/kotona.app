@@ -180,11 +180,11 @@ modules and one Turing module. The exact board revision, module type, memory and
 storage need inventorying before buying anything.
 
 If these are CM4s and an RK1 on a suitable Turing Pi 2-series board, the CM4s
-need [adapters](https://turingpi.com/product/cm4-adapter/) , previously listed
-at $12 each before freight and applicable tax. The RK1 fits directly. Both
-appear in the
-[Talos support matrix](https://docs.siderolabs.com/talos/v1.15/getting-started/support-matrix)
-, which does not establish that my particular combination has been installed
+need [adapters](https://turingpi.com/product/cm4-adapter/), previously listed at
+$12 each before freight and applicable tax. The RK1 fits directly. Both appear
+in the
+[Talos support matrix](https://docs.siderolabs.com/talos/v1.15/getting-started/support-matrix),
+which does not establish that my particular combination has been installed
 successfully.
 
 The carrier's
@@ -299,7 +299,7 @@ members. The
 offers another candidate with a power allowance to verify under boot and load. I
 would leave mains wiring and building backup changes to a qualified electrical
 professional; see
-[Tukes guidance](https://tukes.fi/do-it-yourself-electrical-work) .
+[Tukes guidance](https://tukes.fi/do-it-yourself-electrical-work).
 
 Network changes can follow the same modest pattern: map and label the
 patch-panel and switch ports, retain configuration exports, and separate
@@ -328,7 +328,7 @@ monitoring system in Kubernetes can remain useful without being the only way to
 diagnose Kubernetes.
 
 This is the hardware case of
-[owning the means of recovery](/notes/owning-the-means-of-recovery/) . A
+[owning the means of recovery](/notes/owning-the-means-of-recovery/). A
 pull-through cache that has only ever been used online is not yet the retained
 material needed for a disconnected reinstall. Neither the recovery credentials
 nor their retrieval procedure should depend on the identity service being
@@ -378,8 +378,8 @@ writing and reading disposable test objects. Verify a recent snapshot before
 disturbing a member. For a permanent failure, fence the old member and follow
 the membership procedure for the installed Talos release; for a reachable
 retired member,
-[Talos reset handles graceful departure](https://docs.siderolabs.com/talos/v1.14/learn-more/control-plane)
-. A reset erases the targeted machine, so it is not a harmless diagnostic
+[Talos reset handles graceful departure](https://docs.siderolabs.com/talos/v1.14/learn-more/control-plane).
+A reset erases the targeted machine, so it is not a harmless diagnostic
 operation.
 
 The spare holds an installer or blank qualified disk, rather than a copy of the
@@ -431,8 +431,8 @@ control plane on its existing machines until the new arrangement earns a change:
 5. Migrate one control-plane member at a time, if the evidence warrants it, with
    a verified snapshot and two healthy surviving members. Retain the earlier
    hardware until replacement and recovery have been tested. As with
-   [other live migrations](/notes/the-target-state-is-not-the-plan/) , record
-   the intermediate state and stop condition as well as the target.
+   [other live migrations](/notes/the-target-state-is-not-the-plan/), record the
+   intermediate state and stop condition as well as the target.
 
 The modest budget allowances for organization and mounting (€50–150), recovery
 storage (€0–300 depending on reuse), monitoring (€20–100) and later protected
