@@ -5,8 +5,8 @@ summary: >-
   Desired state and operating procedures live in Git. Repository review and
   dated runtime evidence are kept separate rather than implying live health.
 published: 2026-04-07
-lastRevised: 2026-10-12
-lastVerified: 2026-10-12
+lastRevised: 2026-12-25
+lastVerified: 2026-12-25
 draft: false
 project: appservice
 kind: engineering
@@ -50,7 +50,7 @@ reference:
     - running a Kubernetes cluster from a Git repository
     - recovery and upgrade evidence for a Talos cluster
   establishes:
-    - the repository's declared responsibilities as reviewed in October 2026
+    - the repository's declared responsibilities as reviewed in December 2026
     - the distinction between source configuration and dated runtime evidence
   doesNotEstablish:
     - current cluster health, deployed versions, or backup freshness
@@ -90,7 +90,7 @@ page receives an editorial update.
 
 ## Current verification scope
 
-The review on 12 October 2026 checked the repository's current README and its
+The review on 25 December 2026 checked the repository's current README and its
 declared layout and operating workflow. It confirmed the source's stated role as
 a Talos/Kubernetes GitOps operations repository with Flux reconciliation and
 encrypted secrets. No live cluster query, upgrade, backup retrieval, or restore
