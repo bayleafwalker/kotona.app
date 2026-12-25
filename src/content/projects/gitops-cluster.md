@@ -5,7 +5,7 @@ summary: >-
   Desired state and operating procedures live in Git. Repository review and
   dated runtime evidence are kept separate rather than implying live health.
 published: 2026-04-07
-lastRevised: 2026-12-25
+lastRevised: 2026-10-12
 lastVerified: 2026-12-25
 draft: false
 project: appservice

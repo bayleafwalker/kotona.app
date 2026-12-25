@@ -5,7 +5,7 @@ summary: >-
   before runtime convenience can blur its boundaries. Scenario packs stay as
   overlays, with validation tooling defined before a service runtime exists.
 published: 2026-04-06
-lastRevised: 2026-12-25
+lastRevised: 2026-10-12
 lastVerified: 2026-12-25
 draft: false
 project: box
