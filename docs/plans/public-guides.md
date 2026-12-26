@@ -1,6 +1,6 @@
 # Public guides plan
 
-As of 25 December 2026. This is the owner plan for row EE-22c of the
+As of 27 December 2026. This is the owner plan for row EE-22c of the
 [estate evolution plan](https://github.com/bayleafwalker/agentops/blob/main/docs/plans/agentops/2026-10-17-estate-evolution-plan.md):
 the site matches its source, project status comes from evidence, and a reader
 has one clear way in.
@@ -16,12 +16,11 @@ has one clear way in.
 - No reader has been observed using the entry path.
 - The mail policy belongs to `mta-sts.kotona.app`. Its policy address answered
   on 25 December; its content and DNS were not checked.
+- The Homelab Analytics guide was checked on 27 December against public HLA
+  commit `3a463796`. It now describes closed-month battery assessments. The
+  evidence for household savings remains open.
 
 ## Next step
 
-Check the Homelab Analytics page against its source before 15 January 2027, when
-its 90 days run out. Change its status only where the source or dated evidence
-supports it.
-
-After that, ask one person who does not know the projects to find a guide from
-the homepage, and record where they got lost.
+Ask one person who does not know the projects to find a guide from the homepage,
+and record where they got lost.
