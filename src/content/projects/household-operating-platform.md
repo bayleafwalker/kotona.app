@@ -131,12 +131,16 @@ available evidence supports for each closed month. It checks mapped Home
 Assistant history for five-minute coverage, freshness, units and conflicting
 readings. A published assessment separates measured values, estimates and the
 monthly cost, and records the tariff basis. If the evidence is insufficient, the
-report shows the gaps and withholds savings and net benefit.
+report shows the gaps and withholds savings and net benefit. If a later check
+cannot read the source for an already published month, the report keeps the
+previous assessment and warns that it could not be refreshed.
 
-Once configured, the worker can pick up newly closed months. It publishes
-assessment events with `is_decision: false` and keeps revisions when a result
-changes. A household can still use the decision ledger for an open question such
-as an electricity contract. The battery assessment needs no decision entry.
+The worker can pick up newly closed months automatically. A profile that lists
+specific months in `decision_months` processes only those months. The worker
+publishes assessment events with `is_decision: false` and keeps revisions when a
+result changes. A household can still use the decision ledger for an open
+question such as an electricity contract. The battery assessment needs no
+decision entry.
 
 The public tests exercise this path with synthetic data. The project's outcome
 plan calls for published assessments of at least two authorized closed months.
