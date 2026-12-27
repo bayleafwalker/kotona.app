@@ -2,16 +2,15 @@
 title: Turning household analytics into an operating platform
 summary: >-
   Homelab Analytics keeps household reporting, planning, simulation, policy,
-  trust, and agent-facing retrieval in one semantic model. Public source now
-  includes Kotiakku evidence checks; current household inputs and realized
-  outcomes remain unverified.
+  trust, and agent-facing retrieval in one semantic model. Its battery report
+  shows which closed-month figures were measured, estimated or withheld.
 published: 2026-04-08
-lastRevised: 2026-10-17
-lastVerified: 2026-10-17
+lastRevised: 2026-12-27
+lastVerified: 2026-12-27
 draft: false
 project: homelab-analytics
 kind: engineering
-status: Source-reviewed platform; household outcomes unverified
+status: Source-reviewed platform with household outcomes still unverified
 featured: true
 repoUrls:
   - https://github.com/bayleafwalker/homelab-analytics
@@ -22,20 +21,25 @@ evidence:
     approval-aware Home Assistant actions, and a narrow agent retrieval and
     proposal surface around one semantic model.
   latest: >-
-    Public main includes a read-only Kotiakku evidence evaluator and synthetic
-    refusal tests. This source review does not establish an installed release,
-    current household data, a published recommendation, or a realized decision.
+    A read-only Kotiakku evidence evaluator checks the inputs. The worker
+    publishes retrospective battery assessments and keeps revisions. A month
+    with insufficient evidence shows its gaps and withholds savings. The public
+    evidence for this workflow uses synthetic households.
   proofLinks:
     - label: Source repository
       href: https://github.com/bayleafwalker/homelab-analytics
     - label: Interactive system map
       href: https://bayleafwalker.github.io/homelab-analytics/
-    - label: HLA source snapshot reviewed 2026-10-17
-      href: https://github.com/bayleafwalker/homelab-analytics/commit/1b1606c6eb076da97e5078c2acdddaa7cea8feea
+    - label: HLA source snapshot reviewed 2026-12-27
+      href: https://github.com/bayleafwalker/homelab-analytics/commit/3a46379662a091236fcca2f0cacb835c06d0577a
     - label: Kotiakku evidence evaluator and synthetic tests
-      href: https://github.com/bayleafwalker/homelab-analytics/blob/1b1606c6eb076da97e5078c2acdddaa7cea8feea/tests/test_kotiakku_evidence.py
+      href: https://github.com/bayleafwalker/homelab-analytics/blob/3a46379662a091236fcca2f0cacb835c06d0577a/tests/test_kotiakku_evidence.py
     - label: Household outcome acceptance and remaining evidence
-      href: https://github.com/bayleafwalker/homelab-analytics/blob/1b1606c6eb076da97e5078c2acdddaa7cea8feea/docs/plans/household-outcome-evidence-decision-plan.md
+      href: https://github.com/bayleafwalker/homelab-analytics/blob/3a46379662a091236fcca2f0cacb835c06d0577a/docs/plans/household-outcome-evidence-decision-plan.md
+    - label: Closed-month assessment tests
+      href: https://github.com/bayleafwalker/homelab-analytics/blob/3a46379662a091236fcca2f0cacb835c06d0577a/tests/test_battery_plan_assessment.py
+    - label: Prometheus ingestion and rendering
+      href: https://github.com/bayleafwalker/homelab-analytics/blob/3a46379662a091236fcca2f0cacb835c06d0577a/packages/adapters/prometheus_adapter.py
     - label: Kotiakku monthly evidence source
       href: https://github.com/bayleafwalker/ha-elisa-kotiakku/commit/83b91adf3ba7d2a7d8b4af87ff094a183c0624f7
   integrations:
@@ -44,13 +48,12 @@ evidence:
     - DuckDB
     - MCP
   knownLimitation: >-
-    Home Assistant is the only full reference adapter, so the generic adapter
-    boundary has not yet been qualified through a second production-like
-    integration. The Kotiakku source slice does not close that gate.
+    Home Assistant is the full reference integration. The Prometheus pack covers
+    metrics ingestion and rendering. Its source alone cannot establish how that
+    pack behaves in a household deployment.
   nextProof: >-
-    Qualify an authorized closed-month source window, publish its traced
-    assessment, and record a decision or explicit non-decision with follow-up. A
-    second production-like adapter remains a separate architecture proof.
+    Publish assessments for at least two authorized closed months with their
+    measurements, estimates, monthly costs, tariff basis and gaps.
 tags:
   - architecture
   - home-assistant
@@ -73,7 +76,7 @@ reference:
   doesNotEstablish:
     - current household data coverage, installed versions, or measured savings
     - a published recommendation, actual decision, or realized household result
-    - that the generic adapter boundary survives a second serious integration
+    - the operational performance of a second integration
   supplementWith:
     - the receiving system's own data ownership and approval boundaries
 ---
@@ -118,29 +121,30 @@ policies, approvals, and cross-domain joins. Outputs return to Home Assistant as
 synthetic entities and approved actions; device control does not migrate into a
 private automation framework for the sake of architectural purity.
 
-## Source review (2026-10-17)
+## Source review (2026-12-27)
 
-This review checked public HLA `main` at `1b1606c6` and the public
-`ha-elisa-kotiakku` source at `83b91adf`. The verification date records those
-source checks. It does not renew a claim about household operations, installed
-versions, input freshness, or measured savings. The system map illustrates the
-architecture; it is not a deployment receipt.
+The December review used public HLA commit `3a463796`. The companion integration
+was last reviewed on 17 October at `83b91adf`.
 
-HLA now contains a transformation helper for reviewing battery-plan evidence
-from explicitly mapped Home Assistant history. It checks a selected closed
-month's five-minute coverage, source freshness, units, conflicting duplicates,
-and the versioned Kotiakku evidence contract. The companion integration carries
-monthly evidence counters and month-specific tariff inputs. Synthetic tests
-exercise review recommendations and refusals such as `insufficient_evidence`;
-they do not establish actual household economics.
+The batteries have already been bought. The Kotiakku report now asks what the
+available evidence supports for each closed month. It checks mapped Home
+Assistant history for five-minute coverage, freshness, units and conflicting
+readings. A published assessment separates measured values, estimates and the
+monthly cost, and records the tariff basis. If the evidence is insufficient, the
+report shows the gaps and withholds savings and net benefit. If a later check
+cannot read the source for an already published month, the report keeps the
+previous assessment and warns that it could not be refreshed.
 
-The outcome plan still requires authorized source history, verified entity
-mapping and tariff assumptions, publication through the existing reporting
-contracts, and a recorded decision or explicit non-decision with a later
-observation. Its source text still describes branch review, but the public main
-commits linked above now contain the evaluator and companion attributes. That
-merge changes source availability, not completion of the outcome plan. This page
-uses no private deployment records or household observations.
+The worker can pick up newly closed months automatically. A profile that lists
+specific months in `decision_months` processes only those months. The worker
+publishes assessment events with `is_decision: false` and keeps revisions when a
+result changes. A household can still use the decision ledger for an open
+question such as an electricity contract. The battery assessment needs no
+decision entry.
+
+The public tests exercise this path with synthetic data. The project's outcome
+plan calls for published assessments of at least two authorized closed months.
+Actual household coverage and savings remain unverified in this review.
 
 ## Implemented source slices
 
@@ -175,10 +179,9 @@ canonical-model and publication cleanup remains while policy, trust, and agent
 surfaces already exist. The documentation needs to keep distinguishing a shipped
 slice from a completed stage or it will overstate both.
 
-Home Assistant remains the full reference integration described by the public
-architecture. The Kotiakku helper consumes history through that boundary; it
-does not itself qualify a second production-like adapter. That separate
-integration proof remains open.
+Home Assistant remains the full reference integration. Prometheus also has an
+ingestion adapter for cluster metrics and a renderer for metrics exports.
+Qualification in a second production-like environment remains a separate proof.
 
 The agent surface is intentionally narrow. It retrieves publication-backed facts
 and creates auditable proposals; it is not a general household oracle or an
