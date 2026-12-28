@@ -6,7 +6,11 @@ status: guiding
 lifecycle: current
 area: release engineering
 published: 2026-12-04
-lastRevised: 2026-12-04
+lastRevised: 2026-12-08
+revisionSummary:
+  The exercise now exposes the ledger before the check, assesses signed claims
+  independently and appends a hypothetical Monday continuation without changing
+  Friday’s handoff.
 projects:
   - vuoro
 relates:
@@ -18,18 +22,18 @@ tags:
   - verification
   - handoff
 summary: >-
-  Spend the last half hour of a fictional Friday on one check and leave a
-  release decision for the next operator. A public Vuoro candidate report
-  supplies the premise; the exercise preserves what its evidence does not
-  establish.
+  Spend the last half hour of a fictional Friday on one check and leave a signed
+  handoff for the next operator. A public Vuoro candidate report supplies the
+  premise; the exercise preserves what its evidence does not establish.
 explorePrompt: >-
   Choose a real handoff in a system you maintain where a decision remains open
   and someone else could inherit the work. The worked exercise gave the next
   operator a reported candidate qualification and time for only one additional
   observation. A green receipt for a different revision was excluded, a pilot
   smoke check could not establish a state transition, and a successful cold
-  pickup did not supply deployment approval. Holding a decision open and
-  recording a narrower source claim were legitimate outcomes. Its release
+  pickup did not supply deployment approval. Holding a decision open and signing
+  narrower claims were legitimate outcomes. The hypothetical Monday continuation
+  adds matching receipts without changing Friday’s assessment. Its release
   requirements were deliberately synthetic. Apply the distinction to your actual
   system: identify what candidate identity means, the scope of each receipt,
   relevant starting state, required authority and whether those conditions can
@@ -52,7 +56,7 @@ import TakeMyShift from "../../components/TakeMyShift.astro";
 import ReproduceExhibit from "../../components/ReproduceExhibit.astro";
 
 It's Friday evening. A release candidate has passed its package checks. You have
-half an hour left and a choice about what to hand over to the next person.
+half an hour to check one thing and leave signed claims for Monday’s operator.
 
 On November 21, 2026,
 [Vuoro's public source preparation PR](https://github.com/bayleafwalker/vuoro/pull/339)
@@ -63,9 +67,9 @@ schema and API contract checks and release contract validation. The source PR
 merged. There's enough evidence there to make a real decision interesting.
 
 The shift below is a synthetic exercise built from that public starting point.
-The candidate identities and all three observations you can make are invented.
-No production service is contacted. Spend your half hour on one of them, then
-leave a claim someone else can pick up.
+The candidate identities, three selectable observations and hypothetical Monday
+receipts are invented. No production service is contacted. Spend your half hour
+on one of them, then leave a claim someone else can pick up.
 
 <TakeMyShift />
 
@@ -80,8 +84,9 @@ transition from the state actually serving.
 
 The November public source report is a useful artifact of its own. It cannot
 settle which checks ran in a later environment, nor can it tell us what the next
-operator chose. The available public record stops there for this exercise. There
-is no invented Monday morning in the sealed envelope.
+operator chose. The available public record stops there for this exercise. The
+Monday continuation in the exercise is explicitly hypothetical, not a report of
+what happened next.
 
 I would rather hand over three precise unknowns than leave someone a cheerful
 sentence saying the release is done. It matters just as much if that someone is
@@ -94,14 +99,16 @@ observation adds one synthetic receipt. A receipt for the wrong candidate is
 excluded, a passing smoke check does not fill the transition requirement, and a
 successful pickup counts as pickup evidence. The release decision additionally
 requires a matching CI receipt, transition, smoke check and approval in this
-fixture. Holding the decision open or recording only the candidate qualification
-report remains supported. These are the exercise's evidence requirements, not a
-claim about the configuration of an actual release gate.
+fixture. Each signed claim is assessed independently. A pilot smoke can support
+its own claim, a cold read can support pickup, and an unsigned handoff holds the
+decision open. These are the exercise's evidence requirements, not a claim about
+the configuration of an actual release gate.
 
 The negative control changes the revision on the recovered CI receipt; the
-unchanged independent assertion must reject the resulting borrowed evidence. A
-complete set of matching fictional receipts can support the release claim, so
-the implementation is not merely a button that always says no.
+unchanged independent assertion must reject the resulting borrowed evidence. The
+sixth fixture appends four matching fictional Monday receipts and supports the
+release claim; the browser offers the same continuation, without rewriting
+Friday’s verdict.
 
 ## Reproduce the exercise
 

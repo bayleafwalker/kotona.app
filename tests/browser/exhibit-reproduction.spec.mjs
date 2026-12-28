@@ -6,6 +6,7 @@ for (const [slug, id, mutation] of [
   ["decimal-iron-replay", "decimal-iron-replay", "hide-beacon"],
   ["making-ordinary-ram", "fab-orders", "drop-sales"],
   ["size-the-spa-to-the-river", "spa-week", "net-the-week"],
+  ["take-my-shift", "take-my-shift", "borrow-green"],
 ]) {
   test(`${id}: the page and portable Markdown retain the pinned recipe and specific challenge`, async ({
     page,
@@ -35,5 +36,9 @@ for (const [slug, id, mutation] of [
       `node scripts/reproduce-exhibit.mjs ${id} --mutation ${mutation}`,
     );
     expect(markdown).toContain("Report a different result");
+    if (id === "take-my-shift") {
+      await expect(recipe).toContainText("Six independent relay scenarios");
+      expect(markdown).toContain("Six independent relay scenarios");
+    }
   });
 }
