@@ -25,9 +25,11 @@ summary: >-
 reference:
   purpose: historical-evidence
   discoverFor:
+    - comparing first attempts at agent-written Blood and Rust pixel code
     - testing a fairness assumption in a TLA+ model
     - comparing a Blood WebAssembly kernel with Rust and JavaScript
   establishes:
+    - which of six initial kernel submissions needed compiler feedback
     - how a scene request could hide a stalled timer in a model
     - measured draw costs and pixel agreement for two specific animations
   doesNotEstablish:
@@ -187,3 +189,48 @@ cheap wallpaper.
 I kept Blood in the experiment. If all I wanted was to put the painting on a
 website, JavaScript would have done. A tick lasts 83 milliseconds, and its
 drawing used less than a tenth of one.
+
+## What the agent had to repair
+
+A later trial gave the same coding agent three small jobs in each language. The
+one I thought most likely to go wrong was blending two colours. It needed the
+right rounding on three channels, at every opacity from 0 to 255. Both first
+attempts passed all 768 cases. It was the sixteen-colour loop that took three
+tries in Blood.
+
+We used Claude Haiku 5.5 through Claude Code, with a fresh session for each
+answer and no tools. The prompt supplied a short example in the target language.
+We supplied the function wrapper and built the answer as WebAssembly. A failed
+answer went back with the compiler's diagnostic. We allowed two repairs and
+stripped a Markdown fence from one answer.
+
+| Job                                          | Blood attempts to pass | Rust attempts to pass |
+| -------------------------------------------- | ---------------------: | --------------------: |
+| Rotate within a row of sixteen colours       |                      3 |                     1 |
+| Blend source and destination                 |                      1 |                     1 |
+| Reject a bad batch before writing any pixels |                      2 |                     1 |
+
+The agent tried to convert a loop index to `u64` in Blood. The compiler pointed
+out that the index was already a `u64`. Fixing that exposed `!15u32`, a
+perfectly ordinary way to invert a bit mask in Rust. Blood flagged the operator.
+On the third try the agent cleared the low four bits by subtracting them.
+
+The batch check produced a more useful message. The agent had written a Rust
+`as` cast in Blood. The compiler named the conversion method it expected. The
+next answer passed, including a bad index late enough to catch a program that
+had already written the first pixel.
+
+We also timed seven small edits to each passing body after a warmup. Across 21
+builds per language the median time to produce a size-optimised WebAssembly
+module was 310 ms with Blood 0.0.25 and 95 ms with Rust 1.100.1. That includes
+linking and leaves out model and test time. We invoked Blood's package driver
+and called `rustc` directly. These edits say little about checking a change in a
+large project.
+
+For these jobs I would start with Rust. Blood's messages helped the agent
+recover from mistakes it never made in the Rust submissions. We saw no Rust
+failure to compare the repairs against. One initial answer per job tells us very
+little about another model, or even the next run of this one. The
+[answers, diagnostics replay and timings](https://github.com/bayleafwalker/phasepaint/tree/8b365ef5485815d177d2a64bffe465e00c539d5b/experiments/agent-trial)
+are available to inspect. The question about a forbidden host call is still
+open.

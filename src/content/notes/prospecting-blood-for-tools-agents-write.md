@@ -159,8 +159,9 @@ boundary came from WebAssembly and I should use the older compiler.
 **Update, 28 December 2026.** I have since compiled
 [a small pixel loop](/notes/blood-and-the-clock-that-could-stop/) with Blood
 0.0.25. The WebAssembly module had zero imports, as did the Rust version. The
-loop had no reason to open a file, so it says nothing about whether Blood's
-diagnostics help an agent. The parser trial has not been run.
+same note now records a second trial. The agent needed three repairs across
+three Blood jobs and none in Rust. All the failures involved language syntax or
+types. No job asked for a forbidden host call. The parser trial remains open.
 
 I would wait before running it. Five releases appeared in the three days before
 this reading, and there is no promise of compatibility before 1.0. The signs I
