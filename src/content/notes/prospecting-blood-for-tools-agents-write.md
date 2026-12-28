@@ -9,8 +9,10 @@ published: 2026-12-25
 lastRevised: 2026-12-28
 revisionSummary: >-
   Added a first compiled Blood module with zero imports, from a separate pixel
-  experiment. The parser trial proposed here has still not been run.
-projects: []
+  experiment. A guided repeat of three coding jobs ended level with Rust. The
+  parser trial proposed here has still not been run.
+projects:
+  - phasepaint
 relates:
   - blood-and-the-clock-that-could-stop
   - layering-you-cant-violate-by-accident
@@ -161,7 +163,11 @@ boundary came from WebAssembly and I should use the older compiler.
 0.0.25. The WebAssembly module had zero imports, as did the Rust version. The
 same note now records a second trial. The agent needed three repairs across
 three Blood jobs and none in Rust. All the failures involved language syntax or
-types. No job asked for a forbidden host call. The parser trial remains open.
+types. With examples aimed at those mistakes, fresh sessions passed all three
+jobs on the first attempt in each language after stripping Markdown fences. The
+[Phasepaint trial](https://github.com/bayleafwalker/phasepaint/tree/7a3011aad12cfbae953035b54e2be78705fc9f61/experiments/agent-trial)
+repeated familiar jobs. No job asked for a forbidden host call. The parser trial
+remains open.
 
 I would wait before running it. Five releases appeared in the three days before
 this reading, and there is no promise of compatibility before 1.0. The signs I

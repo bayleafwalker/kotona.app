@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry, render } from "astro:content";
 
+import PassingLight from "../../components/PassingLight.astro";
 import ContentToc from "../../components/ContentToc.astro";
 import AtlasContext from "../../components/AtlasContext.astro";
 import ReferenceActions from "../../components/ReferenceActions.astro";
@@ -133,6 +134,8 @@ const relatedLinks = [
           </p>
         ) : null
       }
+
+      {entry.id === "phasepaint" && <PassingLight />}
 
       <RevisionSummary revision={getMaterialRevision(entry.data)} />
 

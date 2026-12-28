@@ -8,7 +8,8 @@ area: software assurance
 published: 2026-12-28
 lastRevised: 2026-12-28
 draft: false
-projects: []
+projects:
+  - phasepaint
 relates:
   - prospecting-blood-for-tools-agents-write
   - the-check-has-to-fail-first
@@ -227,10 +228,33 @@ linking and leaves out model and test time. We invoked Blood's package driver
 and called `rustc` directly. These edits say little about checking a change in a
 large project.
 
-For these jobs I would start with Rust. Blood's messages helped the agent
-recover from mistakes it never made in the Rust submissions. We saw no Rust
-failure to compare the repairs against. One initial answer per job tells us very
-little about another model, or even the next run of this one. The
+On that first set of prompts I would have started with Rust. Blood's messages
+helped the agent recover from mistakes it never made in the Rust submissions. We
+saw no Rust failure to compare the repairs against. One initial answer per job
+tells us very little about another model, or even the next run of this one. The
 [answers, diagnostics replay and timings](https://github.com/bayleafwalker/phasepaint/tree/8b365ef5485815d177d2a64bffe465e00c539d5b/experiments/agent-trial)
 are available to inspect. The question about a forbidden host call is still
 open.
+
+## Giving the agent a better example
+
+The repeat changed my mind about what to try first. A small example showed the
+type of a loop index, how to write an integer mask and where to convert a value.
+We gave corresponding examples in both languages to six fresh sessions and asked
+for the same three jobs.
+
+All six first submissions passed the code checks. If I insist on exactly a
+function body, two out of three passed in each language. One answer in each
+arrived wrapped in a Markdown fence. Our harness stripped the fence. The agent
+had no tools and never used the new typecheck helper.
+
+I would keep those examples beside the compiler. We wrote them with the first
+failures in plain sight, then asked the same questions once more. That leaves a
+good deal of room for luck and teaching to the test. I would like to see what
+the agent does with an unfamiliar painting and a broken animation before
+choosing a language for the job.
+
+The
+[guided prompts and answers](https://github.com/bayleafwalker/phasepaint/tree/7a3011aad12cfbae953035b54e2be78705fc9f61/experiments/agent-trial)
+are public. [Phasepaint](/projects/phasepaint/) lets you turn the light through
+the four panes one tick at a time.
