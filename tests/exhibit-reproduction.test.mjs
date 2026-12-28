@@ -41,6 +41,12 @@ for (const [id, mutation, result, failure] of [
     "other-revision-is-not-evidence: shift decision",
   ],
   [
+    "fab-orders",
+    "drop-sales",
+    "sell-the-output: reserve saving -1795 million USD",
+    "sell-the-output: annual reserve saving",
+  ],
+  [
     "spa-week",
     "net-the-week",
     "imports 6440 kWh; exports 2800 kWh",

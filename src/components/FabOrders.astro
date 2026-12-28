@@ -1,0 +1,209 @@
+---
+import fixture from "../data/exhibits/fab-orders.json";
+import {
+  compareOrders,
+  millions,
+  annualSaving,
+} from "../lib/exhibits/fab-orders.js";
+const initial = fixture.cases[0].input;
+const result = compareOrders(initial);
+---
+
+<section
+  id="exhibit"
+  class="fab-orders exhibit"
+  data-fab-orders
+  aria-labelledby="fab-title"
+>
+  <h3 id="fab-title">How many chips can I sell?</h3>
+  <p class="scope">
+    Both factories sell the first 144 million chips. Try changing the orders for
+    the next 585 million. Unsold chips earn nothing. All figures cover one
+    ordinary year.
+  </p>
+  <fieldset hidden>
+    <legend>Assumptions</legend>
+    <label
+      >Net price per chip
+      <select name="priceCents">
+        {
+          [250, 390, 550].map((value) => (
+            <option value={value} selected={value === initial.priceCents}>
+              ${(value / 100).toFixed(2)}
+            </option>
+          ))
+        }
+      </select>
+    </label>
+    <label
+      >Extra chips sold
+      <select name="salesMillions">
+        {
+          [60, 100, 585].map((value) => (
+            <option value={value} selected={value === initial.salesMillions}>
+              {value} million
+            </option>
+          ))
+        }
+      </select>
+    </label>
+    <label
+      >Large line
+      <select name="mode">
+        <option value="match" selected={initial.mode === "match"}
+          >Match orders</option
+        >
+        <option value="full" selected={initial.mode === "full"}
+          >Run at 90%</option
+        >
+      </select>
+    </label>
+    <label
+      >Annual readiness cost
+      <select name="readinessMillions">
+        {
+          [0, 41, 900].map((value) => (
+            <option
+              value={value}
+              selected={value === initial.readinessMillions}
+            >
+              ${value} million
+            </option>
+          ))
+        }
+      </select>
+    </label>
+  </fieldset>
+  <noscript
+    ><p>
+      At 90% utilisation the large line sells all {initial.salesMillions} million
+      extra chips at ${(initial.priceCents / 100).toFixed(2)} each. The small factory
+      spends ${initial.readinessMillions} million on readiness.
+    </p></noscript
+  >
+  <div aria-live="polite" aria-atomic="true">
+    <dl>
+      <div>
+        <dt>Extra sales revenue</dt><dd data-metric="revenue">
+          {millions(result.revenue)}
+        </dd>
+      </div>
+      <div>
+        <dt>Extra variable costs</dt><dd data-metric="variable">
+          {millions(result.variable)}
+        </dd>
+      </div>
+      <div>
+        <dt>Break-even readiness cost</dt><dd data-metric="ceiling">
+          {millions(result.ceiling)}
+        </dd>
+      </div>
+    </dl>
+    <p data-saving>{annualSaving(result.difference)}</p>
+  </div>
+  <p class="scope">
+    A negative break-even figure means the larger line costs less even if
+    keeping the expansion available is free. The comparison assumes both can
+    meet the delivery date.
+  </p>
+</section>
+<script>
+  import {
+    compareOrders,
+    millions,
+    annualSaving,
+  } from "../lib/exhibits/fab-orders.js";
+  import { writeMarked } from "../lib/exhibit-marks.js";
+  for (const root of document.querySelectorAll<HTMLElement>(
+    "[data-fab-orders]",
+  )) {
+    const controls = root.querySelector("fieldset");
+    if (!controls) continue;
+    const value = (name: string) =>
+      controls.querySelector<HTMLSelectElement>('select[name="' + name + '"]')!
+        .value;
+    const update = (mark: boolean) => {
+      const result = compareOrders({
+        priceCents: Number(value("priceCents")),
+        salesMillions: Number(value("salesMillions")),
+        readinessMillions: Number(value("readinessMillions")),
+        mode: value("mode"),
+      });
+      for (const item of root.querySelectorAll<HTMLElement>("[data-metric]")) {
+        const key = item.dataset.metric as keyof typeof result;
+        writeMarked(item, millions(result[key]), mark);
+      }
+      const saving = root.querySelector("[data-saving]");
+      if (saving) saving.textContent = annualSaving(result.difference);
+    };
+    controls.addEventListener("change", () => update(true));
+    update(false);
+    controls.hidden = false;
+  }
+</script>
+<style>
+  .fab-orders h3 {
+    margin-top: 0;
+    font-weight: 500;
+  }
+  .scope {
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+  fieldset {
+    border: 0;
+    min-inline-size: 0;
+    margin: 1.5rem 0;
+    padding: 0;
+  }
+  fieldset:not([hidden]),
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 1rem;
+  }
+  legend,
+  dt {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+  }
+  label {
+    display: grid;
+    gap: 0.32rem;
+    font-size: 0.95rem;
+  }
+  select {
+    width: 100%;
+    min-width: 0;
+    padding: 0.45rem;
+    border: 1px solid var(--line);
+    border-radius: 0.25rem;
+    background: var(--paper);
+    color: inherit;
+    font: inherit;
+  }
+  dl {
+    margin-block: 1.25rem;
+  }
+  dd {
+    width: fit-content;
+    margin: 0.25rem 0 0;
+    font: 1.2rem var(--font-mono);
+  }
+  [data-saving] {
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+  @media (max-width: 380px) {
+    .fab-orders {
+      padding: 0.85rem;
+    }
+  }
+</style>

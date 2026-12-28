@@ -5,11 +5,11 @@ status: guiding
 lifecycle: current
 area: software assurance
 published: 2026-07-20
-lastRevised: 2026-12-05
+lastRevised: 2026-12-25
 revisionSummary: >-
-  Added a worked claim-argument-evidence case from a failed Vuoro release,
-  showing an unstated assumption, the counterexample that broke it, and the
-  narrower claim that replaced it.
+  Added a second worked case in which the check was wrong: a model failed 24 of
+  24 extraction tasks with correct answers, and the repaired check was applied
+  to the two models being compared but not to one it had already rejected.
 projects:
   - vuoro
 relates:
@@ -277,6 +277,101 @@ production was a separate gate, recorded as open on 8 August and completed later
 that month. Studying the early sources did not produce any new evidence here.
 What it changes is that A1 gets written down before deployment, where a matrix
 row can test it.
+
+## When the check is what failed
+
+The first case had sound checks and a wrong assumption about production. This
+one had a wrong assumption inside a check.
+
+On 2026-12-25 I compared a new local model, Qwen4-35B-A3B, with the
+Qwen3.6-35B-A3B that served my everyday tasks. Both ran in llama.cpp on one RTX
+3090; the new one was the `UD-IQ4_XS` build on release b13709. The scores belong
+to those builds on that machine, not to the models in general. The pass rules
+were written before the run. For extraction, a model had to turn at least 95% of
+24 invented delivery memos into the right JSON object. The new model scored 0 of
+24, and I recorded the verdict: do not adopt.
+
+Every one of those 24 answers had the right values. The model had wrapped its
+JSON in a Markdown code fence. The prompt asked for "one JSON object and nothing
+else", so the rejection followed the rule as written. But the claim I cared
+about was a different one:
+
+```text
+Claim C3     The model can extract an order's fields for a program
+             that calls it.
+Evidence     E7  0 of 24 answers pass a strict JSON parser
+Assumption   A3  (unstated) the test sends the request the way a real
+                 caller would
+Counter-     A caller can ask the API for JSON output. The test only
+example      asked in prose.
+```
+
+A3 did not hold for a caller that uses the API's JSON mode, which is how I
+expect a program to ask. I changed the request to use it, and the new model
+scored 24 of 24. That supports a narrower claim: the model extracts the fields
+when the caller requests JSON mode. A caller that asks only in prose should
+still expect a code fence.
+
+With extraction level, the new model tied the current one on four of the five
+tests and won the fifth, short writing, by 11 of 12 to 0 of 12. I adopted it the
+same day.
+
+That is also how a team talks itself into a result: the candidate fails, the
+test changes, the candidate passes. Four things make this change defensible:
+
+- the parser stayed strict, and the pass mark stayed at 95%;
+- the current model was run again under the new request, and passed 24 of 24;
+- the 24 failures stayed in the evidence file, under the old test version;
+- the candidate's failure prompted the change, but the written reason was about
+  how a caller asks for JSON and would apply to any model.
+
+A rule that did not move is useful evidence too. Both models scored 38 of 40 on
+tool calls, where the rule asks for 98%. The new model is in use and is still
+recorded as not qualified for that task.
+
+### The repair missed a verdict
+
+Changing the test version made the old results of the single-request extraction
+test stale. I re-ran the two models I was comparing. A variant that sends four
+requests at once uses the same code, but its version was not raised, so its
+earlier pass of 24 of 24 still rests on the old request.
+
+The more serious miss was Devstral. It had scored 0 of 24 under the same test
+less than an hour before the new model did, and my notes said it never produced
+strict JSON. I had recommended retiring it before the test was fixed. I retired
+it about an hour after the fix, with the 0 of 24 still listed as a reason.
+
+When its saved answers were checked for this note, all 24 were fenced, and all
+24 had the right values. It had failed for exactly the same reason as the model
+I adopted.
+
+Retiring it may still be right. It also missed the tool-call rule, with 37 of
+40, and nothing had used it for a month. It has not been run under the new
+request, so I can't say that it would pass. But one of the recorded reasons does
+not hold, and nobody was comparing Devstral with anything, which is probably why
+nobody looked.
+
+A repaired check needs the same follow-up as a repaired component: find every
+decision that relied on the faulty version, not only the one that exposed it.
+
+| Before changing a check that just failed something                  | What it prevents                                      |
+| ------------------------------------------------------------------- | ----------------------------------------------------- |
+| Write down which assumption in the check was false.                 | A repair whose only reason is the result.             |
+| Keep the failed results and give the check a new version.           | A history in which the candidate always passed.       |
+| Re-run the incumbent as well as the candidate.                      | A test fitted to one of them.                         |
+| List every earlier verdict from the old version and reopen it.      | Decisions that still rest on a check known to be bad. |
+| Have someone other than the author of the change accept the reason. | The same person moving the bar and clearing it.       |
+
+I did not do the last two on the day. The missed Devstral verdict was found
+while this section was being written, the four-at-once one while it was being
+reviewed, and the record names no separate reviewer for the change to the test.
+
+The case also has limits. The tasks are small and synthetic, and they show
+whether a model may be given a class of work, not which model is better in
+general. The tool-qualification sources above are concerned with tools that
+introduce an error or fail to detect one. This check erred the other way and
+rejected good work, which is easier to notice when somebody wants the result,
+and easy to miss when nobody does.
 
 ## AI-specific work worth following
 

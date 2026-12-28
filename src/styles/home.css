@@ -473,3 +473,10 @@ main:has(> .home) {
     max-width: 12rem;
   }
 }
+
+/* A long lead title must leave its date on the first screen of a small phone. */
+@media (max-width: 360px) {
+  .home-entry--lead .home-entry-title {
+    font-size: 1.7rem;
+  }
+}

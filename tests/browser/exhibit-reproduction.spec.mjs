@@ -4,6 +4,7 @@ import { URL } from "node:url";
 for (const [slug, id, mutation] of [
   ["three-clocks", "three-clocks", "wrong-parser"],
   ["decimal-iron-replay", "decimal-iron-replay", "hide-beacon"],
+  ["making-ordinary-ram", "fab-orders", "drop-sales"],
   ["size-the-spa-to-the-river", "spa-week", "net-the-week"],
   ["take-my-shift", "take-my-shift", "borrow-green"],
 ]) {

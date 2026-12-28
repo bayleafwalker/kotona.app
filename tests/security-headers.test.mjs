@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { URL } from "node:url";
+
+import ts from "typescript";
 
 import {
   applySecurityHeaders,
@@ -30,4 +34,43 @@ test("security headers are reproducibly applied in code", () => {
   );
   assert.match(headers.get("strict-transport-security"), /includeSubDomains/);
   assert.match(headers.get("permissions-policy"), /camera=\(\)/);
+});
+
+test("static asset headers match the non-CSP middleware policy", async () => {
+  const source = await readFile(
+    new URL("../public/_headers", import.meta.url),
+    "utf8",
+  );
+  const [rule, ...lines] = source.trimEnd().split("\n");
+  assert.equal(rule, "/*");
+  const staticHeaders = new globalThis.Headers(
+    lines.map((line) => {
+      const colon = line.indexOf(":");
+      assert.ok(colon > 0, "expected a header declaration");
+      return [line.slice(0, colon).trim(), line.slice(colon + 1).trim()];
+    }),
+  );
+  const middlewareHeaders = new globalThis.Headers();
+  applySecurityHeaders(middlewareHeaders, "fixture-nonce");
+  // A static resource cannot share a per-request document nonce.
+  middlewareHeaders.delete("content-security-policy");
+  assert.deepEqual([...staticHeaders], [...middlewareHeaders]);
+});
+
+test("production ingress is limited to the declared custom domains", async () => {
+  const source = await readFile(
+    new URL("../wrangler.jsonc", import.meta.url),
+    "utf8",
+  );
+  const { config, error } = ts.parseConfigFileTextToJson(
+    "wrangler.jsonc",
+    source,
+  );
+  assert.equal(error, undefined);
+  assert.equal(config.workers_dev, false);
+  assert.equal(config.preview_urls, false);
+  assert.deepEqual(config.routes, [
+    { pattern: "kotona.app", custom_domain: true },
+    { pattern: "www.kotona.app", custom_domain: true },
+  ]);
 });
