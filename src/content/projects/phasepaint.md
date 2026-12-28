@@ -8,8 +8,8 @@ published: 2026-12-28
 lastRevised: 2026-12-28
 lastVerified: 2026-12-28
 revisionSummary: >-
-  Added the shared Blood player, Rillpaint export workflow and tests for
-  independent animation clocks.
+  Added Rillpaint's timeline, a comparison with lossless video and a test of
+  recovering three independent rhythms from a short clip.
 draft: false
 project: phasepaint
 kind: engineering
@@ -84,8 +84,16 @@ around the loop seam.
 ## Bring another painting
 
 In [Rillpaint](https://github.com/bayleafwalker/rillpaint), open the example
-_Evening Sound_. Change the angle of a reflection and export **QFP**. Keep the
-editable project too. The player only needs the exported painting.
+_Evening Sound_. In version 0.2.0 each active track has a strip of colour on the
+timeline. Click the dot beside a track to mute it. Click a colour to jump to
+that moment. The editor can hold a sequence up to 72 hours long.
+
+To share the painting, choose **QFP**. The player gets the full cycles even if
+you marked a shorter interval. To send just that interval, use **Loop** for an
+animated PNG of up to 30 minutes. Keep the editable project too.
+[Ten editing trials](https://github.com/bayleafwalker/rillpaint/blob/ed10d602702c17551875690622290f2b384f5fad/UX.md#ten-production-iterations)
+cover the timeline, crash recovery and importing indexed LBM pictures. The
+pressure test used simulated pen strokes.
 
 In the [browser player](https://bayleafwalker.github.io/phasepaint/web/), choose
 **Open QFP** and select the compressed file. The CPU runs the Blood renderer
@@ -113,10 +121,25 @@ cliff. Those edges share a 97-tick clock. Six other clocks change the lighting.
 The slowest takes a day to complete one turn. With 384 poses to choose from, it
 holds each for three minutes and forty-five seconds. The
 [compressed painting](https://github.com/bayleafwalker/phasepaint/blob/main/experiments/longform/demo.qfp.gz)
-takes 915,989 bytes whether you watch for a minute or leave it running
-overnight. The
-[compiler and checks](https://github.com/bayleafwalker/phasepaint/tree/main/experiments/longform)
-show how the picture was made.
+takes under one megabyte whether you watch for a minute or leave it running
+overnight.
+
+## Can we get the clocks back from video?
+
+We gave the
+[compiler](https://github.com/bayleafwalker/phasepaint/blob/18b8672090b56354d2636ff60ecbe1dbd8ac346a/experiments/longform/README.md#recover-independent-rhythms-from-a-short-local-clip)
+the first twelve seconds of a synthetic clip. It found three movements repeating
+every 13, 17 and 31 ticks. The player matched all seven frames we checked from
+the rest of the clip. We had made the test picture out of clean repetitions. A
+single fade fooled the first version of the detector.
+
+We also
+[encoded the first 32 seconds of the light study](https://github.com/bayleafwalker/phasepaint/blob/18b8672090b56354d2636ff60ecbe1dbd8ac346a/experiments/longform/README.md#cost-of-identical-pixels)
+as lossless H.264. Across three runs per method, the median CPU time to draw the
+same pixels from the painting was about a third of the time spent decoding the
+video in software on one thread. Neither path had to put the picture on a
+screen. I'd still want to measure power with a hardware video decoder before
+choosing a wallpaper on that basis.
 
 [How long is a painting?](/notes/how-long-is-a-painting/) works through a
 harbour with three such clocks and the disappointing result of giving the
