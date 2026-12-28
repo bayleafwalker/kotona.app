@@ -6,9 +6,13 @@ status: prospective
 lifecycle: current
 area: agent infrastructure
 published: 2026-12-25
-lastRevised: 2026-12-25
+lastRevised: 2026-12-28
+revisionSummary: >-
+  Added a first compiled Blood module with zero imports, from a separate pixel
+  experiment. The parser trial proposed here has still not been run.
 projects: []
 relates:
+  - blood-and-the-clock-that-could-stop
   - layering-you-cant-violate-by-accident
   - the-check-has-to-fail-first
 draft: false
@@ -69,7 +73,7 @@ production. I am interested anyway, for that parser.
 
 This is a reading of the source and documentation at
 [commit `37fcb97`](https://github.com/anomalyco/blood/tree/37fcb97ce08c5a9cd975dd3808056142b988db9a)
-on 25 December 2026. Nothing was built or run.
+on 25 December 2026. Nothing was built or run for that reading.
 
 **Working model.** Blood could make a forbidden host call visible while an agent
 repairs a small tool, but only if the agent cannot change the manifest that
@@ -151,6 +155,12 @@ refused, I have misread the rules and this note needs correcting.
 Blood earns another look if the agent repairs refused programs more reliably
 than it does in Rust, without more wrong answers. If the results are level, the
 boundary came from WebAssembly and I should use the older compiler.
+
+**Update, 28 December 2026.** I have since compiled
+[a small pixel loop](/notes/blood-and-the-clock-that-could-stop/) with Blood
+0.0.25. The WebAssembly module had zero imports, as did the Rust version. The
+loop had no reason to open a file, so it says nothing about whether Blood's
+diagnostics help an agent. The parser trial has not been run.
 
 I would wait before running it. Five releases appeared in the three days before
 this reading, and there is no promise of compatibility before 1.0. The signs I
