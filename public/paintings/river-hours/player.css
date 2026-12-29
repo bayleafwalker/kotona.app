@@ -1,0 +1,163 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  padding: 24px clamp(14px, 4vw, 70px) 48px;
+  max-width: 1390px;
+  background: #0c1818;
+  color: #f0efe2;
+  font: 15px/1.45 system-ui;
+  --rule: #39504e;
+  --gold: #ffda8b;
+}
+h1 {
+  font:
+    normal clamp(30px, 4vw, 52px) Georgia,
+    serif;
+  letter-spacing: -0.03em;
+  margin: 0 auto 0 0;
+}
+header,
+nav,
+section,
+.line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header {
+  margin-bottom: 18px;
+}
+small,
+.tag {
+  font:
+    12px ui-monospace,
+    monospace;
+  color: #aed1bc;
+  letter-spacing: 0.08em;
+}
+.tag {
+  text-transform: uppercase;
+}
+#stage {
+  position: relative;
+  background: #050d0c;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+#stage:fullscreen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#stage:fullscreen canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  background: #182a2a;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  padding: 7px 12px;
+}
+button {
+  cursor: pointer;
+}
+button:hover,
+button:focus-visible,
+input:focus-visible {
+  border-color: var(--gold);
+}
+input[type="range"] {
+  accent-color: var(--gold);
+  padding: 0;
+  min-width: 100px;
+}
+input[type="number"] {
+  font-variant-numeric: tabular-nums;
+  width: 10em;
+}
+nav,
+section {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+}
+#pause {
+  min-width: 6em;
+  background: var(--gold);
+  color: #182a2a;
+}
+#time {
+  font:
+    16px ui-monospace,
+    monospace;
+  margin-right: auto;
+}
+label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#day {
+  width: 100%;
+}
+#part {
+  flex: 1;
+}
+#phases {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 18px;
+  padding: 16px 0;
+}
+meter {
+  display: block;
+  width: 100%;
+  accent-color: #b3dfcf;
+}
+p {
+  color: #bed1cb;
+  max-width: 80ch;
+}
+#warning {
+  color: var(--gold);
+}
+[hidden] {
+  display: none;
+}
+@media (max-width: 600px) {
+  body {
+    padding-top: 12px;
+  }
+  nav,
+  section {
+    gap: 7px;
+  }
+  button,
+  input {
+    padding: 7px 8px;
+  }
+  #time {
+    font-size: 13px;
+  }
+  small {
+    font-size: 11px;
+  }
+}
+
+a {
+  color: var(--gold);
+}

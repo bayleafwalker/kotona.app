@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>River hours · Phasepaint</title>
+  <link rel="stylesheet" href="./player.css" />
+  <p>
+    <a href="/projects/phasepaint/#river-hours">← Read the River hours study</a>
+  </p>
+  <header>
+    <h1>River hours</h1>
+    <span class="tag">Phasepaint / Current</span
+    ><button id="full">Fullscreen</button>
+  </header>
+  <div id="stage">
+    <canvas
+      id="water"
+      aria-label="Waterfall with five independently timed currents"
+    ></canvas>
+  </div>
+  <p role="alert" id="warning">Opening the painting…</p>
+  <main hidden>
+    <nav>
+      <button id="pause">Pause</button><output id="time"></output>
+      <button id="start">Start</button><button id="hour">+1 hour</button
+      ><button id="tomorrow">+1 day</button><button id="later">+45 days</button>
+      <input
+        id="day"
+        type="range"
+        min="0"
+        max="86399999"
+        step="1"
+        value="0"
+        aria-label="Time within this day"
+      />
+    </nav>
+    <section>
+      <label
+        >Variation
+        <input id="amount" type="range" min="0" max="100" value="60" /><output
+          id="strength"
+        ></output
+      ></label>
+      <label
+        >Seed
+        <input
+          id="seed"
+          type="number"
+          min="0"
+          max="4294967295"
+          step="1"
+          value="71"
+      /></label>
+      <label
+        >Light
+        <select id="light">
+          <option value="0">Captured</option>
+          <option value="120">2 min day</option>
+          <option value="3600">1 hour day</option>
+          <option value="86400">24 hour day</option>
+        </select></label
+      >
+      <button id="compare" aria-pressed="false">Compare clocks</button>
+      <button id="share" hidden>Copy view link</button
+      ><button id="save">Save view</button
+      ><button id="restore">Open view</button
+      ><input id="file" type="file" accept=".json" hidden />
+    </section>
+    <section id="split" hidden>
+      Captured light and timing
+      <input
+        type="range"
+        id="part"
+        min="0"
+        max="100"
+        value="50"
+        aria-label="Comparison split"
+      />Current view
+    </section>
+    <div id="phases"></div>
+    <small id="facts"></small>
+    <p>
+      Each stream follows its own clock. Variation gently advances and eases the
+      flow after the first five seconds. At zero the clocks keep their original
+      pace. Light starts at noon and returns to noon over the selected day.
+      Compare the same paint on both schedules, or pause and jump ahead to check
+      a crossing.
+    </p>
+  </main>
+  <footer>
+    <p>
+      Adapted from
+      <a href="https://commons.wikimedia.org/wiki/File:Tiny_Water_Fall-HD.ogv"
+        >Tiny Water Fall-HD</a
+      >
+      by leeroy LIFEOFVIDS (<a
+        href="https://creativecommons.org/licenses/by/3.0/"
+        >CC BY 3.0</a
+      >). Phasepaint reduced the resolution and palette, rearranged the water
+      into five currents and added variable timing and daylight.
+    </p>
+    <p>
+      <a download="river-hours.qfp.gz" href="painting-7b73d3c37e5c5459.lfd"
+        >Download the painting (LFD1)</a
+      >
+      · <a href="license.txt">Player licence</a>
+    </p>
+  </footer>
+  <script type="module" src="./player.mjs"></script>
+</html>

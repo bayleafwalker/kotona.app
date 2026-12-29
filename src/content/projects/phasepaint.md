@@ -2,16 +2,14 @@
 title: Phasepaint
 seoTitle: Phasepaint, a pixel art player for the browser and Wayland
 summary: >-
-  Follow a lighthouse beam across four panes of glass, open a painting in the
-  browser or compare its colours with the native Wayland player.
+  Follow a lighthouse beam across four panes of glass or change the light and
+  timing of five currents in a waterfall made from a short camera shot.
 published: 2026-12-28
 lastRevised: 2026-12-29
 lastVerified: 2026-12-29
 revisionSummary: >-
-  Separated synthetic rhythm recovery from the seven-clock scene and clarified
-  what the published video and Blood/Rust trials can establish. Quantified the
-  slowest clock's movement after one hour and recorded the player's
-  accessibility and narrow-screen behavior.
+  Added River hours, a playable waterfall with five independent currents, and
+  measured what the longer passages cost to store and serve.
 draft: false
 project: phasepaint
 kind: engineering
@@ -29,6 +27,7 @@ reference:
   discoverFor:
     - animating an indexed pixel painting in the browser or on Wayland
     - checking that a single light keeps moving inside a larger animation
+    - turning a short waterfall shot into an editable loop
     - playing a Rillpaint export in a browser
   establishes:
     - how to compare the native renderer with a reference player
@@ -161,6 +160,81 @@ harbour with three such clocks and the disappointing result of giving the
 compiler a film of a waterfall.
 [Painting the forty-seventh minute](/notes/painting-the-forty-seventh-minute/)
 asks how an artist could place a single event among all those repetitions.
+
+## River hours
+
+[Open River hours](/paintings/river-hours/) and pick a bright patch of foam.
+Choose **2 min day**, turn on **Compare clocks** and jump ahead **+45 days**.
+Drag the divider across the patch. Both sides use the same painting. On the
+right, each current can arrive a little earlier and the light changes with the
+hour. On the left, the five currents keep their original pace and colour.
+
+The trickiest part was seeing a repeat. The whole waterfall looked different
+while one crest came back exactly every four seconds. We took 152 samples of a
+fixed camera shot at twelve frames a second and gave each current three passages
+of water to play through. Each now lasts 11.5 to 12.3 seconds.
+
+In 320 frames we compared moving pixels in each current with the same pixels one
+old period earlier. All 1,355 pairs matched exactly in the short version. None
+matched in the longer one. Someone watching might still recognise a particular
+splash.
+
+| Five currents at 320 × 180 | One passage each | Three passages each |
+| -------------------------- | ---------------: | ------------------: |
+| Painting, gzip             |    684,141 bytes |     1,791,010 bytes |
+| Compact painting, gzip     |    344,972 bytes |       941,339 bytes |
+
+The compact file records the gaps and lengths of painted runs. The player
+reconstructs the same instructions byte for byte. A further pass tuning gzip
+brought the longer painting to 888,263 bytes. These sizes exclude the player.
+
+Turning the camera shot into a painting does lose detail. Across the first 47
+frames, while all five currents still followed the same stretch of footage, the
+65-colour painting had a root mean square error of 7.219 levels per RGB channel
+on a 0–255 scale. Compared with a separate 256-colour version of those frames,
+the error was 7.285. Once the currents diverge, comparing the picture with the
+camera at the same instant would penalise the intended change.
+
+### What should an image generator save?
+
+Imagine asking for an evening version of the waterfall. In this player the same
+water can take a different light. To give an artist that choice, a generator
+could supply a still background, a map of which current owns each pixel and a
+few passages of motion per current. The difficult part is where two currents
+meet. Neighbours that looked right together in the shot may never have met at
+the new timings.
+
+We checked moving edges in all 80,656 ways of pairing neighbouring poses across
+the four joins. In 888 pairs the contrast across a join exceeded the strongest
+measured there in the shot. Changing 260 pixel colours in individual poses
+brought that count to zero. This checks average contrast along each join. A
+single conspicuous pixel could still escape it.
+
+Keep the original shot and editable maps if you want to move those boundaries.
+For playback the browser fetches one painting and two small WebAssembly modules
+when you open it. **Save view** keeps just the settings and a reference to that
+painting. **Copy view link** lets another reader open the same moment. An hour
+of viewing needs no more footage than a minute. A short video on repeat shares
+that advantage. Here the reader can also change the relationship between the
+currents.
+
+### Would a short video be cheaper?
+
+For one fixed loop, yes on file size. We took twelve seconds from the earlier
+941,236-byte edition, before correcting the joins, and encoded those same 144
+frames with H.264. A lossy 4:2:0 copy at CRF 20 took 650,605 bytes. Preserving
+every RGB value took 3,845,510 bytes.
+
+We played each cut through twice as a correctness check, then measured 1,440
+frames per run. Over seven interleaved runs on a busy workstation, median CPU
+time per frame was 248 microseconds for Blood and 479 for the lossy software
+decoder. Both wrote RGBA pixels without displaying them. Hardware decoding,
+caching the decoded frames and battery use could change the decision.
+
+Adapted from
+[Tiny Water Fall-HD](https://commons.wikimedia.org/wiki/File:Tiny_Water_Fall-HD.ogv)
+by leeroy LIFEOFVIDS under
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 ## A train through the windows
 

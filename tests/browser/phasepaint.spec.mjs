@@ -57,3 +57,51 @@ test.describe("without JavaScript", () => {
     ).toBeVisible();
   });
 });
+
+test("River hours keeps a shared moment local and rejects damaged paint", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 680 });
+  const packs = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith(".lfd")) packs.push(r.url());
+  });
+  await page.goto("/projects/phasepaint/");
+  expect(packs).toHaveLength(0);
+  await page
+    .getByRole("link", { name: "Open River hours", exact: true })
+    .click();
+  const main = page.locator("main");
+  await expect(main).toBeVisible();
+  expect(packs).toHaveLength(1);
+  await expect(page.locator("#pause")).toHaveText("Play");
+  await expect(page.locator("meter")).toHaveCount(5);
+  const frame = () => page.locator("#water").evaluate((c) => c.toDataURL());
+  const start = await frame();
+  await page.locator("#light").selectOption("120");
+  await page.locator("#day").fill("60000");
+  await page.locator("#later").click();
+  const night = await frame();
+  expect(night === start).toBe(false);
+  expect(packs).toHaveLength(1);
+  await page.locator("#share").click();
+  await expect(page.locator("#warning")).toHaveText("View link copied.");
+  const link = await page.evaluate(() => window.navigator.clipboard.readText());
+  expect(link.length).toBeLessThan(512);
+  await page.goto("about:blank");
+  await page.goto(link);
+  await expect(page.locator("#time")).toContainText("Day 46");
+  expect((await frame()) === night).toBe(true);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  await page.goto(link.split("#")[0] + "#bad");
+  await expect(page.locator("#warning")).toContainText("Invalid view");
+  await page.route("**/*.lfd", (route) => route.fulfill({ body: "damaged" }));
+  await page.reload();
+  await expect(page.locator("#warning")).toContainText("Damaged file");
+  await expect(main).toBeHidden();
+});
