@@ -19,8 +19,8 @@ tags:
   - webassembly
   - creative-tooling
 summary: >-
-  How many bytes does a reader who leaves after five seconds actually download?
-  What would it take to publish a living picture as easily as a photograph?
+  The Night Mail took 40.7 KB to load from a local static site, player included.
+  What does that buy the reader who leaves after five seconds?
 reference:
   purpose: exploratory-hypothesis
   discoverFor:
@@ -31,7 +31,7 @@ reference:
     - how a procedural panorama avoids fetching tiles on a camera move
   doesNotEstablish:
     - an energy advantage over hardware video decoding
-    - a common decoder for all three paintings
+    - equivalent quality at a smaller size than a two-minute video
 explorePrompt: >-
   When should a publisher send a finished result and when should the reader get
   enough information to compute a different result locally? A short film of a
@@ -171,12 +171,12 @@ lets me make a similar choice about **where** to look. Follow a passenger
 lifting a cup, then choose Room. The entire town was available to the first
 reader who followed the train straight past it.
 
-This one has its own WebGL2 renderer. A shader describes the buildings,
-passengers, water and light. At full detail the world measures 68,800 × 28,800
-pixels. A single RGBA image would take 7.93 GB. The largest drawing buffer takes
-19.8 MB, with a separate optional cache for panning while paused. At the widest
-view each display pixel samples one point in a twenty-by-twenty patch. A
-passenger can disappear into the arithmetic.
+The original viewer uses WebGL2. A shader describes the buildings, passengers,
+water and light. At full detail the world measures 68,800 × 28,800 pixels. A
+single RGBA image would take 7.93 GB. The largest drawing buffer takes 19.8 MB,
+with a separate optional cache for panning while paused. At the widest view each
+display pixel samples one point in a twenty-by-twenty patch. A passenger can
+disappear into the arithmetic.
 
 There are no image tiles to fetch on the way into town. That works because
 somebody described how to draw the town. Give me a two-gigapixel photograph of
@@ -193,30 +193,73 @@ Those were short whole-board readings. I'd want a phone playing the same view
 through its hardware video decoder before drawing conclusions about battery
 life.
 
-## How much of the player would I have to embed?
+## Two tags and a directory of files
 
-I can already put the whole viewer in an iframe. What I'd like to borrow for
-another application is the function that draws the picture.
+The local build of the Phasepaint SDK now lets me put the train on a page like
+this.
 
-```text
-scene = open(bytes, limits)
-draw(scene, time, viewport, parameters, destination)
+```html
+<script type="module" src="/paint/element.mjs"></script>
+<phase-paint src="/paint/mail.pp" autoplay></phase-paint>
 ```
 
-That's a proposed interface. The waterfall already accepts individual clock
-positions. The train accepts a camera. They don't share a decoder.
+I still owe the reader everything behind those two URLs. In the static gallery
+test I counted the complete set of assets for a first visit to each painting,
+including the player and runtime, before HTTP compression.
+
+| Painting          | Authored or virtual extent | Cold load |
+| ----------------- | -------------------------: | --------: |
+| The Night Mail    |            1.98 gigapixels |   40.7 KB |
+| Drifting Static   |            4.95 terapixels |   40.7 KB |
+| The Passing Light |                1,720 × 720 |  933.8 KB |
+
+These are local results from revision `35ce9ed`. The SDK and gallery haven't
+been published with this note. All three kept working after disconnection. In a
+separate failure test the optional detail download failed and the base painting
+kept moving. The browser element also handles recovery and the reader's
+reduced-motion preference.
+
+The largest picture ties for the smallest download. Drifting Static calculates
+noise over a moving window in a vast coordinate space. It has remarkably little
+to remember about any particular speck. The much smaller lighthouse carries an
+indexed painting. I wouldn't use either figure to predict the cost of the
+two-minute harbour.
+
+In the local Wrangler test every gallery asset went straight through static
+asset serving without invoking the application Worker.
+[Cloudflare currently serves those direct requests free of charge without a request limit](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
+That's the part of the exercise I'd hoped would be as uneventful as putting up a
+photograph. I haven't measured production traffic for the gallery.
+
+## Borrowing the drawing function
+
+The browser element is one customer of the renderer. Another application can
+link the headless C library statically or dynamically and bring its own window,
+clock and controls. The loader recognises the format and accepts versioned `.pp`
+packages. The native and WebAssembly builds share Blood source. The spatial
+backends use GLES3 on the desktop and WebGL2 in the browser.
 
 A music player already knows where it is in a recording. If I drag the playhead
 to [the forty-seventh minute](/notes/painting-the-forty-seventh-minute/), it can
 ask for the picture there. If I then put the same picture on the wall, the clock
-on the wall gets a vote. Neither application needs a second set of playback
-controls.
+on the wall gets a vote.
 
-I'd start with a small, versioned set of drawing operations and put the renderer
-in the host. A downloaded painting could specify colours, spans and clocks. The
-host could limit the memory and work it will accept, and show a still if it
-can't draw the scene. The train's custom shader can stay in its own reviewed
-player until I know which of its operations another painting needs.
+The host can also ask how much work a view will take and when it needs attention
+again. In the local scheduling test a stationary region needed **zero visual
+wakeups across 2,880 samples**. I'd like that behaviour in a picture frame even
+if the sea is having a very busy afternoon just outside the frame.
+
+In the local replay checks, 28 fresh native processes matched the WebAssembly
+results exactly for pixels and events. The separate comparison of four spatial
+views found a maximum difference of one level per RGB channel between browser
+and native rendering. That's a useful distinction if the next person writing a
+player wants to know what counts as a match.
+
+Sharing source also gives both players an excellent opportunity to make the same
+mistake. I'd like somebody to implement a decoder from the specification alone.
+And the train still depends on a trusted procedural shader. The next panoramic
+painting should tell us how much of the town an artist can describe without
+asking the publisher to install new drawing code.
 
 ## What I'd ask somebody else to publish
 
@@ -233,11 +276,9 @@ and once on a return visit. Time the first movement and measure the phone's
 energy use over repeated crossings. If the film looks as good, starts sooner and
 costs less to run, I'd use the film for the article.
 
-For the painting I'd go one step further. Hand the same file to a browser and a
-small native program. Give one a running start. Open the other cold, offline, at
-a time and place the first one has just reached. Compare the overlapping pixels,
-count every byte each needed to get there and measure the energy used to hold
-the view.
+For the painting I'd give the independent decoder a cold start, offline, at a
+time and place the running player has just reached. Compare their overlapping
+pixels and ask each when that view next needs to change.
 
 Then change the window size. I'd quite like to know whether the person upstairs
 is still in the same room.
