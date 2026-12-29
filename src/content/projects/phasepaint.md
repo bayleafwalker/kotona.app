@@ -5,11 +5,11 @@ summary: >-
   Follow a lighthouse beam across four panes of glass, open a painting in the
   browser or compare its colours with the native Wayland player.
 published: 2026-12-28
-lastRevised: 2026-12-28
-lastVerified: 2026-12-28
+lastRevised: 2026-12-29
+lastVerified: 2026-12-29
 revisionSummary: >-
-  Added Rillpaint's timeline, a comparison with lossless video and a test of
-  recovering three independent rhythms from a short clip.
+  Separated synthetic rhythm recovery from the seven-clock scene and bounded the
+  video and Blood/Rust comparisons to their published trials.
 draft: false
 project: phasepaint
 kind: engineering
@@ -120,26 +120,31 @@ look for the much smaller movements along the reflection and the grass on the
 cliff. Those edges share a 97-tick clock. Six other clocks change the lighting.
 The slowest takes a day to complete one turn. With 384 poses to choose from, it
 holds each for three minutes and forty-five seconds. The
-[compressed painting](https://github.com/bayleafwalker/phasepaint/blob/main/experiments/longform/demo.qfp.gz)
-takes under one megabyte whether you watch for a minute or leave it running
+[compressed painting](https://github.com/bayleafwalker/phasepaint/blob/faa708c1318d2f4d4e2e526fd8b5608027fd9327/experiments/longform/demo.qfp.gz)
+takes 890,875 bytes whether you watch for a minute or leave it running
 overnight.
 
 ## Can we get the clocks back from video?
 
-We gave the
+In a separate synthetic FFV1 study, the
 [compiler](https://github.com/bayleafwalker/phasepaint/blob/18b8672090b56354d2636ff60ecbe1dbd8ac346a/experiments/longform/README.md#recover-independent-rhythms-from-a-short-local-clip)
-the first twelve seconds of a synthetic clip. It found three movements repeating
-every 13, 17 and 31 ticks. The player matched all seven frames we checked from
-the rest of the clip. We had made the test picture out of clean repetitions. A
-single fade fooled the first version of the detector.
+got twelve seconds (144 samples) of a sliding band, a blinking area and a
+changing light. It found periods of 13, 17 and 31 ticks without hints. The
+player matched seven withheld frames and four later computed poses. This was
+controlled periodic material, separate from the seven-clock lighthouse score
+above; it did not recover three of that scene's clocks. A slow fade first passed
+because neighbouring samples were similar. Requiring a folded template to
+explain at least 95% of the observed variation rejected it.
 
 We also
 [encoded the first 32 seconds of the light study](https://github.com/bayleafwalker/phasepaint/blob/18b8672090b56354d2636ff60ecbe1dbd8ac346a/experiments/longform/README.md#cost-of-identical-pixels)
-as lossless H.264. Across three runs per method, the median CPU time to draw the
-same pixels from the painting was about a third of the time spent decoding the
-video in software on one thread. Neither path had to put the picture on a
-screen. I'd still want to measure power with a hardware video decoder before
-choosing a wallpaper on that basis.
+as lossless RGB H.264: 384 frames at twelve ticks per second. Across three fresh
+processes per method, the median process CPU time was 0.731 seconds for the
+painting and score and 2.095 seconds for software video decoding on one thread.
+Both wrote RGBA to a null device; the timings include loading, startup and
+output conversion. This compares the score with video of its first 32 seconds,
+not a short video played on repeat. It says nothing about hardware decoding,
+display or energy use.
 
 [How long is a painting?](/notes/how-long-is-a-painting/) works through a
 harbour with three such clocks and the disappointing result of giving the
@@ -165,10 +170,15 @@ twenty-by-twenty patch. That makes a passenger disappear cheaply.
 
 The [first experiment](/notes/blood-and-the-clock-that-could-stop/) put a small
 colour loop in WebAssembly and tested what happens when the viewer pauses or
-leaves. The same loop became a useful exercise for comparing code an agent wrote
-in Blood and Rust. The
+leaves. In the first three-job agent trial, Blood needed 3, 1 and 2 attempts to
+pass; Rust needed one per job. With examples for both languages, all six fresh
+submissions passed their code checks, although only two of three in each
+language passed when restricted to a function body. These familiar jobs did not
+test repair of a forbidden host call. The
+[initial results](https://github.com/bayleafwalker/phasepaint/tree/8b365ef5485815d177d2a64bffe465e00c539d5b/experiments/agent-trial)
+and
 [guided repeat](https://github.com/bayleafwalker/phasepaint/tree/7a3011aad12cfbae953035b54e2be78705fc9f61/experiments/agent-trial)
-shows exactly what the agent saw.
+show what the agent saw.
 
 _The Passing Light_ and its score are adapted from
 [Phasepaint](https://github.com/bayleafwalker/phasepaint/tree/7a3011aad12cfbae953035b54e2be78705fc9f61)
