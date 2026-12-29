@@ -90,6 +90,12 @@ On this site I can put the painting beside its poster and serve both directly.
 gives me no saving on those requests for choosing the smaller file. The reader
 on a train may have a different arrangement with their operator.
 
+There is a catch on this particular host. Ask Workers Static Assets for a byte
+range and it sends the whole file with HTTP 200. Cloudflare specifically
+mentions Safari video playback as a case where a client may need a partial
+response. I'd check the actual video URL for a 206 response before relying on it
+in Safari. The waterfall player reads its whole package anyway.
+
 Try **One current** on the project page. Four stretches of water stop. Now ask
 for the same instant at noon and midnight. I could quite happily export two more
 films for those buttons. I'd have more trouble with the
