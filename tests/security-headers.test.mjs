@@ -41,8 +41,11 @@ test("static asset headers match the non-CSP middleware policy", async () => {
     new URL("../public/_headers", import.meta.url),
     "utf8",
   );
-  const [global, painting, brush] = source.trimEnd().split("\n\n");
-  assert.equal(source.trimEnd(), [global, painting, brush].join("\n\n"));
+  const [global, painting, brush, rain, fire] = source.trimEnd().split("\n\n");
+  assert.equal(
+    source.trimEnd(),
+    [global, painting, brush, rain, fire].join("\n\n"),
+  );
   const [rule, ...lines] = global.split("\n");
   assert.deepEqual(painting.split("\n"), [
     "/paintings/river-hours/",
@@ -54,6 +57,14 @@ test("static asset headers match the non-CSP middleware policy", async () => {
   ]);
   assert.deepEqual(brush.split("\n"), [
     "/paintings/current-brush/",
+    painting.split("\n")[1],
+  ]);
+  assert.deepEqual(rain.split("\n"), [
+    "/paintings/after-the-rain/",
+    painting.split("\n")[1],
+  ]);
+  assert.deepEqual(fire.split("\n"), [
+    "/paintings/the-cobalt-hour/",
     painting.split("\n")[1],
   ]);
   assert.equal(rule, "/*");

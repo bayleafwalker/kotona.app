@@ -8,8 +8,7 @@ published: 2026-12-28
 lastRevised: 2026-12-29
 lastVerified: 2026-12-29
 revisionSummary: >-
-  Added Current brush to let readers paint the timing of individual crests,
-  check the edges of a stroke and export the edited waterfall.
+  Added two 4K paintings with independent rain, walking figures and firelight.
 draft: false
 project: phasepaint
 kind: engineering
@@ -63,6 +62,15 @@ evidence:
     Compare a painting with a short repeating video and a full hour of encoded
     footage, including the cost of changing one rhythm.
 ---
+
+## Two living paintings in 4K
+
+[After the Rain](/paintings/after-the-rain/) follows two lantern bearers along a
+flooded forest path. [The Cobalt Hour](/paintings/the-cobalt-hour/) gives four
+regions of a fireplace separate rhythms. Each runs for a minute before it
+returns to its opening pose.
+[Where the raindrop lands](/notes/where-the-raindrop-lands/) covers the artwork,
+source credits and the change that gave the walkers ten times as many poses.
 
 ## A light that can fail in a moving picture
 

@@ -1,0 +1,87 @@
+:root {
+  color-scheme: dark;
+  background: #0d0e13;
+  color: #efdcc8;
+  font: 15px system-ui;
+}
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+}
+main {
+  width: min(94vw, 142vh);
+  margin: 2vh 0;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: center/cover url(poster.webp);
+}
+canvas:fullscreen {
+  object-fit: contain;
+  background-color: black;
+}
+header,
+section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  margin: 1em 0;
+}
+h1 {
+  font:
+    normal clamp(1.6em, 4vw, 3em) Georgia,
+    serif;
+  margin: 0;
+}
+header span,
+output {
+  font: 13px monospace;
+  color: #ebb88f;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #e89454;
+}
+button {
+  color: inherit;
+  background: #232229;
+  padding: 0.65em 1em;
+  border: 1px solid #55463c;
+  border-radius: 4px;
+  cursor: pointer;
+}
+footer,
+p {
+  color: #bbaba1;
+  font-size: 0.88em;
+  line-height: 1.6;
+}
+a {
+  color: inherit;
+}
+nav {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  gap: 1em;
+}
+canvas:fullscreen {
+  background: #000;
+}
+@media (max-width: 480px) {
+  section {
+    gap: 0.5em;
+  }
+  button {
+    padding: 0.68em 0.55em;
+  }
+  header span {
+    font-size: 0.68rem;
+  }
+}
