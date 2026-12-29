@@ -2529,3 +2529,36 @@ main {
     grid-template-columns: 1fr;
   }
 }
+
+.reading-print {
+  position: relative;
+  margin-block: 1.5rem 0.6rem;
+}
+.reading-print a,
+.reading-print img {
+  display: block;
+}
+.reading-print canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.reading-print button {
+  position: absolute;
+  bottom: 0.65rem;
+  right: 0.65rem;
+  border: 1px solid #ffffff70;
+  border-radius: 2rem;
+  background: #101416e6;
+  color: #fff;
+  font: 0.78rem var(--font-mono);
+  padding: 0.55rem 0.95rem;
+  min-height: 40px;
+  cursor: pointer;
+}
+.reading-print button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}

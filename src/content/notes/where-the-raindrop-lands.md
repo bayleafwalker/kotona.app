@@ -49,7 +49,13 @@ crown of water rises, and a ring runs across the reflection. The eye is
 remarkably forgiving about how many drops there ought to be. Move the splash a
 few inches to the left and suddenly it matters where one particular drop went.
 
-[![Two lantern bearers in a rain-lit clearing](/paintings/after-the-rain/poster.webp)](/paintings/after-the-rain/)
+<div class="reading-print" data-print="after-the-rain" data-title="After the Rain">
+  <a href="/paintings/after-the-rain/">
+    <img src="/paintings/after-the-rain/poster.webp" alt="Two lantern bearers in a rain-lit clearing" width="960" height="540" loading="lazy" />
+    <canvas hidden width="960" height="540" aria-hidden="true"></canvas>
+  </a>
+  <button type="button" hidden>Play</button>
+</div>
 
 **[Open After the Rain](/paintings/after-the-rain/)** · 4K · one minute · about
 17 MB
@@ -85,7 +91,13 @@ recorded none of their journey.
 
 ## The colour of a fire
 
-[![Ivory flames above glowing coals and violet shadows](/paintings/the-cobalt-hour/poster.webp)](/paintings/the-cobalt-hour/)
+<div class="reading-print" data-print="the-cobalt-hour" data-title="The Cobalt Hour">
+  <a href="/paintings/the-cobalt-hour/">
+    <img src="/paintings/the-cobalt-hour/poster.webp" alt="Ivory flames above glowing coals and violet shadows" width="960" height="540" loading="lazy" />
+    <canvas hidden width="960" height="540" aria-hidden="true"></canvas>
+  </a>
+  <button type="button" hidden>Play</button>
+</div>
 
 **[Open The Cobalt Hour](/paintings/the-cobalt-hour/)** · 4K · one minute ·
 about 12 MB
