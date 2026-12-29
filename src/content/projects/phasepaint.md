@@ -8,8 +8,8 @@ published: 2026-12-28
 lastRevised: 2026-12-29
 lastVerified: 2026-12-29
 revisionSummary: >-
-  Embedded River hours with controls for isolating a single current, comparing
-  noon with midnight and changing the light over still water.
+  Added Current brush to let readers paint the timing of individual crests,
+  check the edges of a stroke and export the edited waterfall.
 draft: false
 project: phasepaint
 kind: engineering
@@ -176,6 +176,15 @@ holds every drop in place while a day passes in 24 seconds.
 min day**, turn on **Compare clocks** and jump ahead **+45 days**. Drag the
 divider across the foam. The left side keeps the original timing and colour. On
 the right each current can arrive a little earlier.
+
+[Paint the waterfall in Current brush](/paintings/current-brush/). Draw a short
+stroke across the foam with **Shift** set to +2. Press **Play**, then toggle
+**Original** to see the crest arrive two samples earlier. Pause and choose
+**Check stroke edges** to find where the change stands out most.
+
+This edition has its own timing map. **Save edits** keeps your strokes for
+another session. **Export painting** saves the whole edited scene. Both
+downloads happen in your browser.
 
 The trickiest part was seeing a repeat. The whole waterfall looked different
 while one crest came back exactly every four seconds. We took 152 samples of a

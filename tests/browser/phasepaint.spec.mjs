@@ -163,3 +163,35 @@ test("the inline waterfall matches native poses and runs only while visible", as
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
 });
+
+test("Current brush edits, reopens and exports the water locally", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 880 });
+  await page.goto("/projects/phasepaint/");
+  await page
+    .getByRole("link", { name: "Paint the waterfall in Current brush" })
+    .click();
+  await expect(page.locator("#reports button")).toHaveCount(4);
+  const canvas = page.locator("#canvas");
+  await canvas.press("Enter");
+  await expect(page.locator("#undo")).toBeEnabled();
+  await page.locator("#review").click();
+  await expect(page.locator("#witness")).toBeVisible();
+  const save = page.waitForEvent("download");
+  await page.locator("#save").click();
+  const edits = await (await save).path();
+  await page.reload();
+  await expect(page.locator("#undo")).toBeDisabled();
+  await expect(page.locator("main")).toBeVisible();
+  await page.locator("#file").setInputFiles(edits);
+  await expect(page.locator("#status")).toHaveText("Edits restored.");
+  const output = page.waitForEvent("download");
+  await page.locator("#export").click();
+  expect((await output).suggestedFilename()).toBe("demo.qfp.gz");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+});

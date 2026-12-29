@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Current brush · River hours</title>
+  <link rel="stylesheet" href="./brush.css" />
+  <a href="/projects/phasepaint/#river-hours">← Phasepaint</a>
+  <header>
+    <span>River hours</span>
+    <h1>Current brush</h1>
+    <button id="load">Open edits</button
+    ><input id="file" type="file" accept=".json" hidden />
+    <button id="save">Save edits</button
+    ><button id="export" class="primary">Export painting</button>
+  </header>
+  <p id="status" role="status">Opening the painting…</p>
+  <main hidden>
+    <div>
+      <div id="stage">
+        <canvas
+          id="canvas"
+          tabindex="0"
+          aria-label="Paint motion. Move with arrow keys and press Enter to stamp."
+        ></canvas>
+        <div id="cursor" hidden></div>
+      </div>
+      <nav>
+        <button id="play">Play</button
+        ><button id="prev" aria-label="Previous sample">−1</button>
+        <input id="time" type="range" min="0" value="0" aria-label="Sample" />
+        <button id="next" aria-label="Next sample">+1</button
+        ><output id="frame"></output>
+      </nav>
+      <nav>
+        <button id="original" aria-pressed="false">Original</button
+        ><button id="mask" aria-pressed="false">Show strokes</button
+        ><button id="ownership" aria-pressed="false">Show currents</button>
+      </nav>
+      <section>
+        <div id="audit" hidden>
+          <h2>Camera comparison</h2>
+          <p>
+            Inspect the strongest recorded excess for each boundary. After a
+            stroke, revisit the same poses to compare the edit.
+          </p>
+          <div id="reports" class="line"></div>
+        </div>
+        <button id="review">Check stroke edges</button>
+        <p id="seams" role="status">
+          Compare the strongest contrast across each edited edge at all 1,024
+          light settings.
+        </p>
+        <div id="witness" hidden>
+          <div class="line">
+            <figure>
+              Original<canvas width="170" height="170" id="prior"></canvas>
+            </figure>
+            <figure>
+              Edited<canvas width="170" height="170" id="after"></canvas>
+            </figure>
+          </div>
+          <button id="locate">Locate edge</button>
+        </div>
+      </section>
+      <p id="facts"></p>
+    </div>
+    <aside>
+      <section>
+        <h2>Timing</h2>
+        <p>
+          Brush over moving water to advance or delay a crest. Hold reveals the
+          still plate. Erase restores the original movement.
+        </p>
+        <div id="tools" class="line">
+          <button aria-pressed="true" id="shift">Shift</button
+          ><button id="hold" aria-pressed="false">Hold</button
+          ><button id="erase" aria-pressed="false">Erase</button>
+        </div>
+        <label
+          >Shift
+          <input type="range" id="offset" min="-12" max="12" value="2" /><output
+            id="amount"
+          ></output
+        ></label>
+        <label
+          >Radius
+          <input type="range" id="radius" min="0" max="24" value="5" /><output
+            id="size"
+          ></output
+        ></label>
+      </section>
+      <section>
+        <h2>Current</h2>
+        <div id="clocks"></div>
+        <p id="target"></p>
+        <p id="count"></p>
+      </section>
+      <section>
+        <div class="line">
+          <button id="undo" disabled>Undo</button
+          ><button id="redo" disabled>Redo</button
+          ><button id="reset">Clear</button>
+        </div>
+        <p>
+          Save edits to keep working on this copy. Export a painting for the
+          native player or River hours.
+        </p>
+      </section>
+    </aside>
+  </main>
+  <footer>
+    <p>
+      Edits stay in this browser tab until you save them. Keep the credit below
+      with shared copies.
+    </p>
+    <p>
+      Adapted from
+      <a href="https://commons.wikimedia.org/wiki/File:Tiny_Water_Fall-HD.ogv"
+        >Tiny Water Fall-HD</a
+      >
+      by leeroy LIFEOFVIDS (<a
+        href="https://creativecommons.org/licenses/by/3.0/"
+        >CC BY 3.0</a
+      >). Phasepaint reduced the resolution and palette, rearranged the water
+      into five currents and added variable timing and daylight.
+    </p>
+    <a href="/paintings/river-hours/license.txt">Editor licence</a>
+  </footer>
+  <script type="module" src="./brush.mjs"></script>
+</html>
