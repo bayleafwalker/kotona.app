@@ -145,7 +145,8 @@
     image-rendering: pixelated;
   }
   [hidden] {
-    display: none;
+    /* .detail sets display, which would otherwise show dead controls. */
+    display: none !important;
   }
   figcaption {
     font-size: 1rem;

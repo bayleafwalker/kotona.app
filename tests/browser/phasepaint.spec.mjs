@@ -42,3 +42,18 @@ test("the four panes light in order while the mullions stay dark", async ({
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
 });
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the painting stands alone without dead controls", async ({ page }) => {
+    await page.goto("/projects/phasepaint/");
+    const demo = page.locator("phasepaint-lantern");
+    await expect(demo.locator("img")).toBeVisible();
+    await expect(demo.locator("canvas").first()).toBeHidden();
+    await expect(demo.locator(".detail")).toBeHidden();
+    await expect(
+      demo.getByRole("link", { name: "Play the full painting" }),
+    ).toBeVisible();
+  });
+});
