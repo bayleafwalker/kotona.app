@@ -10,7 +10,8 @@ lastVerified: 2026-12-29
 revisionSummary: >-
   Separated synthetic rhythm recovery from the seven-clock scene and clarified
   what the published video and Blood/Rust trials can establish. Quantified the
-  slowest clock's movement after one hour of playback.
+  slowest clock's movement after one hour and recorded the player's
+  accessibility and narrow-screen behavior.
 draft: false
 project: phasepaint
 kind: engineering
@@ -106,6 +107,13 @@ work. The GPU can carry on after that call returns. The
 [renderer comparison](https://github.com/bayleafwalker/phasepaint/tree/74fb563163b0b5a1eab1657831431bac869c1e57/web)
 reads a pixel back to make the browser wait and compares every frame of _The
 Passing Light_ with the native result.
+
+The browser player labels its canvas "Animated palette painting" and exposes
+**Play**, **Pause** and **Skip 1 hour** as named buttons. With reduced motion
+enabled, the long version opens paused. At 320 CSS pixels wide it had no
+horizontal overflow; **Skip 1 hour** measured 107 × 38 pixels. The canvas name
+does not describe the current tick or which pane is lit, so it identifies the
+picture without making the motion test independently readable.
 
 ## How long does it run?
 
