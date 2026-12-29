@@ -8,8 +8,8 @@ published: 2026-12-28
 lastRevised: 2026-12-29
 lastVerified: 2026-12-29
 revisionSummary: >-
-  Separated synthetic rhythm recovery from the seven-clock scene and bounded the
-  video and Blood/Rust comparisons to their published trials.
+  Separated synthetic rhythm recovery from the seven-clock scene and clarified
+  what the published video and Blood/Rust trials can establish.
 draft: false
 project: phasepaint
 kind: engineering
@@ -171,10 +171,11 @@ twenty-by-twenty patch. That makes a passenger disappear cheaply.
 The [first experiment](/notes/blood-and-the-clock-that-could-stop/) put a small
 colour loop in WebAssembly and tested what happens when the viewer pauses or
 leaves. In the first three-job agent trial, Blood needed 3, 1 and 2 attempts to
-pass; Rust needed one per job. With examples for both languages, all six fresh
-submissions passed their code checks, although only two of three in each
-language passed when restricted to a function body. These familiar jobs did not
-test repair of a forbidden host call. The
+pass; Rust needed one per job. The compiler-guided retries fixed Blood type and
+syntax mistakes, but no job tested repair of a forbidden host call. With
+examples for both languages, all six fresh submissions passed their code checks.
+A separate function-body-only check passed two of three in each language; equal
+counts do not show that the rejected answers failed for comparable reasons. The
 [initial results](https://github.com/bayleafwalker/phasepaint/tree/8b365ef5485815d177d2a64bffe465e00c539d5b/experiments/agent-trial)
 and
 [guided repeat](https://github.com/bayleafwalker/phasepaint/tree/7a3011aad12cfbae953035b54e2be78705fc9f61/experiments/agent-trial)
