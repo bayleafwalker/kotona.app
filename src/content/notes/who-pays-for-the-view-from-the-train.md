@@ -19,8 +19,8 @@ tags:
   - webassembly
   - creative-tooling
 summary: >-
-  A short video of my waterfall took fewer bytes. The train made me reconsider
-  what a reader should be able to do after the last byte arrives.
+  How many bytes does a reader who leaves after five seconds actually download?
+  What would it take to publish a living picture as easily as a photograph?
 reference:
   purpose: exploratory-hypothesis
   discoverFor:
@@ -40,11 +40,11 @@ explorePrompt: >-
   procedural panorama let a reader visit a room the camera had never shown. Pick
   a report, map or other output you distribute. Name one change a recipient
   actually needs to make after delivery. Compare a static export, a few prepared
-  variants and a local evaluator. Include the evaluator in the first download
-  and account for what it costs to run. Check whether sending the underlying
-  data would reveal anything the recipient should never see. Give a
-  recommendation, a disconnected test and a result that would change your
-  choice.
+  variants and a local evaluator. Count what a reader who leaves early
+  downloads, include the evaluator and account for what it costs to run. Check
+  whether sending the underlying data would reveal anything the recipient should
+  never see. Give a recommendation, a disconnected test and a result that would
+  change your choice.
 ---
 
 **Working model.** Let the
@@ -83,19 +83,6 @@ breakfast and the difference is still about 2.9 GB. Giving the film an
 eight-hour running time for the purposes of the comparison would have done
 wonders for my results.
 
-A GIF, a short muted video and the files for this painting can all sit on an
-ordinary static host. An external video embed lets somebody else serve the film.
-On this site I can put the painting beside its poster and serve both directly.
-[Cloudflare's static asset pricing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)
-gives me no saving on those requests for choosing the smaller file. The reader
-on a train may have a different arrangement with their operator.
-
-There is a catch on this particular host. Ask Workers Static Assets for a byte
-range and it sends the whole file with HTTP 200. Cloudflare specifically
-mentions Safari video playback as a case where a client may need a partial
-response. I'd check the actual video URL for a 206 response before relying on it
-in Safari. The waterfall player reads its whole package anyway.
-
 Try **One current** on the project page. Four stretches of water stop. Now ask
 for the same instant at noon and midnight. I could quite happily export two more
 films for those buttons. I'd have more trouble with the
@@ -106,6 +93,63 @@ For the inline study the browser gets a worker, its
 a compressed painting and two WebAssembly modules. The painting and modules have
 content hashes in their names. The separate brush editor uses its own timing map
 and exports the result locally. I don't have to receive a single brush stroke.
+
+## Two minutes on this site
+
+Suppose I want a silent, repeating view of the harbour at 3,440 × 1,440 on this
+page. The train comes through once in two minutes. I'd like to put a file beside
+the photographs and go back to writing about trains.
+
+Give the film an average of 5 megabits a second and it comes to 75 MB. That's an
+assumption for sizing. I haven't encoded this particular crossing. To fit two
+minutes into the
+[25 MiB allowed for one static asset](https://developers.cloudflare.com/workers/platform/limits/)
+on the Cloudflare Worker serving this site, I'd have about 1.75 megabits a
+second for the whole file. Whether the water still looks like water at that rate
+is a question for the encoder and a pair of eyes.
+
+There's a second catch even if it fits. Ask
+[Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)
+for a byte range and it sends the whole file with HTTP 200. Cloudflare
+specifically mentions Safari video playback as a case where a client may need a
+partial response. The waterfall player reads its whole package anyway.
+
+For a fixed crossing I'd start with a poster and a muted, looping MP4 on an
+object store such as R2. I'd check that the public URL actually returns 206 for
+a byte range and try seeking and looping on a phone. If readers on slow
+connections keep waiting for the train, I can offer a smaller film. An adaptive
+stream would give me several encodes, a playlist and a collection of segments to
+publish and keep in step. I'd measure the stalls before taking on that job.
+
+Ten thousand complete downloads of the 75 MB film come to 750 GB. Suppose I
+could deliver the same scene in 5 MB, player included. That would come to 50 GB.
+Under [R2's pricing](https://developers.cloudflare.com/r2/pricing/) the saving
+on internet egress would be **zero**. Storage and reads have their own
+allowances. The reader on a train may have a different arrangement with their
+operator.
+
+## The reader who leaves after five seconds
+
+I have rather generously assumed that everyone who opens this page stays to see
+the train.
+
+Five seconds of the film at that average rate account for about 3.1 MB. A
+browser can start showing it while the rest arrives. If my hypothetical painting
+needs all 5 MB before anything moves, the reader may have scrolled past a still
+picture by the time I've finished saving them bandwidth. A browser may also
+fetch well ahead of playback. I'd have to measure what actually crossed the
+network.
+
+I'd like to try delivering a smaller, complete painting first. The water moves
+and the train crosses the viaduct. Open the painting to look into a carriage and
+the player can fetch the passengers. Cancel that request halfway through and the
+train should still get across.
+
+There's a price to that arrangement. Disconnect the network and try the upstairs
+window from the beginning of this note. If I left the room in a file the reader
+never fetched, I've broken my own test. I'd offer the whole painting for
+download and make it clear which edition the reader has. The existing train
+scene, _The Night Mail_, can already draw the room without fetching a tile.
 
 ## What did I get for the extra work?
 
@@ -174,9 +218,24 @@ host could limit the memory and work it will accept, and show a still if it
 can't draw the scene. The train's custom shader can stay in its own reviewed
 player until I know which of its operations another painting needs.
 
-The test I'd like to run is to hand the same file to a browser and a small
-native program. Give one a running start. Open the other cold, offline, at a
-time and place the first one has just reached. Compare the overlapping pixels,
+## What I'd ask somebody else to publish
+
+I'd give somebody who hasn't worked on Phasepaint the same two-minute crossing
+as a progressive MP4, an adaptive HLS stream and a painting. Give them a static
+site and ask them to put the crossing in an article. Keep a record of every
+extra account, build step, script and hosting rule they need. Then ask them to
+move the train half a minute later and leave the water alone.
+
+Use the same camera and the same sequence of events for the first comparison.
+Check the fine rigging and the reflections at the intended display size. Count
+the bytes delivered after 5, 15, 30 and 120 seconds, once with an empty cache
+and once on a return visit. Time the first movement and measure the phone's
+energy use over repeated crossings. If the film looks as good, starts sooner and
+costs less to run, I'd use the film for the article.
+
+For the painting I'd go one step further. Hand the same file to a browser and a
+small native program. Give one a running start. Open the other cold, offline, at
+a time and place the first one has just reached. Compare the overlapping pixels,
 count every byte each needed to get there and measure the energy used to hold
 the view.
 
