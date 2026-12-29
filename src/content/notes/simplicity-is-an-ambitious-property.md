@@ -5,7 +5,10 @@ status: guiding
 lifecycle: current
 area: architecture practice
 published: 2026-09-13
-lastRevised: 2026-09-13
+lastRevised: 2026-12-29
+revisionSummary: >-
+  Moved the Vuoro cockpit example into the past tense now that the cockpit has
+  been removed.
 projects:
   - vuoro
 relates:
@@ -59,12 +62,13 @@ reference:
       state
 ---
 
-Vuoro gives me a concrete reason to care about mechanism count. Its public
-project history now describes separately owned tools for work, queue execution,
-knowledge, audit, and an operator cockpit. The cockpit deliberately projects
-their state instead of becoming another database. Each tool has a distinct
-responsibility; duplicating one of those responsibilities would create two
-answers to an operational question.
+Vuoro gives me a concrete reason to care about mechanism count. When I wrote
+this, its public project history described separately owned tools for work,
+queue execution, knowledge, audit, and an operator cockpit. The cockpit
+projected their state instead of becoming another database. It has
+[since been removed](/projects/vuoro/). Each tool had a distinct responsibility;
+duplicating one of those responsibilities would create two answers to an
+operational question.
 
 That same system can still accumulate plausible additions quickly: a scheduler,
 policy engine, event bus, second task manager, knowledge service, dashboard,
@@ -134,9 +138,10 @@ The cost is not primarily lines of code. It is the number of independently
 meaningful things that can become wrong, plus the reconciliation paths needed
 when they do.
 
-Vuoro's cockpit is deliberately designed against this failure: it projects the
-state of the owning tools instead of storing a competing answer. If that
-boundary erodes, the composition has to decide which representation should win.
+Vuoro's former cockpit was designed against this failure: it projected the state
+of the owning tools instead of storing a competing answer. Had that boundary
+eroded, the composition would have had to decide which representation should
+win.
 
 ## Apply both sides of the deletion test
 

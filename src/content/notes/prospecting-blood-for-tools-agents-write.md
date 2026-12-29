@@ -62,10 +62,12 @@ explorePrompt: >-
 
 Suppose I ask an agent to count errors in a log excerpt I provide. Its parser
 needs those bytes and a way to return the counts. If a line contains a URL, that
-string is data to parse, not a request to fetch it. The launcher can supply the
-input and collect the answer while denying the tool access to the filesystem and
-network. I want to know whether Blood's diagnostics would help the agent repair
-an accidental host call before the launcher rejects the module.
+string is data to parse, not a request to fetch it. Left alone, the parser runs
+with everything the agent's shell can reach, and nobody reviews it, because it
+was only a parser. A launcher could supply the input and collect the answer
+while denying the tool access to the filesystem and network. I want to know
+whether Blood's diagnostics would help the agent repair an accidental host call
+before the launcher rejects the module.
 
 [Blood](https://github.com/anomalyco/blood) is a new systems language whose
 functions declare the host services they use. A function that reads a file says

@@ -228,7 +228,7 @@ DECISION 2026-07-30
 
 Nothing in that entry is technically false, and everything downstream reads it
 as direction. The honest version of the same event, and the deliberate version
-of the same choice two days later:
+of the same choice three days later:
 
 ```text
 UNBLOCK 2026-07-30

@@ -109,9 +109,10 @@ maps the larger field.
 ## One action, walked through a timeout
 
 The envelope stops being abstract at the exact moment an attempt and its effect
-diverge, so here is the dispatch system's own worst case. A runner finishes
-governed work and publishes the result as a content-addressed artifact; the
-terminal completion call to the queue then times out. Did the action complete?
+diverge, so here is the worst case from an earlier dispatch system, whose queue
+has [since been retired](/projects/vuoro/). A runner finishes governed work and
+publishes the result as a content-addressed artifact; the terminal completion
+call to the queue then times out. Did the action complete?
 
 The design's first move is to refuse to treat that as one question. Publication
 and terminal queue mutation are separate retry boundaries. The publication

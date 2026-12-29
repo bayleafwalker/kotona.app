@@ -42,8 +42,10 @@ npm run check:content-freshness
 npm run check:content-shape
 npm run check:explore-prompts
 npm run check:agent-skills
+npm run check:exhibits
 npm run check
 npm run build
+npm run check:audit-exposure
 npm run test:worker
 npm run test:retrieval
 ```
@@ -265,6 +267,8 @@ Draft behavior:
 - `/tags/[tag]/` projects and notes sharing a tag
 - `/explore/` relationship graph, grouped index, and ranked search over the
   published corpus
+- `/map/` systems atlas
+- `/workshop/` guided route through selected notes, evidence and experiments
 - `/about/` short context page
 - `/privacy/` operational disclosure for analytics, request logs, and email
 - `/version.json` deployed source revision and commit URL

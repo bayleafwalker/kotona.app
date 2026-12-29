@@ -26,9 +26,10 @@ tags:
   - contracts
   - operations
 summary:
-  A release candidate passed every gate and failed on contact with production
-  six minutes later. The gates proved compatibility with the target database
-  state; nothing had proved the transition from the state actually running.
+  A release candidate passed every gate and failed on contact with production.
+  The rollback followed six minutes later. The gates proved compatibility with
+  the target database state; nothing had proved the transition from the state
+  actually running.
 explorePrompt: >-
   Use this note as one worked instantiation, not a rule to copy. The
   transferable question: when a release qualification suite passes every gate
@@ -170,5 +171,6 @@ That unfinished walk is the next release gate.
 The walk completed later in August. The v0.1.52 service image carried the
 sprintctl reservation-model pin and gated the work-schema v12 cutover this note
 left open, and managed ActionQ schema v12 was validated under the composition.
-The [Vuoro project page](/projects/vuoro/) carries the current state. The record
-above stands as it was written on 8 August.
+The [Vuoro project page](/projects/vuoro/) keeps that cutover as history; it
+does not establish what is deployed now. The record above stands as it was
+written on 8 August.

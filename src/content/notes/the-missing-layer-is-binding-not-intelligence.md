@@ -28,8 +28,8 @@ terms:
       handoffs.
   - term: actionq
     definition:
-      The PostgreSQL-backed queue that owns actions, sessions, claims, and
-      outcomes.
+      Historical. The PostgreSQL-backed queue that owned actions, sessions,
+      claims, and outcomes; its daemon and server were removed in August 2026.
   - term: auditctl
     definition:
       The tool that indexes audit events and emits portable daily evidence

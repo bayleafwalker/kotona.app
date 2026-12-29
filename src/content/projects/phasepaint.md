@@ -184,8 +184,8 @@ leaves. In the first three-job agent trial, Blood needed 3, 1 and 2 attempts to
 pass; Rust needed one per job. The compiler-guided retries fixed Blood type and
 syntax mistakes, but no job tested repair of a forbidden host call. With
 examples for both languages, all six fresh submissions passed their code checks.
-A separate function-body-only check passed two of three in each language; equal
-counts do not show that the rejected answers failed for comparable reasons. The
+One answer in each language arrived in a Markdown fence, which the harness
+removed. The
 [initial results](https://github.com/bayleafwalker/phasepaint/tree/8b365ef5485815d177d2a64bffe465e00c539d5b/experiments/agent-trial)
 and
 [guided repeat](https://github.com/bayleafwalker/phasepaint/tree/7a3011aad12cfbae953035b54e2be78705fc9f61/experiments/agent-trial)

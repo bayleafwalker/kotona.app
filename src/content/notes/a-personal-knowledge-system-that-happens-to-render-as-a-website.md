@@ -208,10 +208,10 @@ The first version of this note treated prescriptive entry points and graph
 rendering as future choices. The implementation took a narrower path than either
 proposal implied.
 
-The home page keeps four reviewed starting points. The atlas groups every
-published note and project into six reviewed editorial clusters. Neither surface
-treats link degree as authority. That preserves the earlier objection: sparse
-cross-linking cannot quietly turn a count into an editorial judgment.
+The home page keeps a short set of reviewed starting points. The atlas groups
+every published note and project into six reviewed editorial clusters. Neither
+surface treats link degree as authority. That preserves the earlier objection:
+sparse cross-linking cannot quietly turn a count into an editorial judgment.
 
 The graph renders only existing relations: `relates`, project membership,
 succession, and project invalidation. Shared tags can place an entry in a

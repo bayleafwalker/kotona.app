@@ -61,13 +61,13 @@ explorePrompt: >-
   inferred parts.
 ---
 
-The July note on assurance ended with a commitment, not a flourish: "the next
-step is proportionality testing of established methods at homelab/small-project
-scale." This is that step taken, not a new one. EventStorming -- Alberto
-Brandolini's method for modeling a domain on commands, domain events, actors,
-views, and hotspots -- got run this week over a fleet of one operator's agent
-harnesses instead of a room of stakeholders. It produced six ranked findings for
-roughly the cost of seven background survey passes.
+The July note on assurance ended with a commitment, not a flourish: to "test
+which established methods are proportionate to the systems I actually operate."
+This is that step taken, not a new one. EventStorming -- Alberto Brandolini's
+method for modeling a domain on commands, domain events, actors, views, and
+hotspots -- got run this week over a fleet of one operator's agent harnesses
+instead of a room of stakeholders. It produced six ranked findings for roughly
+the cost of seven background survey passes.
 
 ## What the method needs, and what it didn't get
 

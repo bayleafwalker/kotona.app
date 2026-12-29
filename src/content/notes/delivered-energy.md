@@ -5,7 +5,10 @@ status: exploration
 lifecycle: current
 area: energy systems
 published: 2026-06-11
-lastRevised: 2026-09-07
+lastRevised: 2026-12-29
+revisionSummary: >-
+  Corrected the winter cost check to the modelled 1,600 kWh, about €1,100. The
+  earlier 2,000 kWh figure did not match five swaps of 320 kWh.
 projects:
   - household-operating-platform
 tags:
@@ -184,12 +187,13 @@ doing the same arbitrage through the existing wire.
 | Remaining oil-heated houses (full replacement)         | shrinking; register data materially overstates active oil heating | n/a                   | excluded — heat pumps win   |
 | Construction / events / grid-queue temporary power     | existing market, diesel-priced                                    | €0.30–0.60/kWh        | adjacent, already contested |
 
-The corrected cost stack cuts this table down further. A 2,000 kWh winter at
-€0.68–0.72 delivered cost is roughly €1,400 before margin, which is above the
-€600–1,200 annual value the electrified-cottage segment was sized at — that
-segment only exists for an operator whose packs earn at the depot year-round.
-The segments that survive at seasonal-only utilization are the ones already
-paying diesel prices: no wire, or a €15–45k connection for trivial consumption.
+The corrected cost stack cuts this table down further. The modelled winter of
+five swaps delivers 1,600 kWh. At €0.68–0.72 that costs roughly €1,100 before
+margin, near the top of the €600–1,200 annual value the electrified-cottage
+segment was sized at. Little or nothing is left for losses, finance or margin
+unless the packs also earn at the depot year-round. The segments that survive at
+seasonal-only utilization are the ones already paying diesel prices: no wire, or
+a €15–45k connection for trivial consumption.
 
 SOM for a pilot operator: hundreds of customers, low single-digit €M revenue,
 one depot, one truck route geometry. This is a lifestyle-business ceiling unless

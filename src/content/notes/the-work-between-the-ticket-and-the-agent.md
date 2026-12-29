@@ -25,12 +25,12 @@ terms:
       handoffs.
   - term: kctl
     definition:
-      The read-only pipeline that turns reviewed sprint history into durable
-      knowledge.
+      Retired. The read-only pipeline that turned reviewed sprint history into
+      durable knowledge.
   - term: agent-cockpit
     definition:
-      The operator interface that composes state from the owning tools without
-      becoming their database.
+      Retired. The operator interface that composed state from the owning tools
+      without becoming their database.
 tags:
   - agents
   - workflow

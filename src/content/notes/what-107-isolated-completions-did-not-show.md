@@ -5,7 +5,10 @@ status: exploration
 lifecycle: current
 area: model evaluation
 published: 2026-08-03
-lastRevised: 2026-09-07
+lastRevised: 2026-12-29
+revisionSummary: >-
+  Removed a leftover sentence saying the raw completions were retained. They
+  were not, as the method section already states.
 projects: []
 relates:
   - judge-agents-by-the-next-prompt
@@ -181,10 +184,10 @@ Only the persona condition was tabulated per trial. The other families were read
 comparatively across the run rather than counted, which is exactly the gap the
 next round has to close.
 
-Raw completion records, model identifiers, sampling settings and the system
-prompt are retained privately. This note reports the design and the aggregate
-outcomes; it is not a reproducible public dataset, and it should not be cited as
-one.
+Model identifiers, sampling settings and the system prompt are retained
+privately. The raw completions are not. This note reports the design and the
+aggregate outcomes; it is not a reproducible public dataset, and it should not
+be cited as one.
 
 ## Working model
 

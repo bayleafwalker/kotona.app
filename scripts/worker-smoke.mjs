@@ -638,7 +638,7 @@ async function runChecks(baseUrl) {
     assertIncludes(html.body, "<dt>actionq</dt>", "term name in HTML");
     assertIncludes(
       html.body,
-      "The PostgreSQL-backed queue that owns actions",
+      "The PostgreSQL-backed queue that owned actions",
       "term definition in HTML",
     );
 

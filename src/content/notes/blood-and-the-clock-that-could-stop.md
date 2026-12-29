@@ -8,8 +8,8 @@ area: software assurance
 published: 2026-12-28
 lastRevised: 2026-12-29
 revisionSummary: >-
-  Clarified that the guided body-only check does not establish comparable
-  failure modes for Blood and Rust.
+  Named the two guided answers that failed the body-only check. Both were
+  rejected for a Markdown fence around code that passed.
 draft: false
 projects:
   - phasepaint
@@ -246,13 +246,11 @@ type of a loop index, how to write an integer mask and where to convert a value.
 We gave corresponding examples in both languages to six fresh sessions and asked
 for the same three jobs.
 
-All six first submissions passed the code checks. A separate check that required
-exactly a function body accepted two of three answers in each language. That
-equal count does not tell us whether the rejected answers failed for comparable
-reasons, so it is not evidence that the languages handled the restriction
-equally well. One answer in each arrived wrapped in a Markdown fence. Our
-harness stripped the fence. The agent had no tools and never used the new
-typecheck helper.
+All six first submissions passed the code checks. If I insist on exactly a
+function body, two out of three passed in each language. Both rejected answers
+arrived wrapped in a Markdown fence: the Blood blend and the Rust batch check.
+Our harness stripped the fence and left the code alone. The agent had no tools
+and never used the new typecheck helper.
 
 I would keep those examples beside the compiler. We wrote them with the first
 failures in plain sight, then asked the same questions once more. That leaves a

@@ -5,11 +5,11 @@ status: exploration
 lifecycle: current
 area: agent infrastructure
 published: 2026-08-17
-lastRevised: 2026-12-05
+lastRevised: 2026-12-29
 revisionSummary: >-
-  Moved the chosen experiment and the dispatch-decision conflict ahead of the
-  product detail, pinned product claims to the versions read, and added dated
-  PgQueuer and DBOS spike results.
+  Marked the ActionQ inventory as the source surveyed in August, before its
+  daemon and server were removed, corrected the open-source count, and pointed
+  the opening at the December spike results.
 projects:
   - vuoro
 relates:
@@ -30,8 +30,8 @@ terms:
       handoffs.
   - term: actionq
     definition:
-      The PostgreSQL-backed queue that owns actions, sessions, claims, and
-      outcomes.
+      Historical. The PostgreSQL-backed queue that owned actions, sessions,
+      claims, and outcomes; its daemon and server were removed in August 2026.
 tags:
   - agents
   - infrastructure
@@ -42,7 +42,7 @@ summary:
   The queue chassis behind ActionQ is now commodity, split across a
   Postgres-native library, a durable-workflow runtime, an execution control
   plane, and an automation platform. How much of ActionQ survives once that
-  chassis is removed is the open spike.
+  chassis is removed is still open.
 explorePrompt: >-
   Use this note as a worked instantiation, not a rule to copy. The transferable
   question: when deciding whether to replace a piece of bespoke infrastructure
@@ -91,21 +91,27 @@ over an authenticated RPC catalog. I read the current source and docs rather
 than my memory of writing them, then spent a day checking six candidates in
 depth against primary sources — their own docs sites and GitHub repos, not
 aggregator posts — plus a wider scan that added four more thinner comparators.
-Five of the ten are open source; Restate and Inngest are source-available under
-licenses that say outright they are not open source, and I kept both in the
-survey anyway because their architecture is too relevant to skip. The finding is
-not a verdict. It's a boundary: which parts of ActionQ are now commodity, and
-which parts no candidate I found even has a concept for.
+Eight of the ten are open source, some with commercial tiers; Restate and
+Inngest are source-available under licenses that say outright they are not open
+source, and I kept both in the survey anyway because their architecture is too
+relevant to skip. The finding is not a verdict. It's a boundary: which parts of
+ActionQ are now commodity, and which parts no candidate I found even has a
+concept for.
 
 The comparison points at one experiment to run first: replace only ActionQ's
 queue chassis with PgQueuer, keep the attempt, authority, runner, and settlement
 contracts outside it, and only then try modelling the same attempt as a DBOS
 workflow. A dispatch decision I ratified earlier disagrees with part of that: it
-keeps claim and retry with ActionQ. I have left that conflict open until the
-spikes produce evidence. Both follow the comparison below; the per-product
+keeps claim and retry with ActionQ. The 5 December spikes below add evidence;
+the conflict is still open. Both follow the comparison below; the per-product
 detail, which will date fastest, is at the end.
 
-## What's actually in ActionQ today
+_Update, 29 December 2026:_ ActionQ's daemon and server were removed on 20
+August, three days after this survey was published
+([what happened](/notes/what-the-subprocess-was-doing-for-free/)). The inventory
+below describes the source as I read it for the survey.
+
+## What was in ActionQ at the survey
 
 Splitting the current implementation (not the docs, the code) into two piles:
 

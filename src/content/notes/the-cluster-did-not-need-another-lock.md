@@ -78,10 +78,8 @@ them unless the effect target validates it.
 The residual gap appears where an imperative action bypasses the Git gate. A
 `talosctl` upgrade, node drain, database failover, or direct cloud operation can
 be safe in its own control path while remaining invisible to a different agent
-observing the consequences. Whatever happened in the unverified agent story that
-prompted this discussion, its useful residue is one familiar failure shape: the
-coordination plane is epistemically partitioned while the effect plane remains
-connected.
+observing the consequences. This is one familiar failure shape: the coordination
+plane is epistemically partitioned while the effect plane remains connected.
 
 The proportionate addition is a resource graph and an effect-intent projection,
 not another lock. Tool wrappers can record the actual session, operation,
