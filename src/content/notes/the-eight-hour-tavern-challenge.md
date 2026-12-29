@@ -8,9 +8,9 @@ area: creative tooling
 published: 2026-12-29
 lastRevised: 2026-12-29
 revisionSummary: >-
-  Added six YouTube encoding inventories and a local Chromium test of eighteen
-  repeats. The revised full-delivery estimate is 82.8%. YouTube playback traffic
-  remains unmeasured.
+  Added three YouTube buffer fills, full-length projections and a four-minute
+  control with continuous audio. The balcony restarted before I could test what
+  happens on a later repeat within one uninterrupted viewing.
 draft: false
 projects:
   - phasepaint
@@ -24,9 +24,9 @@ tags:
   - video
   - av1
 summary: >-
-  Chromium received 60.85 MB for a film of the same ten seconds playing eighteen
-  times. Give it ten seconds and a loop control and it took 3.38 MB. I wanted to
-  know which bill YouTube pays for eight hours of rain.
+  YouTube sent me the first minute of rain twice. The second time the player had
+  started over. Would it send the same shower again if I stayed on the balcony
+  for five hours?
 explorePrompt: >-
   When does it pay to send a description of a changing scene instead of a
   recording? In the tavern a cached thirty-second clip undercut the painting,
@@ -57,8 +57,8 @@ I borrowed the running times and subjects of
 [Tavern Nights](https://www.youtube.com/watch?v=pQFIlGFUbRI),
 [Rainy Medieval Tavern](https://www.youtube.com/watch?v=Ujcv8IT6UeE) and
 [Rainy Village Road](https://www.youtube.com/watch?v=tIMPpHzE5SM). I don’t know
-how often anything repeats in those uploads or how many bytes YouTube sends for
-them. The pictures I measured came from this site.
+how often anything repeats in those uploads. For the first experiment I used
+pictures from this site. Later I counted what arrived over the network.
 
 Open [The Cobalt Hour](/paintings/the-cobalt-hour/) and watch the fire for a
 minute. Try to pick out a flame you’ve seen before. Four parts of the fire keep
@@ -228,6 +228,24 @@ attach no significance to the small difference between the two long files. The
 useful result is that the counter can tell the two ways of playing identical
 pictures apart.
 
+## Let the music carry on
+
+Nobody wants to hear the first ten seconds of the tune twenty-four times. I gave
+the next test four minutes of continuous AAC audio and a ten-second 720p H.264
+picture. All three runs decoded 5,760 frames. The counter here recorded local
+reads. I charged each run once for the same 3,884,743 bytes of preloaded sound.
+
+| Four minutes of playback | Video bytes read | With audio |
+| ------------------------ | ---------------: | ---------: |
+| Keep the clip in memory  |        2,238,109 |  6,122,852 |
+| Read the clip 24 times   |       53,714,616 | 57,599,359 |
+| Read 24 numbered clips   |       53,617,717 | 57,502,460 |
+
+Reusing the picture saved **89.37%** of the combined bytes. The counter for the
+first run already showed its final value ten seconds in. By then it had read all
+four minutes of sound. That distinction between what I’d heard and what I’d paid
+for turned out to matter on YouTube.
+
 ## What does YouTube already do?
 
 YouTube
@@ -247,22 +265,75 @@ soundtrack advances. The
 repeats the video, soundtrack included. It tells me very little about which
 bytes crossed the network.
 
-I tried to measure playback on the road, the balcony and both village night
-videos. All four watch pages loaded. All four playheads stayed at zero. Media
-requests failed, including HTTP 403 responses on _90s Village Night_. A player
-that never starts makes an exceptionally poor case for efficient caching.
+## Forty-four seconds on the balcony
 
-**Whether YouTube sends the repeated pictures again remains open.** I haven’t
-uploaded the controls. I’d start with the short clip and both three-minute files
-at the same playback quality and codec. I’d count bytes through the end of
-playback and record how far ahead the player had buffered. A quiet network
-halfway through a film is easily explained if the browser already has the rest
-of it.
+The first attempt to measure YouTube traffic never got past the watch pages. On
+my workstation I got as far as 43 seconds into a five-hour video. By then I’d
+bought a minute of rain.
 
-Then I’d give both long versions the same continuous sound recording. If the
-client reports sound and picture together, I’d keep the combined count and use
-the silent runs to interpret it. Even a conclusive result for that player would
-leave me ignorant of Google’s storage bill.
+On the first 720p run of _Cozy Balcony_ the playhead was at 19.32 seconds when
+the buffer reached 60 seconds. Over the next 24 seconds of playback the media
+counter went up by just 975 bytes. Had I started measuring there, I might have
+written quite an enthusiastic piece about caching.
+
+The player reset at 43.40 seconds, then again at 44.15 on the second attempt.
+_Rainy Village Road_ made it to 44.00. All three still had about 16 seconds in
+hand. I don’t know what caused the resets. _Rainy Village at Night_ never
+settled at 720p.
+
+I subtracted the counter reading immediately before each 720p start from the
+first reading with a minute buffered. That leaves out the earlier 360p attempts.
+The probe put all the media bytes in its `mixed_or_unknown_bytes` column. I can
+report the combined count. I can’t tell which codec the player chose or how much
+of the traffic was sound.
+
+| 720p start            | Bytes to fill the first minute | kb/s of buffered material |
+| --------------------- | -----------------------------: | ------------------------: |
+| Balcony               |                      2,337,732 |                       312 |
+| Balcony after restart |                      2,370,803 |                       316 |
+| Village road          |                      6,427,340 |                       857 |
+
+Take away the first twenty seconds of each balcony buffer as well. Filling
+seconds 20 to 60 took **1,515,828 bytes** the first time and **1,515,999 bytes**
+the second. A difference of 171 bytes. Starting over cost almost exactly as much
+again for that stretch. Matching counts alone can’t tell me whether the payloads
+were identical.
+
+## If the first minute held for the evening
+
+I multiplied each first-minute count by 300 for the balcony or 480 for the road.
+The comparison column uses the full 720p H.264 and AAC sizes YouTube listed
+earlier.
+
+| Visit                          | Projected from one minute | Listed tracks | Difference |
+| ------------------------------ | ------------------------: | ------------: | ---------: |
+| Balcony, 5 hours               |                 701.32 MB |     709.26 MB |     −1.12% |
+| Balcony after restart, 5 hours |                 711.24 MB |     709.26 MB |     +0.28% |
+| Village road, 8 hours          |               3,085.12 MB |   3,104.26 MB |     −0.62% |
+
+All three projections land within 1.2% of the listed sizes. I’ve sampled two
+opening minutes, one of them twice. I haven’t measured the second minute of
+either video.
+
+Suppose I could paint each place in the same 17 MB I allowed for the forest and
+keep the listed AAC track. The balcony would take 308.31 MB against an average
+projection of 706.28 MB, a **56.3%** saving. The road would take 483.10 MB
+against 3,085.12 MB, a saving of **84.3%**. Those are budgets for paintings I
+haven’t made. And a cached video loop still gets a seat at the table.
+
+## Does YouTube send the same shower twice?
+
+**The question remains open for uninterrupted playback.** Restarting the balcony
+asks for the same timestamps again. What I want to know is what happens when the
+same pictures turn up at different timestamps while the sound carries on.
+
+I’d upload the short clip and both three-minute controls, hold codec and quality
+fixed and measure through the end of playback. Then I’d give the two long
+versions the same continuous soundtrack. If the repeated picture costs about one
+clip’s worth of traffic plus the sound while the numbered version keeps fetching
+pictures, I’d have a reason to investigate local reuse. If both cost about the
+same, I’d have evidence against a saving on that player. Neither result would
+tell me how many copies Google stores.
 
 ## The Eight-Hour Tavern Challenge
 
