@@ -6,11 +6,10 @@ status: prospective
 lifecycle: current
 area: agent infrastructure
 published: 2026-12-25
-lastRevised: 2026-12-28
+lastRevised: 2026-12-29
 revisionSummary: >-
-  Added a first compiled Blood module with zero imports, from a separate pixel
-  experiment. A guided repeat of three coding jobs ended level with Rust. The
-  parser trial proposed here has still not been run.
+  Clarified the proposed parser's supplied input and denied capabilities; the
+  parser trial remains unrun.
 projects:
   - phasepaint
 relates:
@@ -61,11 +60,12 @@ explorePrompt: >-
   plan.
 ---
 
-An agent asked to summarise a log file will often write a small parser, run it
-once, and move on. The parser needs the bytes it was given and somewhere to put
-the answer. It usually runs with everything the agent's shell can reach: home
-directory, network, environment variables. Nobody reviews it, because it was
-only a parser.
+Suppose I ask an agent to count errors in a log excerpt I provide. Its parser
+needs those bytes and a way to return the counts. If a line contains a URL, that
+string is data to parse, not a request to fetch it. The launcher can supply the
+input and collect the answer while denying the tool access to the filesystem and
+network. I want to know whether Blood's diagnostics would help the agent repair
+an accidental host call before the launcher rejects the module.
 
 [Blood](https://github.com/anomalyco/blood) is a new systems language whose
 functions declare the host services they use. A function that reads a file says
