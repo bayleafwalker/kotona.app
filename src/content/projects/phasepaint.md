@@ -69,8 +69,10 @@ evidence:
 flooded forest path. [The Cobalt Hour](/paintings/the-cobalt-hour/) gives four
 regions of a fireplace separate rhythms. Each runs for a minute before it
 returns to its opening pose.
-[Where the raindrop lands](/notes/where-the-raindrop-lands/) covers the artwork,
-source credits and the change that gave the walkers ten times as many poses.
+[Where the raindrop lands](/notes/where-the-raindrop-lands/) shows what I kept
+from each recording. Compare the pixels that move with the area the browser
+updates. The fire changes nearly four times as many pixels as the rain, yet the
+rain makes the player redraw almost the whole forest.
 
 ## A light that can fail in a moving picture
 

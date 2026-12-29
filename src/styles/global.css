@@ -2562,3 +2562,49 @@ main {
   outline: 3px solid white;
   outline-offset: 2px;
 }
+
+.print-footprint {
+  margin: 1.8rem 0;
+  border-block: 1px solid var(--line-strong);
+  padding-block: 1rem;
+}
+.print-footprint header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.print-footprint :is(select, button) {
+  font: inherit;
+  font-size: 0.85rem;
+  background: var(--bg-strong);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: 0.3rem;
+  padding: 0.45rem;
+  min-height: 40px;
+  max-width: 100%;
+  cursor: pointer;
+}
+.print-footprint header button {
+  margin-left: auto;
+}
+.print-footprint section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+.print-footprint strong {
+  float: right;
+}
+.print-footprint canvas {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
+  background: #0c1c1f;
+  cursor: crosshair;
+  image-rendering: pixelated;
+}

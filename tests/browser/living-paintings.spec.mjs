@@ -173,3 +173,40 @@ test("reading editions match native UHD pixel centres at the loop seam", async (
     "e668984e42f509602f82947ee4da24c2d7c94275d5555992b6e51d6b966634b5",
   ]);
 });
+
+test("the note compares measured changes and update areas at both ends of a turn", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/notes/where-the-raindrop-lands/");
+  const panel = page.locator(".print-footprint");
+  await panel.scrollIntoViewIfNeeded();
+  const labels = panel.locator("strong");
+  for (const [scene, sample, count, area] of [
+    ["after-the-rain", "617", 85454, 8248320],
+    ["after-the-rain", "0", 85039, 8172720],
+    ["the-cobalt-hour", "0", 247626, 2860527],
+    ["the-cobalt-hour", "617", 368058, 2434176],
+  ]) {
+    await panel.getByLabel("Painting", { exact: true }).selectOption(scene);
+    await panel.getByLabel("Transition").selectOption(sample);
+    await expect(labels).toHaveText(
+      [count, area].map((n) => ((100 * n) / 8294400).toFixed(2) + "%"),
+    );
+    await expect(panel).not.toHaveAttribute("aria-busy", "true");
+    const canvas = panel.locator("canvas").first();
+    const frame = () => canvas.evaluate((c) => c.toDataURL());
+    const before = await frame();
+    await canvas.click();
+    await expect(panel.getByRole("button")).toHaveText("Whole frame");
+    expect(await frame()).not.toBe(before);
+    await panel.getByRole("button").click();
+    expect(await frame()).toBe(before);
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBeTruthy();
+});

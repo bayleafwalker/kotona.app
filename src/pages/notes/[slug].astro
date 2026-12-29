@@ -297,7 +297,18 @@ const canonicalNoteUrl = new URL(
         <Content />
         {
           id === "where-the-raindrop-lands" && (
-            <script is:inline type="module" src="/paintings/uhd/reading.mjs" />
+            <>
+              <script
+                is:inline
+                type="module"
+                src="/paintings/uhd/reading.mjs"
+              />
+              <script
+                is:inline
+                type="module"
+                src="/paintings/uhd/footprint.mjs"
+              />
+            </>
           )
         }
       </div>
