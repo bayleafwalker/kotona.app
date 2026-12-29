@@ -9,7 +9,8 @@ lastRevised: 2026-12-29
 lastVerified: 2026-12-29
 revisionSummary: >-
   Separated synthetic rhythm recovery from the seven-clock scene and clarified
-  what the published video and Blood/Rust trials can establish.
+  what the published video and Blood/Rust trials can establish. Quantified the
+  slowest clock's movement after one hour of playback.
 draft: false
 project: phasepaint
 kind: engineering
@@ -122,7 +123,8 @@ The slowest takes a day to complete one turn. With 384 poses to choose from, it
 holds each for three minutes and forty-five seconds. The
 [compressed painting](https://github.com/bayleafwalker/phasepaint/blob/faa708c1318d2f4d4e2e526fd8b5608027fd9327/experiments/longform/demo.qfp.gz)
 takes 890,875 bytes whether you watch for a minute or leave it running
-overnight.
+overnight. At twelve ticks a second, **Skip 1 hour** advances that slowest clock
+by sixteen of its 384 poses, one twenty-fourth of its turn.
 
 ## Can we get the clocks back from video?
 
