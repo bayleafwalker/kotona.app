@@ -105,3 +105,61 @@ test("River hours keeps a shared moment local and rejects damaged paint", async 
   await expect(page.locator("#warning")).toContainText("Damaged file");
   await expect(main).toBeHidden();
 });
+
+test("the inline waterfall matches native poses and runs only while visible", async ({
+  page,
+}) => {
+  const packs = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith(".lfd")) packs.push(r.url());
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/projects/phasepaint/#river-hours");
+  const demo = page.locator("phasepaint-river");
+  const mode = (name) => demo.getByRole("button", { name, exact: true });
+  const range = demo.getByRole("slider");
+  await expect(mode("Play")).toBeVisible();
+  expect(packs).toHaveLength(0);
+  async function digest() {
+    return demo.locator("canvas").evaluate(async (c) => {
+      const rgba = c.getContext("2d").getImageData(0, 0, 320, 180).data;
+      const hash = await window.crypto.subtle.digest("SHA-256", rgba);
+      return Array.from(new Uint8Array(hash), (n) =>
+        n.toString(16).padStart(2, "0"),
+      ).join("");
+    });
+  }
+  // Native Blood --draw-phases at tick 24, then tick 24 on just the third clock.
+  await range.fill("2000");
+  const normal =
+    "62d8f4e30e44f9f5e1a78090d2863f1afecbd3e63f0443712cfa31c742cb30e3";
+  await expect.poll(digest).toBe(normal);
+  await mode("One current").click();
+  await expect
+    .poll(digest)
+    .toBe("4959d06807ec66c31bce360d4a3bc1fa1a1b8c064dc27d405cab080b678fa3ab");
+  await mode("Light alone").click();
+  await range.fill("0");
+  const noon =
+    "712fc0de105e4cbb17dc2a11e612e47f731c4351e86b42421f71eef501726e59";
+  await expect.poll(digest).toBe(noon);
+  await range.fill("12000");
+  await expect.poll(digest).not.toBe(noon);
+  const night = await digest();
+  await mode("Noon and midnight").click();
+  await range.fill("0");
+  await expect.poll(digest).not.toBe(night);
+  expect(await digest()).not.toBe(noon);
+  await mode("All currents").click();
+  await range.fill("2000");
+  await expect.poll(digest).toBe(normal);
+  expect(packs).toHaveLength(1);
+  await mode("Play").click();
+  await expect.poll(digest).not.toBe(normal);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(mode("Play")).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 680 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});

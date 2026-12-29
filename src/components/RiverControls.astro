@@ -1,0 +1,246 @@
+<template id="river-controls">
+  <canvas
+    width="320"
+    height="180"
+    role="img"
+    aria-label="River hours. Water falls in five independently timed currents over mossy stone."
+    hidden></canvas>
+  <div class="river-bar">
+    <button class="toggle" type="button">Play</button>
+    <input
+      type="range"
+      min="0"
+      max="23999"
+      step="1"
+      value="0"
+      aria-label="Seconds within this 24 second interval"
+    />
+    <span class="elapsed"></span>
+  </div>
+  <div role="group" aria-label="Waterfall demonstrations" class="river-modes">
+    <button type="button" data-mode="river" aria-pressed="true"
+      >All currents</button
+    >
+    <button type="button" data-mode="solo" aria-pressed="false"
+      >One current</button
+    >
+    <button type="button" data-mode="split" aria-pressed="false"
+      >Noon and midnight</button
+    >
+    <button type="button" data-mode="sky" aria-pressed="false"
+      >Light alone</button
+    >
+  </div>
+  <span class="explanation" role="status"></span>
+</template>
+<script>
+  class RiverStudy extends HTMLElement {
+    connectedCallback() {
+      const template =
+        document.querySelector<HTMLTemplateElement>("#river-controls");
+      if (!template || this.querySelector("canvas")) return;
+      this.append(template.content.cloneNode(true));
+      const poster = this.querySelector("img")!;
+      const canvas = this.querySelector("canvas")!;
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const toggle = this.querySelector<HTMLButtonElement>(".toggle")!;
+      const range = this.querySelector("input")!;
+      const time = this.querySelector(".elapsed")!;
+      const buttons = this.querySelectorAll<HTMLButtonElement>("[data-mode]");
+      const message = this.querySelector(".explanation")!;
+      const tips: Record<string, string> = {
+        river: "Five currents run at slightly different speeds.",
+        solo: "Only the third current moves. The other four hold their first pose.",
+        split:
+          "Noon on the left, midnight on the right. The water keeps the same timing.",
+        sky: "The water holds still. The light makes a full turn every 24 seconds.",
+      };
+      let mode = "river",
+        visible = false,
+        playing = false,
+        busy = false,
+        revision = 0,
+        ms = 0,
+        anchor = 0,
+        timer = 0;
+      let worker: Worker | undefined;
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      const stop = () => {
+        clearTimeout(timer);
+        playing = false;
+        toggle.textContent = "Play";
+      };
+      const fail = () => {
+        stop();
+        worker?.terminate();
+        worker = undefined;
+        busy = false;
+        message.textContent =
+          "Could not load the painting. Press Play to retry.";
+      };
+      function paint() {
+        if (busy || !visible || document.hidden) return;
+        if (playing) ms = Math.floor(performance.now() - anchor);
+        busy = true;
+        try {
+          if (!worker) {
+            worker = new Worker("/paintings/river-hours/render.mjs", {
+              type: "module",
+            });
+            worker.onerror = fail;
+            worker.onmessage = ({ data }) => {
+              busy = false;
+              if (data.error || !ctx) return fail();
+              if (data.revision !== revision) return paint();
+              ctx.putImageData(new ImageData(data.pixels, 320, 180), 0, 0);
+              poster.hidden = true;
+              canvas.hidden = false;
+              range.value = String(data.ms % 24000);
+              time.textContent = (data.ms / 1000).toFixed(2) + " s";
+              if (playing && visible)
+                timer = window.setTimeout(
+                  paint,
+                  Math.max(1, anchor + ms + 1000 / 12 - performance.now()),
+                );
+            };
+          }
+          worker.postMessage({ ms, mode, revision });
+        } catch {
+          fail();
+        }
+      }
+      const run = () => {
+        clearTimeout(timer);
+        playing = true;
+        anchor = performance.now() - ms;
+        toggle.textContent = "Pause";
+        message.textContent = tips[mode];
+        paint();
+      };
+      toggle.onclick = () => (playing ? stop() : run());
+      range.oninput = () => {
+        stop();
+        ms = Math.floor(ms / 24000) * 24000 + Number(range.value);
+        revision++;
+        paint();
+      };
+      for (const button of buttons)
+        button.onclick = () => {
+          clearTimeout(timer);
+          mode = button.dataset.mode!;
+          for (const candidate of buttons)
+            candidate.setAttribute(
+              "aria-pressed",
+              String(candidate === button),
+            );
+          message.textContent = tips[mode];
+          revision++;
+          paint();
+        };
+      let first = true;
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (!visible) {
+          stop();
+          return;
+        }
+        if (first && !motion.matches && !document.hidden && !revision) run();
+        else if (playing || revision) paint();
+        first = false;
+      });
+      observer.observe(this);
+      document.addEventListener("visibilitychange", stop);
+      motion.addEventListener("change", stop);
+      this.release = () => {
+        stop();
+        observer.disconnect();
+        worker?.terminate();
+        document.removeEventListener("visibilitychange", stop);
+        motion.removeEventListener("change", stop);
+      };
+    }
+    release?: () => void;
+    disconnectedCallback() {
+      this.release?.();
+    }
+  }
+  if (!customElements.get("phasepaint-river"))
+    customElements.define("phasepaint-river", RiverStudy);
+</script>
+<style is:global>
+  phasepaint-river {
+    display: block;
+    margin: 1.4rem 0;
+    min-width: 0;
+    background: #0c1d1b;
+    color: #eaf1df;
+    border-radius: 0.45rem;
+    overflow: hidden;
+  }
+  phasepaint-river :is(img, canvas) {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    margin: 0;
+    border-radius: 0;
+  }
+  phasepaint-river [hidden] {
+    display: none !important;
+  }
+  phasepaint-river :is(.river-bar, .river-modes) {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.7rem;
+    flex-wrap: wrap;
+  }
+  phasepaint-river .river-modes {
+    padding-block: 0;
+  }
+  phasepaint-river button {
+    background: #1b3330;
+    color: #eaf1df;
+    border: 1px solid #536963;
+    border-radius: 0.25rem;
+    padding: 0.6rem 0.72rem;
+    cursor: pointer;
+    font: 600 0.85rem var(--font-display);
+  }
+  phasepaint-river button[aria-pressed="true"],
+  phasepaint-river .toggle {
+    background: #ffd68b;
+    color: #152820;
+  }
+  phasepaint-river .toggle {
+    min-width: 4.7rem;
+  }
+  phasepaint-river button:focus-visible,
+  phasepaint-river input:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+  }
+  phasepaint-river input {
+    min-width: 4rem;
+    width: 0;
+    flex: 1;
+    accent-color: #ffd68b;
+    cursor: pointer;
+    height: 2rem;
+    margin: 0;
+  }
+  phasepaint-river .elapsed {
+    font: 0.85rem var(--font-mono);
+    min-width: 4.5rem;
+    text-align: right;
+  }
+  phasepaint-river .explanation {
+    display: block;
+    font: 0.94rem/1.45 var(--font-display);
+    color: #bfdbcd;
+    padding: 0.8rem;
+  }
+  phasepaint-river .explanation:empty {
+    padding-block: 0.32rem;
+  }
+</style>

@@ -1,153 +1,6 @@
-/* global location, navigator, window, document, WebAssembly, URL, Blob, Response, DecompressionStream, performance, requestAnimationFrame, cancelAnimationFrame, setTimeout, matchMedia, fetch, crypto */
+/* global location, navigator, window, document, URL, Blob, performance, requestAnimationFrame, cancelAnimationFrame, setTimeout, matchMedia */
 
-// The same Blood index, event evaluator and ordered span renderer as Wayland.
-// Copy the verified program into a private instance. Copy RGBA and event names out.
-function sample(t) {
-  if (Number.isSafeInteger(t)) t = BigInt(t);
-  if (typeof t !== "bigint" || t < 0n || t > 0xffffffffffffffffn)
-    throw RangeError("Expected unsigned 64-bit sample");
-  return t;
-}
-
-function integer(value, slot) {
-  if (typeof value === "bigint") return value;
-  if (Number.isSafeInteger(value)) return BigInt(value);
-  throw TypeError(`Clock ${slot} requires BigInt or safe integer components`);
-}
-
-function encode(ratios, clocks) {
-  if (!Array.isArray(ratios) || ratios.length !== clocks)
-    throw RangeError(`Expected ${clocks} phase pairs in clock order`);
-  const words = new Uint32Array(2 * clocks);
-  for (let i = 0; i < clocks; i++) {
-    const pair = ratios[i];
-    if (!Array.isArray(pair) || pair.length !== 2)
-      throw TypeError(`Clock ${i} requires [numerator, denominator]`);
-    let n = integer(pair[0], i),
-      d = integer(pair[1], i);
-    if (d <= 0n) throw RangeError(`Clock ${i} denominator must be positive`);
-    n %= d;
-    if (n < 0n) n += d;
-    if (d > 0xffffffffn) {
-      let a = n,
-        b = d;
-      while (b) [a, b] = [b, a % b];
-      n /= a;
-      d /= a;
-      if (d > 0xffffffffn)
-        throw RangeError(`Clock ${i} denominator exceeds u32 after reduction`);
-    }
-    words[2 * i] = Number(n);
-    words[2 * i + 1] = Number(d);
-  }
-  return words;
-}
-
-async function openProgram(wasmBytes, decoded) {
-  if (
-    !(decoded instanceof Uint8Array) ||
-    decoded.length < 32 ||
-    decoded.length % 4 ||
-    decoded.length > 33554432
-  )
-    throw Error("Invalid LFB1 byte length");
-  const { instance } = await WebAssembly.instantiate(wasmBytes);
-  const e = instance.exports;
-  e.__wasm_call_ctors?.();
-  const words = decoded.length / 4;
-  // Reserve aligned space for the index, one event mask and up to 64 pairs.
-  const aligned = Math.ceil(decoded.length / 8) * 8;
-  const base =
-    e.memory.grow(Math.ceil((aligned + 129 * 8 + 8 + 64 * 8) / 65536)) * 65536;
-  const table = base + aligned;
-  new Uint8Array(e.memory.buffer, base, decoded.length).set(decoded);
-  if (!e.program_index(base, words, table, 129))
-    throw Error("Invalid LFB1 program");
-  const data = new Uint32Array(e.memory.buffer, base, words);
-  const [, width, height, hz, clocks, , eventCount] = data;
-  const names = Array.from({ length: eventCount }, (_, i) => {
-    const at = 8 + 3 * clocks + 54 * i + 5;
-    return String.fromCharCode(...data.subarray(at + 1, at + 1 + data[at]));
-  });
-  const mask = table + 129 * 8,
-    inputs = mask + 8;
-  const area = width * height;
-  const pixels = e.memory.grow(Math.ceil(area / 16384)) * 65536;
-  const rgba = new Uint8ClampedArray(area * 4);
-  const bytes = new Uint8ClampedArray(e.memory.buffer, pixels, area * 4);
-  const phases = new Uint32Array(e.memory.buffer, inputs, 2 * clocks);
-  const result = new BigUint64Array(e.memory.buffer, mask, 1);
-  // Layer offsets are validated by the Blood index. Slot zero is the
-  // background. A palette may replace ink for one draw, including on LFD1.
-  const header = new Uint32Array(e.memory.buffer, base, words);
-  const offsets = new BigUint64Array(e.memory.buffer, table, header[5]);
-  const addresses = [7, ...Array.from(offsets, Number)];
-  const palette = Object.freeze(addresses.map((i) => header[i]));
-  const apply = (inks) => {
-    for (let i = 0; i < addresses.length; i++) header[addresses[i]] = inks[i];
-  };
-  const active = (bits) => names.filter((_, i) => bits & (1n << BigInt(i)));
-  return Object.freeze({
-    width,
-    height,
-    hz,
-    clockCount: clocks,
-    palette,
-    copyProgram() {
-      return new Uint8Array(e.memory.buffer, base, decoded.length).slice();
-    },
-    draw(t) {
-      if (!e.program_draw(base, words, table, 129, pixels, area, sample(t)))
-        throw Error("Drawing failed");
-      rgba.set(bytes);
-      return rgba;
-    },
-    events(t) {
-      return active(e.program_events(base, words, sample(t)));
-    },
-    drawPhases(ratios, inks) {
-      phases.set(encode(ratios, clocks));
-      if (inks !== undefined) {
-        if (!Array.isArray(inks) || inks.length !== palette.length)
-          throw Error("Expected one opaque ink per palette entry");
-        inks = Array.from(inks);
-        if (
-          inks.some(
-            (c) => !Number.isInteger(c) || c < 0xff000000 || c > 0xffffffff,
-          )
-        )
-          throw Error("Invalid opaque ink");
-      }
-      try {
-        if (inks) apply(inks);
-        if (
-          !e.program_draw_phases(
-            base,
-            words,
-            table,
-            129,
-            pixels,
-            area,
-            inputs,
-            phases.length,
-          )
-        )
-          throw Error("Invalid phase vector");
-        rgba.set(bytes);
-        return rgba;
-      } finally {
-        if (inks) apply(palette);
-      }
-    },
-    eventsAtPhases(ratios) {
-      phases.set(encode(ratios, clocks));
-      if (!e.program_events_phases(base, words, inputs, phases.length, mask, 1))
-        throw Error("Invalid phase vector");
-      return active(result[0]);
-    },
-  });
-}
-
+import { loadRiver } from "./runtime.mjs";
 const $ = (id) => document.getElementById(id);
 
 const warn = (message) => {
@@ -155,63 +8,21 @@ const warn = (message) => {
   $("warning").textContent = message;
 };
 async function open() {
-  const [pack, life, driver] = await Promise.all(
-    [
-      [
-        "painting-7b73d3c37e5c5459.lfd",
-        "7b73d3c37e5c5459799a202c63743e7690b1a99fef914db125491744ced04fa5",
-      ],
-      [
-        "life-b5edf1ea6727109d.wasm",
-        "b5edf1ea6727109d742f1483c7891cdecf383373302d6b1e1e2f62bad01da98b",
-      ],
-      [
-        "flow-78ab208f3d4b8f17.wasm",
-        "78ab208f3d4b8f172ccb08ab91d28774b1fd3bf28ede3f59cd8309ad6b300b1b",
-      ],
-    ].map(async ([name, digest]) => {
-      const response = await fetch(name);
-      if (!response.ok) throw Error("Could not load " + name);
-      const value = new Uint8Array(await response.arrayBuffer());
-      const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", value));
-      if (
-        Array.from(hash, (b) => b.toString(16).padStart(2, "0")).join("") !==
-        digest
-      )
-        throw Error("Damaged file. Reload the painting.");
-      return value;
-    }),
-  );
-  const raw = new Uint8Array(
-    await new Response(
-      new Blob([pack]).stream().pipeThrough(new DecompressionStream("gzip")),
-    ).arrayBuffer(),
-  );
-  const p = await openProgram(life, raw);
-  const { sample: current, ink } = (await WebAssembly.instantiate(driver))
-    .instance.exports;
-  const words = new Uint32Array(raw.buffer);
+  const { pack, p, current, ink, clocks } = await loadRiver();
   const { width: w, height: h, hz } = p,
     canvas = $("water");
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d", { alpha: false }),
     out = ctx.createImageData(w, h);
-  const clocks = Array.from({ length: p.clockCount }, (_, i) => {
-    const at = 8 + 3 * i;
+  for (const clock of clocks) {
     const card = document.createElement("div"),
       label = document.createElement("small"),
       bar = document.createElement("meter");
     card.append(label, bar);
     $("phases").append(card);
-    return {
-      d: BigInt(words[at]),
-      s: BigInt(words[at + 1]),
-      o: BigInt(words[at + 2]),
-      label,
-      bar,
-    };
-  });
+    Object.assign(clock, { label, bar });
+  }
   const day = 86400000,
     max = day * 100000 - 1,
     valid = (value, limit) =>

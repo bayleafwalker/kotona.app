@@ -8,8 +8,8 @@ published: 2026-12-28
 lastRevised: 2026-12-29
 lastVerified: 2026-12-29
 revisionSummary: >-
-  Added River hours, a playable waterfall with five independent currents, and
-  measured what the longer passages cost to store and serve.
+  Embedded River hours with controls for isolating a single current, comparing
+  noon with midnight and changing the light over still water.
 draft: false
 project: phasepaint
 kind: engineering
@@ -163,11 +163,19 @@ asks how an artist could place a single event among all those repetitions.
 
 ## River hours
 
-[Open River hours](/paintings/river-hours/) and pick a bright patch of foam.
-Choose **2 min day**, turn on **Compare clocks** and jump ahead **+45 days**.
-Drag the divider across the patch. Both sides use the same painting. On the
-right, each current can arrive a little earlier and the light changes with the
-hour. On the left, the five currents keep their original pace and colour.
+<phasepaint-river>
+  <img loading="lazy" src="/paintings/river-hours/first.png" width="320" height="180" alt="Five ribbons of white water spill over mossy rock beneath the trees." />
+</phasepaint-river>
+
+Watch the bright water near the middle. Choose **One current** to see how much
+of the picture can stand still while that water keeps falling. **Noon and
+midnight** shows the same moment under two different lights. **Light alone**
+holds every drop in place while a day passes in 24 seconds.
+
+[Open River hours](/paintings/river-hours/) for the full controls. Choose **2
+min day**, turn on **Compare clocks** and jump ahead **+45 days**. Drag the
+divider across the foam. The left side keeps the original timing and colour. On
+the right each current can arrive a little earlier.
 
 The trickiest part was seeing a repeat. The whole waterfall looked different
 while one crest came back exactly every four seconds. We took 152 samples of a
