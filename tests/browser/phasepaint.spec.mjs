@@ -129,6 +129,13 @@ test("the inline waterfall matches native poses and runs only while visible", as
       ).join("");
     });
   }
+  // A fragment jump can move during layout. Playwright can fill an offscreen
+  // range, but the painting intentionally defers drawing until visible.
+  await page.evaluate(() =>
+    window.customElements.whenDefined("phasepaint-river").then(() => true),
+  );
+  await range.scrollIntoViewIfNeeded();
+  await expect(range).toBeInViewport();
   // Native Blood --draw-phases at tick 24, then tick 24 on just the third clock.
   await range.fill("2000");
   const normal =
