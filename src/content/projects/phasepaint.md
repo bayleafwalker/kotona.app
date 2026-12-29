@@ -111,9 +111,9 @@ Passing Light_ with the native result.
 The browser player labels its canvas "Animated palette painting" and exposes
 **Play**, **Pause** and **Skip 1 hour** as named buttons. With reduced motion
 enabled, the long version opens paused. At 320 CSS pixels wide it had no
-horizontal overflow; **Skip 1 hour** measured 107 × 38 pixels. The canvas name
-does not describe the current tick or which pane is lit, so it identifies the
-picture without making the motion test independently readable.
+horizontal overflow; **Skip 1 hour** measured 107 × 38 pixels. The canvas label
+names the picture but does not expose its current tick or lit pane, so a
+screen-reader user cannot follow the motion test from that label alone.
 
 ## How long does it run?
 
