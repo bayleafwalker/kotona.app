@@ -7,6 +7,10 @@ lifecycle: current
 area: creative tooling
 published: 2026-12-29
 lastRevised: 2026-12-29
+revisionSummary: >-
+  Added six YouTube encoding inventories and a local Chromium test of eighteen
+  repeats. The revised full-delivery estimate is 82.8%. YouTube playback traffic
+  remains unmeasured.
 draft: false
 projects:
   - phasepaint
@@ -20,9 +24,9 @@ tags:
   - video
   - av1
 summary: >-
-  Eight hours of rain came to 13.4 GB in my first calculation. Then I gave the
-  video player permission to remember the last thirty seconds. What would a
-  living painting have to do to earn its place in the tavern?
+  Chromium received 60.85 MB for a film of the same ten seconds playing eighteen
+  times. Give it ten seconds and a loop control and it took 3.38 MB. I wanted to
+  know which bill YouTube pays for eight hours of rain.
 explorePrompt: >-
   When does it pay to send a description of a changing scene instead of a
   recording? In the tavern a cached thirty-second clip undercut the painting,
@@ -96,7 +100,7 @@ ffmpeg -f rawvideo -pix_fmt rgba -s 3840x2160 -framerate 30 -i - \
 ffprobe -v error -show_entries packet=size,flags -of csv=p=0 sample.mp4
 ```
 
-## Where the 96% came from
+## Where the first estimate of 96% came from
 
 Suppose the video stream continues at the measured rate throughout each visit. I
 charged the tavern for fire and both wet scenes for rain. For the paintings I
@@ -122,11 +126,55 @@ tenfold reduction in visual bitrate and the calculated saving still comes to
 
 That sounded like quite a good result for a project looking for a use.
 
+## What YouTube has on the shelf
+
+My first calculation put the picture alone on the village road at 13.4 GB.
+YouTube listed a 1080p H.264 version at 5.50 GB. I’d priced eight hours of my
+own rain.
+
+On 29 December 2026 I read the `contentLength` fields in the YouTube player’s
+`adaptiveFormats` for six uploads. Each column gives an alternative video track
+in decimal MB, without sound. A dash means that the response I got didn’t list
+that version.
+
+| Upload                                                                | 720p H.264 | 1080p H.264 | 1080p AV1 |
+| --------------------------------------------------------------------- | ---------: | ----------: | --------: |
+| [Tavern Nights](https://www.youtube.com/watch?v=pQFIlGFUbRI)          |     552.75 |      849.88 |    422.85 |
+| [Rainy Medieval Tavern](https://www.youtube.com/watch?v=Ujcv8IT6UeE)  |     787.56 |           — |         — |
+| [Rainy Village Road](https://www.youtube.com/watch?v=tIMPpHzE5SM)     |   2,638.16 |    5,496.15 |         — |
+| [Cozy Balcony](https://www.youtube.com/watch?v=PQYttzOv8u0)           |     417.95 |      778.96 |         — |
+| [Rainy Village at Night](https://www.youtube.com/watch?v=rxNMqVPd5RE) |   1,496.29 |    2,975.37 |         — |
+| [90s Village Night](https://www.youtube.com/watch?v=miFoP0ztTSo)      |     188.50 |      656.95 |    423.64 |
+
+The balcony is the one I’d start with. Its creator describes a fixed camera and
+a loop. YouTube lists a five-hour video track. The length of that file tells me
+neither how many times a viewer downloads the same shower nor how many copies
+Google keeps.
+
+For the original three visits I picked a pair available for all three, 720p
+H.264 and AAC (format IDs 136 and 140). I kept each listed AAC file size in both
+columns and the original 12, 29 and 17 MB visual budgets. This also accounts for
+the fact that _Tavern Nights_ runs for 1 hour 56 minutes and 43 seconds.
+
+| Full visit   | Listed video + AAC | Painting budget + AAC |
+| ------------ | -----------------: | --------------------: |
+| Tavern       |          666.09 MB |             125.34 MB |
+| Rainy inn    |          962.35 MB |             203.79 MB |
+| Village road |        3,104.26 MB |             483.10 MB |
+| Total        |        4,732.70 MB |             812.23 MB |
+
+**The revised estimate is 82.8% less data if the player fetches each track in
+full.** That changes the pictures, resolution, codec and sound budget from my
+first calculation. I can’t isolate the effect of the codec from that comparison.
+I still owe the comparison three paintings that people would accept in place of
+those videos.
+
 ## Let the video player remember
 
-Thirty seconds of rain at 3.72 Mb/s takes about 14 MB. Keep it on the device and
-play it 960 times. Let the sound carry on. The village road now costs **less**
-to deliver as a video loop than as my 17 MB painting.
+Back in the original experiment, thirty seconds of rain at 3.72 Mb/s takes about
+14 MB. Keep it on the device and play it 960 times. Let the sound carry on. The
+village road now costs **less** to deliver as a video loop than as my 17 MB
+painting.
 
 I checked the estimate by encoding the whole minute of rain with the same
 settings and cutting three clips from the start without re-encoding.
@@ -151,6 +199,35 @@ about 1% of the pixels changed per step while the player asked Canvas to update
 nearly 99% of the picture. I’d want a battery measurement before offering to
 save anyone money this way.
 
+## Eighteen trips round the same ten seconds
+
+I made a ten-second silent VP9 test pattern at 720p and 24 frames a second. I
+put eighteen copies in one WebM file, then made a control with the pass number
+burnt into the picture. I checked the encoded packets in groups of 240 frames.
+The first file had one distinct sequence and the numbered file had eighteen.
+
+I served the files over HTTP on the same machine and gave each its own fresh
+Chromium session. For the third run I gave the browser the short file and asked
+it to loop. All three played three minutes of material at four times normal
+speed. I summed the encoded body bytes Chromium reported through
+`Network.dataReceived` for the media requests. This leaves out headers and
+transport overhead.
+
+| What Chromium played           | Media requests | Bytes received |
+| ------------------------------ | -------------: | -------------: |
+| Eighteen copies in one file    |              1 |     60,851,906 |
+| Eighteen numbered passes       |              1 |     60,858,665 |
+| One clip played eighteen times |              1 |      3,381,101 |
+
+All three byte counts matched the corresponding file sizes exactly. Counting
+requests alone would have given me a three-way tie.
+
+The local loop saved **94.44%**. That’s about what I’d expect from sending one
+copy in eighteen. The numbered control went through another encode, so I’d
+attach no significance to the small difference between the two long files. The
+useful result is that the counter can tell the two ways of playing identical
+pictures apart.
+
 ## What does YouTube already do?
 
 YouTube
@@ -170,12 +247,21 @@ soundtrack advances. The
 repeats the video, soundtrack included. It tells me very little about which
 bytes crossed the network.
 
-I’d test this with my own upload. Repeat a thirty-second picture over a
-continuous sound recording, then make a second version with a different number
-painted on the door each time round. Hold the playback quality and codec fixed.
-Count incoming video bytes separately from audio on a fresh visit, through
-several repeats and a seek. A flat line after the first copy would be
-interesting. A rising line would tell me what that client received, and still
+I tried to measure playback on the road, the balcony and both village night
+videos. All four watch pages loaded. All four playheads stayed at zero. Media
+requests failed, including HTTP 403 responses on _90s Village Night_. A player
+that never starts makes an exceptionally poor case for efficient caching.
+
+**Whether YouTube sends the repeated pictures again remains open.** I haven’t
+uploaded the controls. I’d start with the short clip and both three-minute files
+at the same playback quality and codec. I’d count bytes through the end of
+playback and record how far ahead the player had buffered. A quiet network
+halfway through a film is easily explained if the browser already has the rest
+of it.
+
+Then I’d give both long versions the same continuous sound recording. If the
+client reports sound and picture together, I’d keep the combined count and use
+the silent runs to interpret it. Even a conclusive result for that player would
 leave me ignorant of Google’s storage bill.
 
 ## The Eight-Hour Tavern Challenge
