@@ -52,11 +52,15 @@ few inches to the left and suddenly it matters where one particular drop went.
 [![Two lantern bearers in a rain-lit clearing](/paintings/after-the-rain/poster.webp)](/paintings/after-the-rain/)
 
 **[Open After the Rain](/paintings/after-the-rain/)** · 4K · one minute · about
-16 MB
+17 MB
 
 Try the last few seconds in fullscreen. Two people emerge from the bank on the
 left. Follow the little broken line of light under a lantern as they walk away.
 The rain carries on through the stretch when the path is empty.
+
+On an ultrawide screen the painting fills the display by cropping a little from
+the top and bottom. Click the picture in fullscreen or press **F** to see the
+whole frame. The same control works by the fireplace.
 
 ## A minute in 384 poses
 
@@ -95,6 +99,10 @@ parts of the flames approached ivory. Those colours informed the new palette.
 Four regions of fire keep their own time. Sparks have a fifth clock. You may
 recognise an individual flame well before the minute comes round.
 
+A bright crack in the rear log used to run straight through the log in front.
+I'd kept every glowing pixel when I drew the wood. Each of the three logs now
+owns its grain and cracks, so the line stops where the timber crosses.
+
 ## What the player can promise
 
 Both pictures use nine 1,280 × 720 tiles. A single time request draws all nine
@@ -108,7 +116,7 @@ Sample 3,600 also matched sample zero. A busy browser can skip samples. The
 clock describes where the walkers should be when the browser draws again.
 
 The extra detail costs real bytes. The earlier forest site fit in about 3.8 MB.
-The new one takes about 16 MB. Both still cover one minute.
+The new one takes about 17 MB. Both still cover one minute.
 [Who pays for the view from the train?](/notes/who-pays-for-the-view-from-the-train/)
 looks at the trade a reader makes on a short visit.
 

@@ -216,7 +216,15 @@ function transfer(src, stride, { x, y, width, height, w, h }, dst) {
     }
   }
 }
-export async function open(input, { limits = {}, life, backend } = {}) {
+export async function open(input, { limits = {}, life, backend, ground } = {}) {
+  if (ground !== undefined) {
+    if (
+      !(ground instanceof Uint8Array || ground instanceof Uint8ClampedArray) ||
+      ground.length > 1720 * 720 * 4
+    )
+      throw RangeError("Invalid ground size");
+    ground = new Uint8Array(ground);
+  }
   const maxPixels = limits.maxPixels ?? 3440 * 1440;
   if (!Number.isSafeInteger(maxPixels) || maxPixels < 1)
     throw RangeError("Invalid output budget");
@@ -232,6 +240,8 @@ export async function open(input, { limits = {}, life, backend } = {}) {
     throw RangeError("Invalid work budget");
   delete policy.maxPixels;
   const media = await openMedia(input, policy);
+  if (ground && media.profile !== "layers")
+    throw Error("Ground requires layers");
   if (maxEdges !== undefined) throw RangeError("Edge limit requires PN01");
   const { bytes, ...details } = media;
   const clocks = Object.freeze([...details.clocks]);
@@ -239,7 +249,7 @@ export async function open(input, { limits = {}, life, backend } = {}) {
   const wasm = layers
     ? new Uint8Array(typeof life === "function" ? await life() : life)
     : null;
-  let first = layers ? await openProgram(wasm, bytes) : null;
+  let first = layers ? await openProgram(wasm, bytes, ground) : null;
   const index = layers ? inspect(first) : null;
   const info = Object.freeze({ ...details, clocks, cost: index?.cost ?? null });
   if (!layers && !backend) throw Error("Missing backend for " + info.profile);
@@ -262,7 +272,7 @@ export async function open(input, { limits = {}, life, backend } = {}) {
       first = null;
       if (!p)
         p = layers
-          ? await openProgram(wasm, bytes)
+          ? await openProgram(wasm, bytes, ground)
           : await backend(media, canvas);
       const context =
         layers && canvas ? canvas.getContext("2d", { alpha: false }) : null;

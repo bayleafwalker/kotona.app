@@ -20,10 +20,7 @@ canvas {
   height: auto;
   background: center/cover url(poster.webp);
 }
-canvas:fullscreen {
-  object-fit: contain;
-  background-color: black;
-}
+
 header,
 section {
   display: flex;
@@ -71,9 +68,7 @@ nav {
   font-size: 0.875rem;
   gap: 1em;
 }
-canvas:fullscreen {
-  background: #000;
-}
+
 @media (max-width: 480px) {
   section {
     gap: 0.5em;
@@ -83,5 +78,26 @@ canvas:fullscreen {
   }
   header span {
     font-size: 0.68rem;
+  }
+}
+canvas:fullscreen {
+  object-fit: contain;
+  background: #000;
+  cursor: zoom-in;
+}
+@media (min-aspect-ratio: 16/9) {
+  canvas:fullscreen:not(.alternate) {
+    object-fit: cover;
+    cursor: zoom-out;
+    object-position: 50% 72%;
+  }
+  canvas[data-ground]:fullscreen:not(.alternate) {
+    object-position: 50% 52%;
+  }
+}
+@media (max-aspect-ratio: 16/9) {
+  canvas:fullscreen.alternate {
+    object-fit: cover;
+    cursor: zoom-out;
   }
 }

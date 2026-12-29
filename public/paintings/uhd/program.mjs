@@ -42,7 +42,7 @@ function encode(ratios, clocks) {
   return words;
 }
 
-export async function openProgram(wasmBytes, decoded) {
+export async function openProgram(wasmBytes, decoded, ground) {
   if (
     !(decoded instanceof Uint8Array) ||
     decoded.length < 32 ||
@@ -71,7 +71,20 @@ export async function openProgram(wasmBytes, decoded) {
   const mask = table + 129 * 8,
     inputs = mask + 8;
   const area = width * height;
-  const pixels = e.memory.grow(Math.ceil(area / 16384)) * 65536;
+  if (ground !== undefined) {
+    if (
+      !(ground instanceof Uint8Array || ground instanceof Uint8ClampedArray) ||
+      ground.length !== area * 4
+    )
+      throw RangeError("Invalid ground size");
+    for (let i = 3; i < ground.length; i += 4)
+      if (ground[i] !== 255) throw RangeError("Expected opaque ground");
+    if (!e.program_over) throw Error("Ground requires program_over");
+  }
+  const pixels =
+    e.memory.grow(Math.ceil((area * (ground ? 2 : 1)) / 16384)) * 65536;
+  const under = pixels + area * 4;
+  if (ground) new Uint8Array(e.memory.buffer, under, area * 4).set(ground);
   const rgba = new Uint8ClampedArray(area * 4);
   const bytes = new Uint8ClampedArray(e.memory.buffer, pixels, area * 4);
   const phases = new Uint32Array(e.memory.buffer, inputs, 2 * clocks);
@@ -153,7 +166,23 @@ export async function openProgram(wasmBytes, decoded) {
       return new Uint8Array(e.memory.buffer, base, decoded.length).slice();
     },
     draw(t) {
-      if (!e.program_draw(base, words, table, 129, pixels, area, sample(t)))
+      if (
+        !(ground
+          ? e.program_over(
+              base,
+              words,
+              table,
+              129,
+              pixels,
+              area,
+              under,
+              area,
+              sample(t),
+              inputs,
+              0,
+            )
+          : e.program_draw(base, words, table, 129, pixels, area, sample(t)))
+      )
         throw Error("Drawing failed");
       rgba.set(bytes);
       return rgba;
@@ -177,16 +206,30 @@ export async function openProgram(wasmBytes, decoded) {
       try {
         if (inks) apply(inks);
         if (
-          !e.program_draw_phases(
-            base,
-            words,
-            table,
-            129,
-            pixels,
-            area,
-            inputs,
-            phases.length,
-          )
+          !(ground
+            ? e.program_over(
+                base,
+                words,
+                table,
+                129,
+                pixels,
+                area,
+                under,
+                area,
+                0n,
+                inputs,
+                phases.length,
+              )
+            : e.program_draw_phases(
+                base,
+                words,
+                table,
+                129,
+                pixels,
+                area,
+                inputs,
+                phases.length,
+              ))
         )
           throw Error("Invalid phase vector");
         rgba.set(bytes);

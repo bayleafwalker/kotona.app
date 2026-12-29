@@ -4,13 +4,13 @@ import { expect, test } from "@playwright/test";
 for (const [slug, start, later] of [
   [
     "after-the-rain",
-    "472af3e7ab22a0bae81ac760b4546059314968196d756f755c6a66a0187d4a90",
-    "906ecc1883895f1d998268775182c3cebf81cdf8cb7680de524b4cf78b621fd6",
+    "bfa9c344b715766f3d96af0b41051393c8b19019c98a2c0d91c6b944a9a531da",
+    "ed885ffb86e953f825b47f793602c39c70df280c64d560930f3fae254a5c05b7",
   ],
   [
     "the-cobalt-hour",
-    "8da41f1caf67c47d5101cfbd12916ae9b320a85204c6c93c98c15c9f690dfa85",
-    "26855bea30164aaa105dfc0541bf688a22985b98de51fa79930511b5cafcd901",
+    "4672059bed477a8bace0faabcecff49cb07ec6616eab49138b5db63c6a647827",
+    "94f2cb0c68f55bb8b701801f9c42c2fe4f34841f70794e31370f4bbc8b53d848",
   ],
 ]) {
   test(
@@ -45,6 +45,16 @@ for (const [slug, start, later] of [
         }, sample);
         expect(result).toBe(expected);
       }
+      await page.setViewportSize({ width: 3440, height: 1440 });
+      await page.locator("#full").click();
+      const painting = page.locator("canvas:fullscreen");
+      await expect(painting).toHaveCSS("object-fit", "cover");
+      await expect(painting).toHaveCSS("background-image", "none");
+      await painting.click();
+      await expect(painting).toHaveCSS("object-fit", "contain");
+      await page.keyboard.press("f");
+      await expect(painting).toHaveCSS("object-fit", "cover");
+      await page.evaluate(() => document.exitFullscreen());
       await page.locator("#play").click();
       await page.waitForFunction(
         () => Number(document.querySelector("input").value) > 2,
