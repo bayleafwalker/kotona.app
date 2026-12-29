@@ -5,8 +5,8 @@ role: project-history
 status: exploration
 lifecycle: current
 area: release engineering
-published: 2026-12-05
-lastRevised: 2026-12-05
+published: 2026-12-29
+lastRevised: 2026-12-29
 projects:
   - vuoro
 relates:
@@ -19,8 +19,8 @@ draft: false
 terms:
   - term: actionq
     definition:
-      The historical PostgreSQL-backed action queue whose daemon, harnesses and
-      standalone server were removed in August 2026.
+      Historical. The PostgreSQL-backed queue that owned actions, sessions,
+      claims, and outcomes; its daemon and server were removed in August 2026.
 tags:
   - decommissioning
   - retirement
@@ -112,13 +112,14 @@ is why the deletion still had an order.
 
 The host runbook turns that into the rule I would keep from this whole episode:
 the pin must never move forward. After the deletion, every newer revision lacks
-the daemon's entry point. Pointing the old unit at one "does not upgrade it; it
-creates a service/package contract that cannot start." The pin was retired with
-the unit, and a static retirement check now fails if the pin variable, the
-daemon wiring, its packages or queue-only assets return. The same check fails if
-the surviving `actionctl` client silently disappears from the general tool
-refresh, so retirement cannot overshoot either. The host runbook is a private
-record.
+the daemon's entry point. Pointing the old unit at one would "install a package
+with no `actionq-daemon` entry point under a unit that expects one"
+([handoff](https://github.com/bayleafwalker/actionq/blob/3569b3733f7e716d2c764d558dc7fce9bd61262d/HANDOFF.md)).
+The pin was retired with the unit, and a static retirement check now fails if
+the pin variable, the daemon wiring, its packages or queue-only assets return.
+At the time, the same check also failed if the surviving `actionctl` client
+silently disappeared from the general tool refresh, so retirement could not
+overshoot either. The host runbook is a private record.
 
 ## A tombstone, not an absence
 
