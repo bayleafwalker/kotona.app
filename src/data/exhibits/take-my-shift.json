@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "take-my-shift",
-  "description": "Synthetic Friday decision exercise informed by the public November 21 Vuoro candidate report. Candidate identities and the three selectable observations are invented for the exercise; they are not production receipts.",
+  "description": "Synthetic Friday-to-Monday relay informed by the public November 21 Vuoro candidate report. Candidate identities, selectable observations and Monday receipts are invented; they are not production receipts.",
   "publicRecord": {
     "date": "2026-11-21",
     "source": "https://github.com/bayleafwalker/vuoro/pull/339",
@@ -23,7 +23,7 @@
     "checks": [
       {
         "id": "ci",
-        "label": "Find the missing CI evidence",
+        "label": "Find CI for this revision",
         "question": "Check the revision before inheriting its green status.",
         "observation": "The recovered green CI receipt belongs to candidate-B. The release packet names candidate-A.",
         "record": {
@@ -35,7 +35,7 @@
       },
       {
         "id": "live",
-        "label": "Use the pilot for one live check",
+        "label": "Smoke-test it in the pilot",
         "question": "Find out what the running candidate proves.",
         "observation": "A smoke check succeeds on candidate-A in the pilot. No measured upgrade from the currently serving state is in the packet.",
         "record": {
@@ -47,8 +47,8 @@
       },
       {
         "id": "handoff",
-        "label": "Ask someone else to pick up the shift",
-        "question": "Find out whether the next operator can reconstruct the evidence gap.",
+        "label": "Have another operator read it cold",
+        "question": "Test whether a fresh operator can reconstruct the evidence gap.",
         "observation": "A fresh operator names candidate-A, identifies the missing checks and keeps release approval open.",
         "record": {
           "id": "cold-pickup",
@@ -60,65 +60,175 @@
     ]
   },
   "decisions": [
-    { "id": "hold", "label": "Leave the decision open" },
-    { "id": "source-only", "label": "Record source qualification only" },
-    { "id": "release", "label": "Mark the live release complete" }
+    {
+      "id": "source-only",
+      "label": "Source qualified"
+    },
+    {
+      "id": "smoke",
+      "label": "Pilot smoke passed"
+    },
+    {
+      "id": "pickup",
+      "label": "Survives a cold read"
+    },
+    {
+      "id": "release",
+      "label": "Live release complete"
+    }
   ],
   "cases": [
     {
       "id": "other-revision-is-not-evidence",
       "check": "ci",
-      "decision": "release",
+      "decisions": ["release", "source-only", "smoke", "pickup"],
       "expected": {
-        "supported": false,
-        "accepted": ["candidate"],
-        "ignored": ["ci-receipt"],
-        "missing": ["ci", "transition", "smoke", "approval"]
+        "release": {
+          "supported": false,
+          "accepted": ["candidate"],
+          "ignored": ["ci-receipt"],
+          "missing": ["ci", "transition", "smoke", "approval"]
+        },
+        "source-only": {
+          "supported": true,
+          "accepted": ["candidate"],
+          "ignored": ["ci-receipt"],
+          "missing": []
+        },
+        "smoke": {
+          "supported": false,
+          "accepted": ["candidate"],
+          "ignored": ["ci-receipt"],
+          "missing": ["smoke"]
+        },
+        "pickup": {
+          "supported": false,
+          "accepted": ["candidate"],
+          "ignored": ["ci-receipt"],
+          "missing": ["handoff"]
+        }
       }
     },
     {
       "id": "pilot-is-not-upgrade",
       "check": "live",
-      "decision": "release",
+      "decisions": ["release", "smoke", "pickup"],
       "expected": {
-        "supported": false,
-        "accepted": ["candidate", "smoke"],
-        "ignored": [],
-        "missing": ["ci", "transition", "approval"]
+        "release": {
+          "supported": false,
+          "accepted": ["candidate", "smoke"],
+          "ignored": [],
+          "missing": ["ci", "transition", "approval"]
+        },
+        "smoke": {
+          "supported": true,
+          "accepted": ["candidate", "smoke"],
+          "ignored": [],
+          "missing": []
+        },
+        "pickup": {
+          "supported": false,
+          "accepted": ["candidate", "smoke"],
+          "ignored": [],
+          "missing": ["handoff"]
+        }
       }
     },
     {
       "id": "handoff-is-not-release",
       "check": "handoff",
-      "decision": "release",
+      "decisions": ["release", "pickup", "smoke"],
       "expected": {
-        "supported": false,
-        "accepted": ["candidate", "handoff"],
-        "ignored": [],
-        "missing": ["ci", "transition", "smoke", "approval"]
+        "release": {
+          "supported": false,
+          "accepted": ["candidate", "handoff"],
+          "ignored": [],
+          "missing": ["ci", "transition", "smoke", "approval"]
+        },
+        "pickup": {
+          "supported": true,
+          "accepted": ["candidate", "handoff"],
+          "ignored": [],
+          "missing": []
+        },
+        "smoke": {
+          "supported": false,
+          "accepted": ["candidate", "handoff"],
+          "ignored": [],
+          "missing": ["smoke"]
+        }
       }
     },
     {
       "id": "source-only-valid",
       "check": "ci",
-      "decision": "source-only",
+      "decisions": ["source-only"],
       "expected": {
-        "supported": true,
-        "accepted": ["candidate"],
-        "ignored": ["ci-receipt"],
-        "missing": []
+        "source-only": {
+          "supported": true,
+          "accepted": ["candidate"],
+          "ignored": ["ci-receipt"],
+          "missing": []
+        }
       }
     },
     {
       "id": "open-is-an-answer",
       "check": "handoff",
-      "decision": "hold",
+      "decisions": [],
       "expected": {
-        "supported": true,
-        "accepted": ["candidate", "handoff"],
-        "ignored": [],
-        "missing": []
+        "hold": {
+          "supported": true,
+          "accepted": ["candidate", "handoff"],
+          "ignored": [],
+          "missing": []
+        }
       }
+    },
+    {
+      "id": "monday-completes-release",
+      "check": "ci",
+      "decisions": ["release"],
+      "extraRecords": [
+        "monday-ci",
+        "monday-transition",
+        "monday-smoke",
+        "monday-approval"
+      ],
+      "expected": {
+        "release": {
+          "supported": true,
+          "accepted": ["candidate", "ci", "transition", "smoke", "approval"],
+          "ignored": ["ci-receipt"],
+          "missing": []
+        }
+      }
+    }
+  ],
+  "mondayRecords": [
+    {
+      "id": "monday-ci",
+      "kind": "ci",
+      "revision": "candidate-A",
+      "result": "pass"
+    },
+    {
+      "id": "monday-transition",
+      "kind": "transition",
+      "revision": "candidate-A",
+      "result": "pass"
+    },
+    {
+      "id": "monday-smoke",
+      "kind": "smoke",
+      "revision": "candidate-A",
+      "result": "pass"
+    },
+    {
+      "id": "monday-approval",
+      "kind": "approval",
+      "revision": "candidate-A",
+      "result": "pass"
     }
   ]
 }

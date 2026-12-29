@@ -24,8 +24,8 @@ terms:
       handoffs.
   - term: actionq
     definition:
-      The PostgreSQL-backed queue that owns actions, sessions, claims, and
-      outcomes.
+      Historical. The PostgreSQL-backed queue that owned actions, sessions,
+      claims, and outcomes; its daemon and server were removed in August 2026.
   - term: auditctl
     definition:
       The tool that indexes audit events and emits portable daily evidence
@@ -65,10 +65,10 @@ explorePrompt: >-
 
 The tooling here keeps adopting controls that look like they were stolen from an
 organization. sprintctl records sprint history as append-only events. Work
-proceeds through claims. actionq agents produce reviewable artifacts only, with
-merge and send authority reserved to a human. auditctl indexes everything into
-daily shards so questions can be asked after the fact. For a system with exactly
-one operator, this looks like ceremony.
+proceeds through claims. actionq agents, since retired, produced reviewable
+artifacts only, with merge and send authority reserved to a human. auditctl
+indexes everything into daily shards so questions can be asked after the fact.
+For a system with exactly one operator, this looks like ceremony.
 
 The resolution is that "team of one" miscounts the actors. There are at least
 three, and none of them can safely assume shared memory unless it has already

@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "id": "fab-orders",
+  "basis": "Synthetic annual comparison in sixths of one million US dollars. Start with 144 million chips sold on both routes. The larger line can add 585 million chips at $11/6 each, with $1,250 million more in annual standing and renewal costs before readiness. Unsold chips earn nothing.",
+  "cases": [
+    {
+      "id": "sell-the-output",
+      "input": {
+        "priceCents": 550,
+        "salesMillions": 585,
+        "readinessMillions": 900,
+        "mode": "full"
+      },
+      "expected": {
+        "revenue": 19305,
+        "variable": 6435,
+        "ceiling": -5370,
+        "difference": -10770
+      }
+    },
+    {
+      "id": "reserve-at-parity",
+      "input": {
+        "priceCents": 390,
+        "salesMillions": 585,
+        "readinessMillions": 41,
+        "mode": "match"
+      },
+      "expected": {
+        "revenue": 13689,
+        "variable": 6435,
+        "ceiling": 246,
+        "difference": 0
+      }
+    },
+    {
+      "id": "low-price",
+      "input": {
+        "priceCents": 250,
+        "salesMillions": 585,
+        "readinessMillions": 0,
+        "mode": "full"
+      },
+      "expected": {
+        "revenue": 8775,
+        "variable": 6435,
+        "ceiling": 5160,
+        "difference": 5160
+      }
+    },
+    {
+      "id": "match-sixty",
+      "input": {
+        "priceCents": 550,
+        "salesMillions": 60,
+        "readinessMillions": 900,
+        "mode": "match"
+      },
+      "expected": {
+        "revenue": 1980,
+        "variable": 660,
+        "ceiling": 6180,
+        "difference": 780
+      }
+    },
+    {
+      "id": "match-hundred",
+      "input": {
+        "priceCents": 550,
+        "salesMillions": 100,
+        "readinessMillions": 900,
+        "mode": "match"
+      },
+      "expected": {
+        "revenue": 3300,
+        "variable": 1100,
+        "ceiling": 5300,
+        "difference": -100
+      }
+    },
+    {
+      "id": "full-hundred",
+      "input": {
+        "priceCents": 550,
+        "salesMillions": 100,
+        "readinessMillions": 900,
+        "mode": "full"
+      },
+      "expected": {
+        "revenue": 3300,
+        "variable": 6435,
+        "ceiling": 10635,
+        "difference": 5235
+      }
+    }
+  ],
+  "negativeControl": {
+    "description": "Dropping the sales while paying for full production reverses the result.",
+    "caseIndex": 0,
+    "wrongDifference": 8535
+  }
+}

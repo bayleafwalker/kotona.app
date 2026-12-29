@@ -12,9 +12,14 @@ import {
   projectReplay,
 } from "../src/lib/exhibits/decimal-iron-replay.js";
 import { balanceWeek } from "../src/lib/exhibits/spa-week.js";
-import { assessDecision } from "../src/lib/exhibits/take-my-shift.js";
+import {
+  assessClaims,
+  extraShiftRecords,
+} from "../src/lib/exhibits/take-my-shift.js";
+import { compareOrders } from "../src/lib/exhibits/fab-orders.js";
 
 const mutations = {
+  "fab-orders": "drop-sales",
   "three-clocks": "wrong-parser",
   "decimal-iron-replay": "hide-beacon",
   "spa-week": "net-the-week",
@@ -32,6 +37,9 @@ function expectedMutationRejection(error) {
     );
   }
   if (error.code !== "ERR_ASSERTION") return false;
+  if (mutation === "drop-sales") {
+    return error.message.startsWith("sell-the-output: annual reserve saving");
+  }
   if (mutation === "borrow-green") {
     return error.message.startsWith(
       "other-revision-is-not-evidence: shift decision",
@@ -50,7 +58,7 @@ if (
   (flag !== undefined && (flag !== "--mutation" || mutation !== mutations[id]))
 ) {
   process.stderr.write(
-    "Usage: node scripts/reproduce-exhibit.mjs <three-clocks|decimal-iron-replay|spa-week|take-my-shift> [--mutation <wrong-parser|hide-beacon|net-the-week|borrow-green>]\n" +
+    "Usage: node scripts/reproduce-exhibit.mjs <three-clocks|decimal-iron-replay|spa-week|take-my-shift|fab-orders> [--mutation <wrong-parser|hide-beacon|net-the-week|borrow-green|drop-sales>]\n" +
       "Use the mutation for that exhibit only. Normal checks exit 0; a detected disagreement exits 1; usage errors exit 2; an escaped mutation or execution error exits 3.\n",
   );
   process.exitCode = 2;
@@ -141,6 +149,28 @@ if (
         `Fresh reconciliation: ${reconciled.scopes[1].difference}; beacon ${reconciled.beaconOn ? "ON" : "OFF"}`,
       );
       passMessage = `PASS decimal-iron-replay: ${fixture.scenarios.length} recorded scenarios checked; Python was not executed`;
+    } else if (id === "fab-orders") {
+      for (const entry of fixture.cases) {
+        const input = { ...entry.input };
+        if (mutation === "drop-sales" && entry.id === "sell-the-output") {
+          input.salesMillions = 0;
+        }
+        const result = compareOrders(input);
+        assert.equal(
+          result.difference,
+          entry.expected.difference,
+          `${entry.id}: annual reserve saving in sixths of a million USD`,
+        );
+        assert.deepEqual(
+          result,
+          entry.expected,
+          `${entry.id}: annual accounts`,
+        );
+        report(
+          `${entry.id}: reserve saving ${Number((result.difference / 6).toFixed(3))} million USD`,
+        );
+      }
+      passMessage = `PASS fab-orders: ${fixture.cases.length} annual comparisons checked`;
     } else if (id === "take-my-shift") {
       if (mutation === "borrow-green") {
         fixture.input.checks.find(
@@ -148,17 +178,23 @@ if (
         ).record.revision = fixture.input.candidate;
       }
       for (const entry of fixture.cases) {
-        const result = assessDecision(
+        const result = assessClaims(
           fixture.input,
           entry.check,
-          entry.decision,
+          entry.decisions,
+          extraShiftRecords(fixture, entry.extraRecords),
         );
         assert.deepEqual(result, entry.expected, `${entry.id}: shift decision`);
         report(
-          `${entry.id}: ${result.supported ? "supported" : "unsupported"}`,
+          `${entry.id}: ${Object.values(result).every((claim) => claim.supported) ? "supported" : "unsupported"}`,
         );
+        for (const [claim, assessment] of Object.entries(result)) {
+          report(
+            `  ${claim}: ${assessment.supported ? "supported" : "unsupported"}`,
+          );
+        }
       }
-      passMessage = `PASS take-my-shift: ${fixture.cases.length} independent decisions checked`;
+      passMessage = `PASS take-my-shift: ${fixture.cases.length} independent relay scenarios checked`;
     } else {
       for (const mode of ["average", "hourly"]) {
         const result = balanceWeek(

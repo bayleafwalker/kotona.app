@@ -298,8 +298,8 @@ capability may still be useful for durable addressed observations — evidence
 that survives past the request that produced it, can be retrieved
 deterministically after a session is compacted or cleared, and remains
 inspectable for policy and provenance. PTC does not own that by itself, and
-`outctl` has not yet earned ownership of it either; the residual case has to be
-won against a simpler runner or tracing capability, not assumed.
+`outctl` did not earn ownership of it and is now retired; the residual case has
+to be won against a simpler runner or tracing capability, not assumed.
 
 This note's main conclusion is unaffected: the reusable unit is a general
 execution substrate plus a versioned binding of informational, procedural,

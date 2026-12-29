@@ -1,0 +1,199 @@
+<phasepaint-lantern>
+  <figure>
+    <img
+      src="/images/phasepaint/passing-light.png"
+      alt="The Passing Light. A cobalt lighthouse stands over a jade cove beneath a rose sky."
+      width="1720"
+      height="720"
+    />
+    <canvas
+      hidden
+      width="1720"
+      height="720"
+      role="img"
+      aria-label="The Passing Light. The lantern turns above a jade cove at sunset."
+    ></canvas>
+    <figcaption>
+      <div class="detail" hidden>
+        <canvas
+          width="96"
+          height="45"
+          role="img"
+          aria-label="Close view of the four lantern panes"></canvas>
+        <div>
+          <div class="actions">
+            <button type="button">Play</button>
+            <span aria-hidden="true"></span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="95"
+            value="72"
+            aria-label="Lantern tick"
+          />
+        </div>
+      </div>
+      <em>The Passing Light</em> · One turn in 96 ticks. <a
+        href="https://bayleafwalker.github.io/phasepaint/"
+        >Play the full painting</a
+      >
+    </figcaption>
+  </figure>
+</phasepaint-lantern>
+
+<script>
+  class Lantern extends HTMLElement {
+    connectedCallback() {
+      const image = this.querySelector("img")!;
+      const [plate, detail] = this.querySelectorAll("canvas");
+      const ctx = plate.getContext("2d");
+      const zoom = detail.getContext("2d");
+      const button = this.querySelector("button")!;
+      const tick = this.querySelector("input")!;
+      const label = this.querySelector("span")!;
+      const panel = this.querySelector<HTMLElement>(".detail")!;
+      if (!ctx || !zoom) return;
+      image
+        .decode()
+        .then(() => {
+          if (!this.isConnected) return;
+          ctx.drawImage(image, 0, 0);
+          const glass = ctx.getImageData(1441, 80, 60, 31);
+          // Keep the original material mask even as the glass goes dark.
+          const panes: { offset: number; phase: number }[] = [];
+          for (let i = 0; i < glass.data.length; i += 4) {
+            const d = glass.data;
+            if (d[i] > 196 && d[i + 1] > 143 && d[i + 2] < 88) {
+              panes.push({
+                offset: i,
+                phase: 6 * Math.floor((58 - ((i / 4) % 60)) / 11),
+              });
+            }
+          }
+          const paint = (n: number) => {
+            for (const { offset, phase } of panes) {
+              const beam =
+                ((1 + Math.cos((2 * Math.PI * (n + phase)) / 96)) / 2) ** 4;
+              glass.data[offset] = 124 + 168 * beam;
+              glass.data[offset + 1] = 74 + 188 * beam;
+              glass.data[offset + 2] = 31 + 128 * beam;
+            }
+            ctx.putImageData(glass, 1441, 80);
+            zoom.drawImage(plate, 1423, 73, 96, 45, 0, 0, 96, 45);
+            tick.value = String(n);
+            label.textContent = "Tick " + String(n).padStart(2, "0") + " / 95";
+          };
+          let timer: number | undefined;
+          const stop = () => {
+            clearInterval(timer);
+            timer = undefined;
+            button.textContent = "Play";
+          };
+          button.onclick = () => {
+            if (timer !== undefined) return stop();
+            button.textContent = "Pause";
+            timer = window.setInterval(
+              () => paint((tick.valueAsNumber + 1) % 96),
+              1000 / 12,
+            );
+          };
+          tick.oninput = () => {
+            stop();
+            paint(tick.valueAsNumber);
+          };
+          const observer = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) stop();
+          });
+          observer.observe(this);
+          document.addEventListener("visibilitychange", stop);
+          this.cleanup = () => {
+            stop();
+            document.removeEventListener("visibilitychange", stop);
+            observer.disconnect();
+          };
+          paint(72);
+          image.hidden = true;
+          plate.hidden = false;
+          panel.hidden = false;
+        })
+        .catch(() => {
+          /* The image and full-player link work without canvas. */
+        });
+    }
+    cleanup?: () => void;
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+  customElements.define("phasepaint-lantern", Lantern);
+</script>
+<style>
+  phasepaint-lantern {
+    display: block;
+    margin-block: 1.75rem;
+    min-width: 0;
+  }
+  figure {
+    margin: 0;
+  }
+  img,
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+  }
+  [hidden] {
+    /* .detail sets display, which would otherwise show dead controls. */
+    display: none !important;
+  }
+  figcaption {
+    font-size: 1rem;
+    color: var(--muted);
+    padding-block: 0.65rem;
+  }
+  .detail {
+    display: grid;
+    grid-template-columns: min(38%, 12rem) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(0.65rem, 3vw, 1.5rem);
+    margin-bottom: 0.75rem;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  button {
+    font: 600 0.85rem var(--font-display);
+    background: var(--panel);
+    color: var(--panel-text);
+    padding: 0.55rem 1rem;
+    cursor: pointer;
+    border: none;
+    border-radius: 0.2rem;
+  }
+  span {
+    font: 0.78rem var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  input {
+    display: block;
+    width: 100%;
+    height: 2.5rem;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin: 0;
+  }
+  @media (max-width: 420px) {
+    .detail {
+      grid-template-columns: 1fr;
+    }
+    .detail canvas {
+      max-width: 12rem;
+    }
+  }
+</style>

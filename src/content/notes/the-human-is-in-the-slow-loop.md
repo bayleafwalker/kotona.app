@@ -5,7 +5,11 @@ status: exploration
 lifecycle: current
 area: agent workflow
 published: 2026-08-19
-lastRevised: 2026-08-22
+lastRevised: 2026-12-05
+revisionSummary: >-
+  Kept one coupling diagram, folded the intervention categories and what each
+  would indicate into one inventory, and stated that no intervention sample has
+  been measured yet.
 projects:
   - vuoro
 relates:
@@ -570,18 +574,21 @@ same thing as giving the system an independent purpose.
 ## What remains unmeasured
 
 I can report the direction of the transition. I cannot yet report its rate with
-much precision. I do not have a complete classification of which recent human
-interventions were:
+much precision. The escalation measures in the constitution section are
+proposed, not taken: as of this revision I have not recorded a sample of
+interventions, so there is no first result to report. I do not have a
+classification of which recent human interventions fell into which category.
+Each category would say something different about the system:
 
-```text
-orchestration debt
-missing policy
-new product commitment
-judgment under uncertainty
-accountable attestation
-calibration review
-abnormal recovery
-```
+| Intervention               | What a high share would say                          |
+| -------------------------- | ---------------------------------------------------- |
+| Orchestration debt         | The control plane is still incomplete                |
+| Missing policy             | The system is failing to retain or compile decisions |
+| New product commitment     | The slow loop is doing the work it exists to do      |
+| Judgment under uncertainty | The slow loop is doing the work it exists to do      |
+| Accountable attestation    | The slow loop is doing the work it exists to do      |
+| Calibration review         | The assurance architecture needs work                |
+| Abnormal recovery          | Automation has left the rarer, harder residual work  |
 
 That is the next honest test. For a sample of completed work, each intervention
 should be recorded with enough context to ask:
@@ -598,14 +605,8 @@ Did the intervention change the outcome?
 Was the decision later reversed?
 ```
 
-The resulting evidence matters more than another forecast. If most interventions
-are derivable, the control plane is still incomplete. If they are repeated, the
-system is failing to retain or compile decisions. If they concern evaluator
-coverage, the assurance architecture needs work. If they are genuine new
-commitments, judgments under uncertainty or accountability events, then the slow
-loop is doing the work it exists to do.
-
-That would turn the thesis into an operating report.
+The resulting evidence matters more than another forecast. It would turn the
+thesis into an operating report.
 
 ## Out of the fast path, not out of development
 
@@ -618,32 +619,6 @@ become software. Human authority can enter without interrupting every
 transition. But evidence and product must return to a slower loop where intent
 is revised, preferences are formed, accountability is carried and the definition
 of correctness itself is challenged.
-
-```text
-                SLOW LOOP
-
-      intent · policy · authority
-    accountability · evaluator design
-                   │
-                   ▼
-
-═══════════════════════════════════════
-
-                FAST LOOP
-
-    discover → build → challenge
-        ↑                  ↓
-        └── integrate ← verify
-
-═══════════════════════════════════════
-
-                   │
-                   ▼
-       evidence · product · surprise
-```
-
-"Perpendicular" still describes how authority enters the fast execution path. It
-does not describe the topology of the whole human–machine system.
 
 The human is not another worker between build and review. The human is not an
 oracle holding a complete set of hidden preferences. The human is not usefully

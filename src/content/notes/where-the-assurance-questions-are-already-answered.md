@@ -136,9 +136,11 @@ supported by applicable evidence and a defensible argument. The important
 questions -- which version the evidence concerns, how it was produced, what
 assumptions it depends on, and what changed since -- are not peculiar to agents.
 
-"The application is the assurance kernel" contains a useful instinct and an
-inaccurate boundary. The useful instinct is that generated operation must not be
-allowed to invent authority, canonical state, or its own acceptance criteria.
+An earlier framing of mine, "the application is the assurance kernel", contained
+a useful instinct and an inaccurate boundary.
+[The agent is not the application](/notes/the-agent-is-not-the-application/) has
+since been corrected. The useful instinct is that generated operation must not
+be allowed to invent authority, canonical state, or its own acceptance criteria.
 The established concept is the
 [reference monitor](https://csrc.nist.gov/glossary/term/reference_monitor): a
 mediator of access to protected resources that is non-bypassable,

@@ -5,7 +5,10 @@ status: guiding
 lifecycle: current
 area: agent workflow
 published: 2026-08-06
-lastRevised: 2026-08-08
+lastRevised: 2026-12-29
+revisionSummary: >-
+  Marked kctl and Actionq as retired since the August layout and corrected the
+  count of member directories.
 projects:
   - vuoro
 relates:
@@ -24,12 +27,12 @@ terms:
       handoffs.
   - term: kctl
     definition:
-      The read-only pipeline that turns reviewed sprint history into durable
-      knowledge.
+      Retired. The read-only pipeline that turned reviewed sprint history into
+      durable knowledge.
   - term: actionq
     definition:
-      The PostgreSQL-backed queue that owns actions, sessions, claims, and
-      outcomes.
+      Historical. The PostgreSQL-backed queue that owned actions, sessions,
+      claims, and outcomes; its daemon and server were removed in August 2026.
   - term: auditctl
     definition:
       The tool that indexes audit events and emits portable daily evidence
@@ -123,8 +126,8 @@ project instance/
 
 One folder can expose the project shape, resolved guidance, repository roles and
 the exact revisions currently available to the session. A shell, IDE or agent
-can begin with “Vuoro” rather than first reconstructing Vuoro from seven
-directory names.
+can begin with “Vuoro” rather than first reconstructing Vuoro from six directory
+names.
 
 That convenience creates the risk. The folder sits above every member, contains
 a rendered project instruction file, and appears to be the place from which the
@@ -162,6 +165,9 @@ them.
 | Deployment                 | Appservice and GitOps reconciliation             | Expose deployment references, not mutate runtime authority        |
 | Runtime state              | The target service or cluster                    | Inspect through its interfaces; never infer truth from the folder |
 | Session scratch            | The local instance                               | Hold temporary notes and outputs until promoted or discarded      |
+
+Kctl and Actionq have since been retired. Their rows and paths record the August
+layout; the [Vuoro project page](/projects/vuoro/) names the current owners.
 
 The resulting design is intentionally uneventful. Adding a repository to the
 view does not move its backlog, rewrite its release process, change its

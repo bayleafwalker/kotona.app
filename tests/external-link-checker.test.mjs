@@ -87,6 +87,18 @@ test("extracts and normalizes HTTP links from Markdown and Astro source", () => 
   ]);
 });
 
+test("skips links completed by template interpolation", () => {
+  const source = [
+    "href={`https://github.com/example/repo/commit/${revision}`}",
+    "`Note: https://docs.example.test/notes/${slug}/`",
+    "plain: https://docs.example.test/static",
+  ].join("\n");
+
+  assert.deepEqual(extractHttpUrls(source), [
+    "https://docs.example.test/static",
+  ]);
+});
+
 test("status policy fails definitive misses and warns on remote policy or outages", () => {
   assert.equal(classifyStatus("https://example.test/", 204).ok, true);
   assert.equal(classifyStatus("https://example.test/", 301).ok, true);

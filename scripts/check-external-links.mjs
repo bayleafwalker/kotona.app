@@ -195,6 +195,12 @@ export function extractHttpUrlMatches(source) {
   const pattern = /https?:\/\/[^\s<>"'`]+/giu;
 
   for (const match of source.matchAll(pattern)) {
+    // A template interpolation is filled in at build or run time, so the
+    // source text is not the link a reader follows.
+    if (match[0].includes("${")) {
+      continue;
+    }
+
     const url = normalizeUrl(match[0]);
 
     if (url) {

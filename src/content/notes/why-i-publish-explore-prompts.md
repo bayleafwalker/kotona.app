@@ -149,8 +149,8 @@ What keeps `explorePrompt` from doing that isn't the storage format, it's the
 two constraints from the sections above: generated after the note, checked
 against a sibling standard, never hand-tuned back toward the note's own prose.
 One field in front matter, one source of truth -- the page block and the
-negotiated Markdown version are both just readings of it, not separate copies to
-keep in sync.
+plain-text `.prompt.txt` version are both just readings of it, not separate
+copies to keep in sync.
 
 There's a payoff that has nothing to do with readers, too. The prompt is roughly
 the context block I'd want to paste into a fresh session to pick a note back up

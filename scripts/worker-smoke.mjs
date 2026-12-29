@@ -383,6 +383,29 @@ async function runChecks(baseUrl) {
     }
   });
 
+  await check("static asset security headers", async () => {
+    const page = await request("/notes/schema-on-split/");
+    for (const pathname of ["/favicon.svg", "/sitemap-index.xml"]) {
+      const { response } = await request(pathname);
+      assertEqual(response.status, 200, `${pathname} status`);
+      for (const header of [
+        "strict-transport-security",
+        "x-content-type-options",
+        "x-frame-options",
+        "referrer-policy",
+        "permissions-policy",
+      ]) {
+        const expected = page.response.headers.get(header);
+        assert(expected, `Document missing ${header}`);
+        assertEqual(
+          response.headers.get(header),
+          expected,
+          `${pathname} ${header}`,
+        );
+      }
+    }
+  });
+
   await check("evidence, metadata titles, and content structure", async () => {
     const project = await request("/projects/household-operating-platform/");
     assertEqual(
@@ -615,7 +638,7 @@ async function runChecks(baseUrl) {
     assertIncludes(html.body, "<dt>actionq</dt>", "term name in HTML");
     assertIncludes(
       html.body,
-      "The PostgreSQL-backed queue that owns actions",
+      "The PostgreSQL-backed queue that owned actions",
       "term definition in HTML",
     );
 

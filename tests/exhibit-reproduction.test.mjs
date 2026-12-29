@@ -41,6 +41,12 @@ for (const [id, mutation, result, failure] of [
     "other-revision-is-not-evidence: shift decision",
   ],
   [
+    "fab-orders",
+    "drop-sales",
+    "sell-the-output: reserve saving -1795 million USD",
+    "sell-the-output: annual reserve saving",
+  ],
+  [
     "spa-week",
     "net-the-week",
     "imports 6440 kWh; exports 2800 kWh",
@@ -53,6 +59,14 @@ for (const [id, mutation, result, failure] of [
     const baseline = run(id);
     assert.equal(baseline.status, 0, baseline.stderr);
     assert.ok(baseline.stdout.includes(result), baseline.stdout);
+    if (id === "take-my-shift") {
+      assert.ok(
+        baseline.stdout.includes("monday-completes-release: supported"),
+      );
+      assert.ok(
+        baseline.stdout.includes("6 independent relay scenarios checked"),
+      );
+    }
     assert.ok(baseline.stdout.includes(`PASS ${id}:`));
     const broken = run(id, "--mutation", mutation);
     assert.equal(broken.status, 1, broken.stderr);

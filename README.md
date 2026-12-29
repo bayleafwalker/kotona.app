@@ -42,8 +42,10 @@ npm run check:content-freshness
 npm run check:content-shape
 npm run check:explore-prompts
 npm run check:agent-skills
+npm run check:exhibits
 npm run check
 npm run build
+npm run check:audit-exposure
 npm run test:worker
 npm run test:retrieval
 ```
@@ -265,6 +267,8 @@ Draft behavior:
 - `/tags/[tag]/` projects and notes sharing a tag
 - `/explore/` relationship graph, grouped index, and ranked search over the
   published corpus
+- `/map/` systems atlas
+- `/workshop/` guided route through selected notes, evidence and experiments
 - `/about/` short context page
 - `/privacy/` operational disclosure for analytics, request logs, and email
 - `/version.json` deployed source revision and commit URL
@@ -327,9 +331,16 @@ their DNS records and certificates during deployment. The Worker permanently
 redirects every `www.kotona.app` request to the same path and query on
 `kotona.app` with HTTP 308.
 
+The deployment configuration disables the alternate `workers.dev` and version
+preview URLs. The two declared custom domains are the intended public entry
+points; local review uses Astro preview.
+
 Security headers are set in Astro middleware, including a nonce-based Content
 Security Policy that permits the Cloudflare Web Analytics beacon without
-allowing arbitrary inline scripts.
+allowing arbitrary inline scripts. Static assets bypass the middleware and
+receive the same non-CSP security headers through `public/_headers`. The unit
+and Worker smoke tests check that the two policies agree; the per-request CSP
+nonce remains a document-rendering concern.
 
 Production builds receive the triggering commit SHA from the deploy workflow.
 The revision is exposed in the footer, `/version.json`, `llms.txt`, and the
