@@ -63,7 +63,7 @@
   },
   "overrides": {
     "css-what": "8.1.0",
-    "minimatch": "11.0.10",
+    "minimatch": "11.0.31",
     "sharp": "$sharp",
     "undici": "7.30.1",
     "css-select": "7.0.0",
