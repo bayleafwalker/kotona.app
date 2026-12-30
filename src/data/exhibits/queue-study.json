@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "id": "queue-study",
+  "description": "Ten seconds of FIFO arrivals. Five workers each take 50 ms per attempt. When bad is 1, every tenth message fails on every attempt. Retries rejoin the tail after 500 ms. The limit includes the original attempt.",
+  "defaultQuery": {
+    "rate": 90,
+    "bad": 1,
+    "limit": 3
+  },
+  "units": {
+    "rate": "messages per second",
+    "at10": "sample after events at 10 seconds",
+    "tried": "all attempts through drain",
+    "finish": "tick of final completion at 3600 ticks per second"
+  },
+  "columns": [
+    "arrived",
+    "waiting",
+    "busy",
+    "delayed",
+    "done",
+    "dead",
+    "ageMs",
+    "mask"
+  ],
+  "mask": {
+    "arrival": 1,
+    "dispatch": 2,
+    "acknowledgement": 4,
+    "deadLetter": 8,
+    "retryDelayOrRejoin": 16
+  },
+  "basis": "Independent FIFO scheduling. Assign each newly eligible attempt in release order to the earliest available worker. Original arrivals win ties with retries. Count waiting, service and delay intervals that include the sample tick and exclude the interval end.",
+  "cases": [
+    {
+      "id": "headroom",
+      "query": {
+        "rate": 90,
+        "bad": 0,
+        "limit": 3
+      },
+      "expected": {
+        "at10": [900, 0, 4, 0, 896, 0, 0, 7],
+        "tried": 900,
+        "finish": 36140
+      }
+    },
+    {
+      "id": "saturation",
+      "query": {
+        "rate": 120,
+        "bad": 0,
+        "limit": 3
+      },
+      "expected": {
+        "at10": [1200, 199, 5, 0, 996, 0, 1658, 7],
+        "tried": 1200,
+        "finish": 43320
+      }
+    },
+    {
+      "id": "bad-data",
+      "query": {
+        "rate": 60,
+        "bad": 1,
+        "limit": 3
+      },
+      "expected": {
+        "at10": [600, 0, 2, 6, 539, 53, 0, 31],
+        "tried": 720,
+        "finish": 40080
+      }
+    },
+    {
+      "id": "retries",
+      "query": {
+        "rate": 90,
+        "bad": 1,
+        "limit": 3
+      },
+      "expected": {
+        "at10": [900, 57, 5, 8, 764, 66, 533, 23],
+        "tried": 1080,
+        "finish": 42180
+      }
+    },
+    {
+      "id": "rate-60-valid-limit-1",
+      "query": {
+        "rate": 60,
+        "bad": 0,
+        "limit": 1
+      },
+      "expected": {
+        "at10": [600, 0, 2, 0, 598, 0, 0, 7],
+        "tried": 600,
+        "finish": 36120
+      }
+    },
+    {
+      "id": "rate-60-valid-limit-2",
+      "query": {
+        "rate": 60,
+        "bad": 0,
+        "limit": 2
+      },
+      "expected": {
+        "at10": [600, 0, 2, 0, 598, 0, 0, 7],
+        "tried": 600,
+        "finish": 36120
+      }
+    },
+    {
+      "id": "rate-60-valid-limit-3",
+      "query": {
+        "rate": 60,
+        "bad": 0,
+        "limit": 3
+      },
+      "expected": {
+        "at10": [600, 0, 2, 0, 598, 0, 0, 7],
+        "tried": 600,
+        "finish": 36120
+      }
+    },
+    {
+      "id": "rate-60-invalid-limit-1",
+      "query": {
+        "rate": 60,
+        "bad": 1,
+        "limit": 1
+      },
+      "expected": {
+        "at10": [600, 0, 2, 0, 539, 59, 0, 7],
+        "tried": 600,
+        "finish": 36120
+      }
+    },
+    {
+      "id": "rate-60-invalid-limit-2",
+      "query": {
+        "rate": 60,
+        "bad": 1,
+        "limit": 2
+      },
+      "expected": {
+        "at10": [600, 0, 2, 3, 539, 56, 0, 15],
+        "tried": 660,
+        "finish": 38100
+      }
+    },
+    {
+      "id": "rate-90-valid-limit-1",
+      "query": {
+        "rate": 90,
+        "bad": 0,
+        "limit": 1
+      },
+      "expected": {
+        "at10": [900, 0, 4, 0, 896, 0, 0, 7],
+        "tried": 900,
+        "finish": 36140
+      }
+    },
+    {
+      "id": "rate-90-valid-limit-2",
+      "query": {
+        "rate": 90,
+        "bad": 0,
+        "limit": 2
+      },
+      "expected": {
+        "at10": [900, 0, 4, 0, 896, 0, 0, 7],
+        "tried": 900,
+        "finish": 36140
+      }
+    },
+    {
+      "id": "rate-90-invalid-limit-1",
+      "query": {
+        "rate": 90,
+        "bad": 1,
+        "limit": 1
+      },
+      "expected": {
+        "at10": [900, 0, 4, 0, 807, 89, 0, 15],
+        "tried": 900,
+        "finish": 36140
+      }
+    },
+    {
+      "id": "rate-90-invalid-limit-2",
+      "query": {
+        "rate": 90,
+        "bad": 1,
+        "limit": 2
+      },
+      "expected": {
+        "at10": [900, 0, 5, 4, 807, 84, 0, 31],
+        "tried": 990,
+        "finish": 38140
+      }
+    },
+    {
+      "id": "rate-120-valid-limit-1",
+      "query": {
+        "rate": 120,
+        "bad": 0,
+        "limit": 1
+      },
+      "expected": {
+        "at10": [1200, 199, 5, 0, 996, 0, 1658, 7],
+        "tried": 1200,
+        "finish": 43320
+      }
+    },
+    {
+      "id": "rate-120-valid-limit-2",
+      "query": {
+        "rate": 120,
+        "bad": 0,
+        "limit": 2
+      },
+      "expected": {
+        "at10": [1200, 199, 5, 0, 996, 0, 1658, 7],
+        "tried": 1200,
+        "finish": 43320
+      }
+    },
+    {
+      "id": "rate-120-invalid-limit-1",
+      "query": {
+        "rate": 120,
+        "bad": 1,
+        "limit": 1
+      },
+      "expected": {
+        "at10": [1200, 199, 5, 0, 897, 99, 1658, 15],
+        "tried": 1200,
+        "finish": 43320
+      }
+    },
+    {
+      "id": "rate-120-invalid-limit-2",
+      "query": {
+        "rate": 120,
+        "bad": 1,
+        "limit": 2
+      },
+      "expected": {
+        "at10": [1200, 287, 5, 4, 837, 67, 2217, 31],
+        "tried": 1320,
+        "finish": 48480
+      }
+    },
+    {
+      "id": "rate-120-invalid-limit-3",
+      "query": {
+        "rate": 120,
+        "bad": 1,
+        "limit": 3
+      },
+      "expected": {
+        "at10": [1200, 341, 5, 9, 804, 41, 2525, 23],
+        "tried": 1440,
+        "finish": 52650
+      }
+    }
+  ]
+}

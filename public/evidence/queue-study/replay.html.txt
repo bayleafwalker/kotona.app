@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The cost of a retry · Phasepaint research study</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f4f1e8;--paper:#fcfbf7;--ink:#172e31;--dim:#516461;--line:#c9d0c6;--teal:#086654;--rust:#ae4427;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;max-width:1180px;padding:22px 4% 48px;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+header,nav,.row,.keys,.tools,.play,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}
+.brand,.small,nav b,.tag{font:600 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{height:30px;width:30px}
+.small,.tag{color:var(--dim)}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:var(--teal)}
+button,select,input[type=text],textarea{border-radius:6px;border:1px solid var(--line);background:var(--paper);padding:8px 12px}
+button,select{cursor:pointer;font-size:14px;font-weight:550}
+button:hover,select:hover{border-color:var(--teal);color:var(--teal)}
+button.primary,button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+button.primary:hover{background:#08483f}
+:focus-visible{outline:3px solid #d8973a;outline-offset:3px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 18px;gap:5px}
+nav button{text-align:left;color:var(--dim);border:0;border-bottom:3px solid var(--line);border-radius:0;background:transparent;padding:9px 5px}
+nav button[aria-current=true]{border-color:var(--teal);color:var(--teal);background:#e2ebe1}
+nav b{margin-right:9px;font-weight:400}
+h1{font:normal clamp(31px,3.8vw,52px)/1.07 Georgia,'Times New Roman',serif;letter-spacing:-.037em;margin:10px 0}
+p{margin:6px 0 16px}
+#caption{font-size:clamp(16px,1.5vw,19px);color:var(--dim);max-width:960px}
+.panel{border:1px solid var(--line);background:var(--paper);border-radius:12px;overflow:hidden}
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:13px 18px;font-size:14px}
+.strip label{display:flex;gap:6px;align-items:center}
+.strip select{padding:5px 7px;background:var(--bg)}
+.strip strong{font:600 14px var(--mono)}
+.push{margin-left:auto}
+#art{display:block;width:100%;height:auto;background:#122d31;color:#f5f2df}
+#art text{fill:currentColor;font:600 17px system-ui,sans-serif}
+#art .big{font:normal 39px var(--mono)}
+#art .micro{font:normal 14px var(--mono);fill:#c0d0ca}
+#art .node{fill:#1b3a3d;stroke:#668484;stroke-width:1}
+#art .wire{stroke:#648587;fill:none;stroke-width:2}
+#art .route{stroke-width:3;fill:none;stroke-dasharray:6 21;stroke-linecap:round;animation:flow 1.15s linear infinite}
+#art .rest{opacity:0}
+@keyframes flow{to{stroke-dashoffset:-54}}
+body.still .route{animation:none!important}
+@media (prefers-reduced-motion:reduce){.route{animation:none!important}}
+#art .mint{color:#7ee1b8}#art .peach{color:#ff9979}#art .gold{color:#f9ca71}
+#art .balance{font:normal 15px var(--mono);fill:#d4e5dc}
+#art .ink{fill:none;stroke:#fff794;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+body.pen #art{cursor:crosshair;touch-action:none}
+.scroll{overflow-x:auto}
+#chart{display:block;width:100%;height:78px;cursor:crosshair}
+.timeline{padding:14px 20px 15px}
+.legend{font-size:13px;gap:16px;color:var(--dim)}
+.legend span:before{display:inline-block;content:'';vertical-align:middle;background:var(--teal);width:13px;height:3px;margin-right:6px}
+.legend span:nth-child(2):before{background:var(--rust)}
+.legend small{font-size:12px}
+#seek{display:block;width:100%;margin:0;cursor:ew-resize}
+.ticks{position:relative;height:22px;font:12px var(--mono);color:var(--dim)}
+.ticks span{position:absolute;top:3px}
+.play{border-top:1px solid var(--line);padding:12px 18px;gap:8px;font-size:14px}
+.play label{display:flex;align-items:center;gap:4px}
+#clock{font:600 18px var(--mono);min-width:76px;text-align:center}
+#play{min-width:87px}
+#tail{font:14px/1.6 var(--mono);margin:14px 0}
+.panel + .row{justify-content:space-between}
+details{border-top:1px solid var(--line);margin-top:8px;padding:12px 0}
+summary{font-weight:600;cursor:pointer}
+details p{font-size:15px;max-width:85ch;color:var(--dim)}
+table{border-collapse:collapse;font-size:14px;width:100%}td,th{white-space:nowrap;padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}tr.chosen{background:#dce9df}
+#editBox{padding:14px;background:#e6ebe2;border:1px solid var(--line);border-radius:8px;margin:12px 0}
+#editBox label{display:block;margin-bottom:8px;font-size:13px;flex:1}
+#editBox input,#editBox textarea{width:100%;font-size:15px}
+#editBox .row label{min-width:130px}
+#editBox small{color:var(--dim)}
+#live{color:var(--rust)}
+footer{color:var(--dim);font-size:13px;margin-top:12px}
+@media(max-width:760px){body{padding:12px 12px 30px}.tools{gap:5px}nav{grid-template-columns:repeat(2,1fr);margin:12px 0}#art{min-width:750px}.push{margin-left:0}.strip{padding:10px;gap:8px}.timeline{padding:10px}.play{padding:12px}.legend{gap:8px}.legend small{display:none}.brand{font-size:11px}button{padding:7px 9px}.scrollhint{display:block!important}}
+@media print{header .tools,nav,.play,#editBox,input,#live,.scrollhint{display:none!important}#art{min-width:0}body{padding:0;print-color-adjust:exact}details{break-inside:avoid}}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#0b6959" d="M1 1h14v14H1zm16 16h14v14H17z"></path><circle cx="24" cy="8" r="7" fill="#c65c39"></circle><path d="M1 31L15 17v14Z" fill="#172e31"></path></svg>Phasepaint &nbsp; / &nbsp; Queue study</div>
+<div class="tag" id="badge">Recorded simulation · Read only</div></header>
+<nav id="cues" aria-label="Presentation cues"></nav>
+<h1 id="title"></h1><p id="caption"></p>
+
+<section class="panel" aria-label="Queue simulation">
+<div class="strip"><span class="tag">Simulation</span><strong id="spec"></strong><span id="load" class="push"></span></div>
+<div class="scroll"><svg id="art" viewBox="0 0 1000 306" role="img" aria-labelledby="desc">
+<title id="desc">Queue and workers</title>
+<defs>
+<pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="#395154"></circle></pattern>
+<marker id="arrow" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3"><path d="M0 0L6 3L0 6Z" fill="#94adaa"></path></marker>
+</defs>
+<rect width="1000" height="306" fill="#122d31"></rect><rect width="1000" height="306" fill="url(#grid)"></rect>
+<g id="wires"></g>
+<g transform="translate(30 94)"><rect class="node" width="145" height="110" rx="8"></rect><text id="l0" x="14" y="27"></text><text class="big" id="arr" x="14" y="70"></text><text class="micro" id="flow" x="14" y="94"></text></g>
+<g transform="translate(232 94)"><rect class="node" width="187" height="110" rx="8"></rect><text id="l1" x="14" y="27"></text><text class="big gold" id="q" x="14" y="70"></text><g id="bars"></g></g>
+<g transform="translate(478 94)"><rect class="node" width="173" height="110" rx="8"></rect><text id="l2" x="14" y="27"></text><g id="crew"></g><text class="micro" id="busy" x="14" y="94"></text></g>
+<g transform="translate(777 34)"><rect class="node" width="190" height="98" rx="8"></rect><text id="l3" x="15" y="30"></text><text class="big mint" id="good" x="14" y="77"></text></g>
+<g transform="translate(777 162)"><rect class="node" width="190" height="98" rx="8"></rect><text id="l4" x="15" y="30"></text><text class="big peach" id="dlq" x="14" y="77"></text></g>
+<g transform="translate(340 18)"><rect fill="#254548" width="216" height="41" rx="20"></rect><text x="108" y="26" text-anchor="middle" id="retry" class="gold"></text></g>
+<text x="449" y="80" text-anchor="middle" class="micro">500 ms delay</text>
+<text x="323" y="232" text-anchor="middle" class="micro" id="age"></text>
+<text x="564" y="232" text-anchor="middle" class="micro">100 attempts/s</text>
+<text x="30" y="285" class="balance" id="balance"></text>
+<g id="ink"></g>
+</svg></div>
+<small class="scrollhint" style="display:none;padding:6px">Swipe across the diagram for the full view.</small>
+<div class="timeline"><div class="legend"><span>Waiting now</span><span>Dead letters to date</span><small>Messages · same scale</small><b class="push" id="scale"></b></div>
+<svg id="chart" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true"></svg>
+<input type="range" min="0" max="170" value="100" step="1" id="seek" aria-label="Simulation time in tenths of a second">
+<div class="ticks"><span>0 s</span><span style="left:58.82%;transform:translateX(-50%)">10 s · input ends</span><span style="right:0">17 s</span></div></div>
+<div class="play"><button id="play" class="primary">▷ Play</button><output id="clock"></output><button id="begin">Start</button><button id="at10">At 10 s</button><button id="drain">Drained</button><label><input id="loop" type="checkbox">Loop run</label><label><input id="motion" type="checkbox">Flow marks</label><div class="keys push"><button id="prev" aria-label="Previous cue">←</button><button id="next" aria-label="Next cue">→</button></div></div>
+</section>
+<div class="row"><div id="tail"></div><span class="small" id="live"></span></div>
+<details open=""><summary>Compare all cues at <span id="compareTime"></span></summary><div class="scroll"><table><thead><tr><th>Run</th><th>Waiting</th><th>Busy</th><th>Delayed</th><th>Done</th><th>Dead</th><th>Total in</th></tr></thead><tbody id="matrix"></tbody></table></div></details>
+<details><summary>Follow message #10</summary><p id="history"></p></details>
+<details><summary>Model, timing and limits</summary>
+<p>Ten seconds of evenly spaced arrivals starting at zero. Five workers share a single unbounded FIFO queue. Every attempt takes 50 ms. An invalid message always fails. After a failed attempt it waits 500 ms before rejoining the tail, unless it has used its last attempt. Then it goes straight to the dead-letter queue. Slow service alone never sends a message there.</p>
+<p>The model uses 3,600 integer ticks per second. Events at a shared tick run in order of completions, arrivals, then retries, dispatching available workers after each event. Samples are taken after those events every 100 ms. Time labels in the history are rounded to the nearest millisecond. Offered work is the eventual number of attempts per second of initial input, including future retries.</p>
+<p>The chart shows the whole run, including its future. Five lit squares mean five busy workers. A queue bar represents up to 25 waiting messages. Oldest age runs from original arrival for the first item in line. Flow marks show routes used during the preceding 100 ms and can repeat while the clock is paused. They carry no message count. Press ← or → for a cue, or Space to play when the page has focus.</p>
+<p>This is a synthetic model. It excludes timeouts, worker crashes, duplicates, expiry, priority, capacity limits on storage and redrive. A fresh replay cycle resets the entire run. The counters describe this model only.</p></details>
+<footer>Independent HTML / SVG experiment · No Phasepaint runtime required · All calculations and edits stay on this device.</footer>
+<script type="application/json" id="source">{"scene":{"labels":["Accepted","Waiting","Workers","Completed","Dead letters"],"cues":[{"name":"Headroom","title":"Ten attempts to spare.","caption":"Ninety messages arrive each second. Five workers can handle a hundred attempts. Watch the queue while every message succeeds.","rules":{"rate":90,"bad":0,"limit":3},"pin":100,"ink":[]},{"name":"Saturation","title":"A backlog without a single dead letter.","caption":"At 120 arrivals per second, the workers fall behind. Every message is valid. Move to the end of the run and the backlog clears.","rules":{"rate":120,"bad":0,"limit":3},"pin":100,"ink":[]},{"name":"Bad data","title":"An empty queue can hide a failure.","caption":"Only sixty messages arrive each second. Every tenth is invalid. The queue stays short while dead letters accumulate.","rules":{"rate":60,"bad":1,"limit":3},"pin":100,"ink":[]},{"name":"Retries","title":"How 90 messages become 108 attempts.","caption":"Every tenth message fails three times. Five workers can handle 100 attempts a second. Can they keep up with 90 new messages?","rules":{"rate":90,"bad":1,"limit":3},"pin":100,"ink":[]}]},"active":3,"runs":[{"samples":[[1,0,1,0,0,0,0,3],[10,0,5,0,5,0,0,7],[19,0,5,0,14,0,0,7],[28,0,5,0,23,0,0,7],[37,0,5,0,32,0,0,7],[46,0,5,0,41,0,0,7],[55,0,5,0,50,0,0,7],[64,0,5,0,59,0,0,7],[73,0,5,0,68,0,0,7],[82,0,5,0,77,0,0,7],[91,0,5,0,86,0,0,7],[100,0,5,0,95,0,0,7],[109,0,5,0,104,0,0,7],[118,0,5,0,113,0,0,7],[127,0,5,0,122,0,0,7],[136,0,5,0,131,0,0,7],[145,0,5,0,140,0,0,7],[154,0,5,0,149,0,0,7],[163,0,5,0,158,0,0,7],[172,0,5,0,167,0,0,7],[181,0,5,0,176,0,0,7],[190,0,5,0,185,0,0,7],[199,0,5,0,194,0,0,7],[208,0,5,0,203,0,0,7],[217,0,5,0,212,0,0,7],[226,0,5,0,221,0,0,7],[235,0,5,0,230,0,0,7],[244,0,5,0,239,0,0,7],[253,0,5,0,248,0,0,7],[262,0,5,0,257,0,0,7],[271,0,5,0,266,0,0,7],[280,0,5,0,275,0,0,7],[289,0,5,0,284,0,0,7],[298,0,5,0,293,0,0,7],[307,0,5,0,302,0,0,7],[316,0,5,0,311,0,0,7],[325,0,5,0,320,0,0,7],[334,0,5,0,329,0,0,7],[343,0,5,0,338,0,0,7],[352,0,5,0,347,0,0,7],[361,0,5,0,356,0,0,7],[370,0,5,0,365,0,0,7],[379,0,5,0,374,0,0,7],[388,0,5,0,383,0,0,7],[397,0,5,0,392,0,0,7],[406,0,5,0,401,0,0,7],[415,0,5,0,410,0,0,7],[424,0,5,0,419,0,0,7],[433,0,5,0,428,0,0,7],[442,0,5,0,437,0,0,7],[451,0,5,0,446,0,0,7],[460,0,5,0,455,0,0,7],[469,0,5,0,464,0,0,7],[478,0,5,0,473,0,0,7],[487,0,5,0,482,0,0,7],[496,0,5,0,491,0,0,7],[505,0,5,0,500,0,0,7],[514,0,5,0,509,0,0,7],[523,0,5,0,518,0,0,7],[532,0,5,0,527,0,0,7],[541,0,5,0,536,0,0,7],[550,0,5,0,545,0,0,7],[559,0,5,0,554,0,0,7],[568,0,5,0,563,0,0,7],[577,0,5,0,572,0,0,7],[586,0,5,0,581,0,0,7],[595,0,5,0,590,0,0,7],[604,0,5,0,599,0,0,7],[613,0,5,0,608,0,0,7],[622,0,5,0,617,0,0,7],[631,0,5,0,626,0,0,7],[640,0,5,0,635,0,0,7],[649,0,5,0,644,0,0,7],[658,0,5,0,653,0,0,7],[667,0,5,0,662,0,0,7],[676,0,5,0,671,0,0,7],[685,0,5,0,680,0,0,7],[694,0,5,0,689,0,0,7],[703,0,5,0,698,0,0,7],[712,0,5,0,707,0,0,7],[721,0,5,0,716,0,0,7],[730,0,5,0,725,0,0,7],[739,0,5,0,734,0,0,7],[748,0,5,0,743,0,0,7],[757,0,5,0,752,0,0,7],[766,0,5,0,761,0,0,7],[775,0,5,0,770,0,0,7],[784,0,5,0,779,0,0,7],[793,0,5,0,788,0,0,7],[802,0,5,0,797,0,0,7],[811,0,5,0,806,0,0,7],[820,0,5,0,815,0,0,7],[829,0,5,0,824,0,0,7],[838,0,5,0,833,0,0,7],[847,0,5,0,842,0,0,7],[856,0,5,0,851,0,0,7],[865,0,5,0,860,0,0,7],[874,0,5,0,869,0,0,7],[883,0,5,0,878,0,0,7],[892,0,5,0,887,0,0,7],[900,0,4,0,896,0,0,7],[900,0,0,0,900,0,0,4],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0],[900,0,0,0,900,0,0,0]],"history":[[360,"Arrived"],[360,"Attempt 1 starts"],[540,"Acknowledged"]],"tried":900,"finish":36140},{"samples":[[1,0,1,0,0,0,0,3],[13,2,5,0,6,0,8,7],[25,4,5,0,16,0,25,7],[37,6,5,0,26,0,42,7],[49,8,5,0,36,0,58,7],[61,10,5,0,46,0,75,7],[73,12,5,0,56,0,92,7],[85,14,5,0,66,0,108,7],[97,16,5,0,76,0,125,7],[109,18,5,0,86,0,142,7],[121,20,5,0,96,0,158,7],[133,22,5,0,106,0,175,7],[145,24,5,0,116,0,192,7],[157,26,5,0,126,0,208,7],[169,28,5,0,136,0,225,7],[181,30,5,0,146,0,242,7],[193,32,5,0,156,0,258,7],[205,34,5,0,166,0,275,7],[217,36,5,0,176,0,292,7],[229,38,5,0,186,0,308,7],[241,40,5,0,196,0,325,7],[253,42,5,0,206,0,342,7],[265,44,5,0,216,0,358,7],[277,46,5,0,226,0,375,7],[289,48,5,0,236,0,392,7],[301,50,5,0,246,0,408,7],[313,52,5,0,256,0,425,7],[325,54,5,0,266,0,442,7],[337,56,5,0,276,0,458,7],[349,58,5,0,286,0,475,7],[361,60,5,0,296,0,492,7],[373,62,5,0,306,0,508,7],[385,64,5,0,316,0,525,7],[397,66,5,0,326,0,542,7],[409,68,5,0,336,0,558,7],[421,70,5,0,346,0,575,7],[433,72,5,0,356,0,592,7],[445,74,5,0,366,0,608,7],[457,76,5,0,376,0,625,7],[469,78,5,0,386,0,642,7],[481,80,5,0,396,0,658,7],[493,82,5,0,406,0,675,7],[505,84,5,0,416,0,692,7],[517,86,5,0,426,0,708,7],[529,88,5,0,436,0,725,7],[541,90,5,0,446,0,742,7],[553,92,5,0,456,0,758,7],[565,94,5,0,466,0,775,7],[577,96,5,0,476,0,792,7],[589,98,5,0,486,0,808,7],[601,100,5,0,496,0,825,7],[613,102,5,0,506,0,842,7],[625,104,5,0,516,0,858,7],[637,106,5,0,526,0,875,7],[649,108,5,0,536,0,892,7],[661,110,5,0,546,0,908,7],[673,112,5,0,556,0,925,7],[685,114,5,0,566,0,942,7],[697,116,5,0,576,0,958,7],[709,118,5,0,586,0,975,7],[721,120,5,0,596,0,992,7],[733,122,5,0,606,0,1008,7],[745,124,5,0,616,0,1025,7],[757,126,5,0,626,0,1042,7],[769,128,5,0,636,0,1058,7],[781,130,5,0,646,0,1075,7],[793,132,5,0,656,0,1092,7],[805,134,5,0,666,0,1108,7],[817,136,5,0,676,0,1125,7],[829,138,5,0,686,0,1142,7],[841,140,5,0,696,0,1158,7],[853,142,5,0,706,0,1175,7],[865,144,5,0,716,0,1192,7],[877,146,5,0,726,0,1208,7],[889,148,5,0,736,0,1225,7],[901,150,5,0,746,0,1242,7],[913,152,5,0,756,0,1258,7],[925,154,5,0,766,0,1275,7],[937,156,5,0,776,0,1292,7],[949,158,5,0,786,0,1308,7],[961,160,5,0,796,0,1325,7],[973,162,5,0,806,0,1342,7],[985,164,5,0,816,0,1358,7],[997,166,5,0,826,0,1375,7],[1009,168,5,0,836,0,1392,7],[1021,170,5,0,846,0,1408,7],[1033,172,5,0,856,0,1425,7],[1045,174,5,0,866,0,1442,7],[1057,176,5,0,876,0,1458,7],[1069,178,5,0,886,0,1475,7],[1081,180,5,0,896,0,1492,7],[1093,182,5,0,906,0,1508,7],[1105,184,5,0,916,0,1525,7],[1117,186,5,0,926,0,1542,7],[1129,188,5,0,936,0,1558,7],[1141,190,5,0,946,0,1575,7],[1153,192,5,0,956,0,1592,7],[1165,194,5,0,966,0,1608,7],[1177,196,5,0,976,0,1625,7],[1189,198,5,0,986,0,1642,7],[1200,199,5,0,996,0,1658,7],[1200,189,5,0,1006,0,1675,6],[1200,179,5,0,1016,0,1692,6],[1200,169,5,0,1026,0,1708,6],[1200,159,5,0,1036,0,1725,6],[1200,149,5,0,1046,0,1742,6],[1200,139,5,0,1056,0,1758,6],[1200,129,5,0,1066,0,1775,6],[1200,119,5,0,1076,0,1792,6],[1200,109,5,0,1086,0,1808,6],[1200,99,5,0,1096,0,1825,6],[1200,89,5,0,1106,0,1842,6],[1200,79,5,0,1116,0,1858,6],[1200,69,5,0,1126,0,1875,6],[1200,59,5,0,1136,0,1892,6],[1200,49,5,0,1146,0,1908,6],[1200,39,5,0,1156,0,1925,6],[1200,29,5,0,1166,0,1942,6],[1200,19,5,0,1176,0,1958,6],[1200,9,5,0,1186,0,1975,6],[1200,0,4,0,1196,0,0,6],[1200,0,0,0,1200,0,0,4],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0],[1200,0,0,0,1200,0,0,0]],"history":[[270,"Arrived"],[300,"Attempt 1 starts"],[480,"Acknowledged"]],"tried":1200,"finish":43320},{"samples":[[1,0,1,0,0,0,0,3],[7,0,3,0,4,0,0,7],[13,0,3,1,9,0,0,23],[19,0,3,1,15,0,0,7],[25,0,3,2,20,0,0,23],[31,0,3,2,26,0,0,7],[37,0,3,3,31,0,0,23],[43,0,4,3,36,0,0,23],[49,0,3,4,42,0,0,23],[55,0,4,4,47,0,0,23],[61,0,3,5,53,0,0,23],[67,0,3,6,58,0,0,23],[73,0,4,6,63,0,0,23],[79,0,3,6,69,1,0,31],[85,0,4,6,74,1,0,23],[91,0,3,6,80,2,0,31],[97,0,4,6,85,2,0,23],[103,0,4,6,90,3,0,31],[109,0,3,6,96,4,0,31],[115,0,4,6,101,4,0,23],[121,0,3,6,107,5,0,31],[127,0,4,6,112,5,0,23],[133,0,4,6,117,6,0,31],[139,0,3,6,123,7,0,31],[145,0,4,6,128,7,0,23],[151,0,3,6,134,8,0,31],[157,0,4,6,139,8,0,23],[163,0,4,6,144,9,0,31],[169,0,3,6,150,10,0,31],[175,0,4,6,155,10,0,23],[181,0,3,6,161,11,0,31],[187,0,4,6,166,11,0,23],[193,0,4,6,171,12,0,31],[199,0,3,6,177,13,0,31],[205,0,4,6,182,13,0,23],[211,0,3,6,188,14,0,31],[217,0,4,6,193,14,0,23],[223,0,4,6,198,15,0,31],[229,0,3,6,204,16,0,31],[235,0,4,6,209,16,0,23],[241,0,3,6,215,17,0,31],[247,0,4,6,220,17,0,23],[253,0,4,6,225,18,0,31],[259,0,3,6,231,19,0,31],[265,0,4,6,236,19,0,23],[271,0,3,6,242,20,0,31],[277,0,4,6,247,20,0,23],[283,0,4,6,252,21,0,31],[289,0,3,6,258,22,0,31],[295,0,4,6,263,22,0,23],[301,0,3,6,269,23,0,31],[307,0,4,6,274,23,0,23],[313,0,4,6,279,24,0,31],[319,0,3,6,285,25,0,31],[325,0,4,6,290,25,0,23],[331,0,3,6,296,26,0,31],[337,0,4,6,301,26,0,23],[343,0,4,6,306,27,0,31],[349,0,3,6,312,28,0,31],[355,0,4,6,317,28,0,23],[361,0,3,6,323,29,0,31],[367,0,4,6,328,29,0,23],[373,0,4,6,333,30,0,31],[379,0,3,6,339,31,0,31],[385,0,4,6,344,31,0,23],[391,0,3,6,350,32,0,31],[397,0,4,6,355,32,0,23],[403,0,4,6,360,33,0,31],[409,0,3,6,366,34,0,31],[415,0,4,6,371,34,0,23],[421,0,3,6,377,35,0,31],[427,0,4,6,382,35,0,23],[433,0,4,6,387,36,0,31],[439,0,3,6,393,37,0,31],[445,0,4,6,398,37,0,23],[451,0,3,6,404,38,0,31],[457,0,4,6,409,38,0,23],[463,0,4,6,414,39,0,31],[469,0,3,6,420,40,0,31],[475,0,4,6,425,40,0,23],[481,0,3,6,431,41,0,31],[487,0,4,6,436,41,0,23],[493,0,4,6,441,42,0,31],[499,0,3,6,447,43,0,31],[505,0,4,6,452,43,0,23],[511,0,3,6,458,44,0,31],[517,0,4,6,463,44,0,23],[523,0,4,6,468,45,0,31],[529,0,3,6,474,46,0,31],[535,0,4,6,479,46,0,23],[541,0,3,6,485,47,0,31],[547,0,4,6,490,47,0,23],[553,0,4,6,495,48,0,31],[559,0,3,6,501,49,0,31],[565,0,4,6,506,49,0,23],[571,0,3,6,512,50,0,31],[577,0,4,6,517,50,0,23],[583,0,4,6,522,51,0,31],[589,0,3,6,528,52,0,31],[595,0,4,6,533,52,0,23],[600,0,2,6,539,53,0,31],[600,0,1,6,540,53,0,22],[600,0,1,5,540,54,0,26],[600,0,0,5,540,55,0,26],[600,0,1,4,540,55,0,18],[600,0,0,4,540,56,0,26],[600,0,1,3,540,56,0,18],[600,0,0,3,540,57,0,8],[600,0,0,2,540,58,0,26],[600,0,0,2,540,58,0,0],[600,0,0,1,540,59,0,26],[600,0,1,0,540,59,0,18],[600,0,0,0,540,60,0,8],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0],[600,0,0,0,540,60,0,0]],"history":[[540,"Arrived"],[540,"Attempt 1 starts"],[720,"Failed → retry delay"],[2520,"Rejoined FIFO"],[2520,"Attempt 2 starts"],[2700,"Failed → retry delay"],[4500,"Rejoined FIFO"],[4500,"Attempt 3 starts"],[4680,"Failed → dead letter"]],"tried":720,"finish":40080},{"samples":[[1,0,1,0,0,0,0,3],[10,0,5,0,5,0,0,7],[19,0,5,1,13,0,0,23],[28,0,5,2,21,0,0,23],[37,0,5,3,29,0,0,23],[46,0,5,4,37,0,0,23],[55,0,5,5,45,0,0,23],[64,0,5,5,54,0,0,23],[73,1,5,5,62,0,0,23],[82,1,5,6,70,0,0,23],[91,1,5,7,78,0,0,23],[100,1,5,8,86,0,0,23],[109,1,5,9,94,0,1100,23],[118,1,5,10,101,1,0,31],[127,2,5,10,108,2,11,31],[136,3,5,8,117,3,22,31],[145,4,5,8,125,3,33,23],[154,5,5,8,132,4,600,31],[163,6,5,8,139,5,33,31],[172,7,5,8,146,6,44,31],[181,6,5,10,154,6,56,23],[190,7,5,9,162,7,67,31],[199,8,5,8,170,8,67,31],[208,9,5,8,177,9,67,31],[217,10,5,8,184,10,78,31],[226,11,5,8,192,10,89,23],[235,11,5,8,200,11,1278,31],[244,11,5,9,207,12,711,31],[253,12,5,8,215,13,100,31],[262,13,5,8,223,13,111,23],[271,14,5,7,231,14,1344,31],[280,14,5,8,238,15,122,31],[289,15,5,8,245,16,122,31],[298,15,5,9,253,16,133,23],[307,16,5,8,261,17,1411,31],[316,16,5,8,269,18,144,31],[325,17,5,8,276,19,156,31],[334,18,5,8,284,19,156,23],[343,19,5,8,291,20,1478,31],[352,19,5,9,298,21,167,31],[361,19,5,9,306,22,178,31],[370,20,5,8,315,22,189,23],[379,21,5,8,322,23,1544,31],[388,22,5,8,329,24,189,31],[397,23,5,8,337,24,200,23],[406,23,5,8,345,25,211,31],[415,23,5,9,352,26,211,31],[424,24,5,8,360,27,211,31],[433,25,5,8,368,27,222,23],[442,26,5,8,375,28,233,31],[451,26,5,8,383,29,233,31],[460,27,5,8,390,30,244,31],[469,27,5,9,397,31,244,31],[478,28,5,9,405,31,256,23],[487,29,5,7,414,32,256,31],[496,29,5,8,421,33,267,31],[505,30,5,8,428,34,1056,31],[514,31,5,8,436,34,278,23],[523,32,5,8,443,35,1811,31],[532,31,5,9,451,36,289,31],[541,32,5,8,459,37,300,31],[550,33,5,8,467,37,300,23],[559,34,5,8,474,38,300,31],[568,35,5,8,481,39,311,31],[577,35,5,8,489,40,322,31],[586,35,5,9,497,40,333,23],[595,36,5,9,504,41,1167,31],[604,37,5,8,512,42,333,31],[613,38,5,8,520,42,344,23],[622,38,5,8,528,43,356,31],[631,39,5,8,535,44,356,31],[640,40,5,8,542,45,1222,31],[649,40,5,9,550,45,367,23],[658,41,5,8,558,46,378,31],[667,41,5,8,566,47,378,31],[676,42,5,8,573,48,389,31],[685,43,5,8,581,48,389,23],[694,44,5,8,588,49,400,31],[703,44,5,9,595,50,400,31],[712,44,5,9,603,51,411,31],[721,45,5,8,611,52,422,31],[730,46,5,8,619,52,422,23],[739,47,5,8,626,53,422,31],[748,48,5,8,633,54,433,31],[757,48,5,8,642,54,444,23],[766,48,5,9,649,55,2289,31],[775,49,5,8,657,56,444,31],[784,50,5,8,664,57,456,31],[793,51,5,8,672,57,467,23],[802,51,5,8,680,58,2356,31],[811,52,5,8,687,59,478,31],[820,52,5,9,694,60,478,31],[829,53,5,9,702,60,489,23],[838,54,5,8,710,61,2422,31],[847,54,5,8,718,62,500,31],[856,55,5,8,725,63,1511,31],[865,56,5,8,733,63,511,23],[874,57,5,8,740,64,522,31],[883,57,5,8,748,65,522,31],[892,57,5,8,756,66,533,31],[900,57,5,8,764,66,533,23],[900,49,5,8,771,67,544,30],[900,41,5,8,778,68,544,30],[900,32,5,8,786,69,556,30],[900,23,5,9,794,69,567,22],[900,15,5,9,801,70,567,30],[900,7,5,8,809,71,2500,30],[900,0,4,11,810,75,0,30],[900,0,1,12,810,77,0,26],[900,0,1,11,810,78,0,26],[900,0,1,10,810,79,0,26],[900,0,1,10,810,79,0,18],[900,0,2,6,810,82,0,26],[900,0,0,4,810,86,0,26],[900,0,0,3,810,87,0,26],[900,0,0,2,810,88,0,26],[900,0,0,1,810,89,0,26],[900,0,1,0,810,89,0,18],[900,0,0,0,810,90,0,8],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0],[900,0,0,0,810,90,0,0]],"history":[[360,"Arrived"],[360,"Attempt 1 starts"],[540,"Failed → retry delay"],[2340,"Rejoined FIFO"],[2340,"Attempt 2 starts"],[2520,"Failed → retry delay"],[4320,"Rejoined FIFO"],[4340,"Attempt 3 starts"],[4520,"Failed → dead letter"]],"tried":1080,"finish":42180}]}</script>
+
+<script id="player">
+const $=id=>document.getElementById(id),set=(id,s)=>$(id).textContent=s;
+const template=document.documentElement.cloneNode(true),saved=JSON.parse($('source').textContent);
+const frozen=!!saved?.runs;
+const defaults=[
+ ['Headroom','Ten attempts to spare.','Ninety messages arrive each second. Five workers can handle a hundred attempts. Watch the queue while every message succeeds.',90,0],
+ ['Saturation','A backlog without a single dead letter.','At 120 arrivals per second, the workers fall behind. Every message is valid. Move to the end of the run and the backlog clears.',120,0],
+ ['Bad data','An empty queue can hide a failure.','Only sixty messages arrive each second. Every tenth is invalid. The queue stays short while dead letters accumulate.',60,1],
+ ['Retries','How 90 messages become 108 attempts.','Every tenth message fails three times. Five workers can handle 100 attempts a second. Can they keep up with 90 new messages?',90,1]
+];
+const base=i=>({rate:defaults[i][3],bad:defaults[i][4],limit:3});
+const scene=saved?.scene||{labels:['Accepted','Waiting','Workers','Completed','Dead letters'],cues:defaults.map(([name,title,caption],i)=>({name,title,caption,rules:base(i),pin:100,ink:[]}))};
+const cues=scene.cues,runs=saved?.runs||cues.map(c=>simulate(c.rules));
+let active=saved?.active??3,frame=0,playing=false,origin,raf,pen=false,stroke=null;
+const cue=()=>cues[active],run=()=>runs[active],time=t=>(t/3600).toFixed(3)+' s';
+const svg=(kind,props,parent)=>{const a=document.createElementNS('http://www.w3.org/2000/svg',kind);for(const [k,v] of Object.entries(props))a.setAttribute(k,v);parent.append(a);return a};
+const routes=['M175 149H230','M419 149H476','M651 126H683Q702 126 702 107V102Q702 83 721 83H775','M651 172H683Q702 172 702 191V192Q702 211 721 211H775','M583 94V55Q583 39 567 39H325Q309 39 309 55V92'];
+routes.forEach((d,i)=>{svg('path',{d,class:'wire','marker-end':'url(#arrow)'},$('wires'));svg('path',{d,stroke:['#a6dddd','#f9ca71','#7ee1b8','#ff9979','#f9ca71'][i],class:'route',id:'path'+i},$('wires'))});
+for(let i=0;i<20;i++)svg('rect',{x:14+i*8,y:81,width:6,height:13,rx:1,id:'bar'+i},$('bars'));
+for(let i=0;i<5;i++)svg('rect',{x:14+i*30,y:46,width:23,height:23,rx:4,id:'worker'+i},$('crew'));
+const differing=()=>Object.keys(base(active)).some(k=>base(active)[k]!==cue().rules[k]);
+function heading(){
+ const c=cue(),r=c.rules;
+ set('title',differing()&&c.title===defaults[active][1]?'What changes with these rules?':c.title);
+ set('caption',differing()&&c.caption===defaults[active][2]?('In ten seconds '+r.rate*10+' new messages need '+run().tried+' attempts. The workers have 1,000 service slots in those ten seconds. Delayed retries may finish later.'):c.caption);
+ scene.labels.forEach((s,i)=>set('l'+i,s));
+ set('spec',r.rate+'/s · '+(r.bad?'10% invalid':'All valid')+' · '+r.limit+' max attempts');
+ set('load','Offered work '+(run().tried/10)+' / 100 attempts/s');
+ set('live',differing()?'Modified rules':'');
+ set('tail','After drain · '+run().tried.toLocaleString('en-US')+' attempts · last completion at '+time(run().finish));
+ set('history',run().history.map(([t,s])=>time(t)+'  '+s).join('   /   '));
+ if(!frozen)set('pinned','Pinned at '+(c.pin/10).toFixed(1)+' s');
+ cues.forEach((q,i)=>{const b=$('cue'+i);b.setAttribute('aria-current',String(i===active));b.lastChild.textContent=q.name;set('name'+i,q.name+' · '+q.rules.rate+'/s')});
+}
+function chart(){
+ const s=run().samples,top=Math.max(10,Math.ceil(Math.max(...s.map(a=>Math.max(a[1],a[5])))/10)*10);
+ const c=$('chart');c.replaceChildren();set('scale','0 – '+top);
+ svg('rect',{x:1000*10/17,y:0,width:1000*7/17,height:90,fill:'#ecefe8'},c);
+ for(let y of [5,45,85])svg('path',{d:'M0 '+y+'h1000',stroke:'#c8d2c9','stroke-dasharray':'4 5'},c);
+ for(let j of [1,5])svg('polyline',{points:s.map((a,i)=>i*1000/170+','+(85-a[j]*80/top)).join(' '),fill:'none',stroke:j===1?'#086654':'#ae4427','stroke-width':3,'stroke-linejoin':'round','vector-effect':'non-scaling-stroke'},c);
+ svg('line',{id:'cursor',y1:0,y2:90,stroke:'#122d31','stroke-width':2,'vector-effect':'non-scaling-stroke'},c)
+}
+function paint(n){
+ frame=Math.min(170,Math.max(0,Math.round(n)));
+ const [a,q,b,d,g,l,age,mask]=run().samples[frame];
+ set('arr',a);set('q',q);set('good',g);set('dlq',l);set('busy',b+' of 5 busy');set('age',q?'Head age '+age+' ms':'No waiters');set('retry',d+' in retry delay');
+ set('flow',frame>=100?'Input closed':cue().rules.rate+' / s');
+ set('balance',a+' in = '+q+' waiting + '+b+' busy + '+d+' delayed + '+g+' done + '+l+' dead');
+ set('desc',$('balance').textContent);
+ for(let i=0;i<5;i++){$('worker'+i).setAttribute('fill',i<b?'#7ee1b8':'#436064');$('path'+i).classList.toggle('rest',!(mask&(1<<i)))}
+ for(let i=0;i<20;i++)$('bar'+i).setAttribute('fill',i*25<q?'#f9ca71':'#436064');
+ const t=(frame/10).toFixed(1)+' s';
+ $('seek').value=frame;$('seek').setAttribute('aria-valuetext',t);set('compareTime',t);set('clock',t);
+ const x=frame*1000/170;$('cursor').setAttribute('x1',x);$('cursor').setAttribute('x2',x);
+ runs.forEach((r,i)=>{const row=$('row'+i),s=r.samples[frame];row.classList.toggle('chosen',active===i);[1,2,3,4,5,0].forEach((k,j)=>row.children[j+1].textContent=s[k])})
+}
+function pause(){playing=false;cancelAnimationFrame(raf);set('play','▷ Play')}
+function tick(now){
+ if(!playing)return;const n=Math.floor((now-origin)/100);
+ if(n>=170){if(!$('loop').checked){paint(170);pause();return}origin+=17000*Math.floor(n/170)}
+ if(n%170!==frame)paint(n%170);
+ raf=requestAnimationFrame(tick)
+}
+function play(){
+ if(playing)return pause();
+ if(frame===170)paint(0);
+ origin=performance.now()-100*frame;playing=true;set('play','Ⅱ Pause');raf=requestAnimationFrame(tick)
+}
+function select(i){
+ pause();active=(i+cues.length)%cues.length;const c=cue();
+ if(!frozen)selectEditor(c);
+ $('ink').replaceChildren();c.ink.forEach(d=>svg('path',{d,class:'ink'},$('ink')));
+ heading();chart();paint(c.pin)
+}
+cues.forEach((c,i)=>{
+ const b=document.createElement('button');b.id='cue'+i;const k=document.createElement('b');k.textContent='0'+(i+1);b.append(k,document.createElement('span'));b.onclick=()=>select(i);$('cues').append(b);
+ const row=$('matrix').insertRow();row.id='row'+i;row.insertCell().id='name'+i;for(let j=0;j<6;j++)row.insertCell()
+});
+$('play').onclick=play;$('seek').oninput=e=>{pause();paint(+e.target.value)};
+$('chart').onclick=e=>{pause();const b=$('chart').getBoundingClientRect();paint((e.clientX-b.left)/b.width*170)};
+$('begin').onclick=()=>{pause();paint(0)};$('at10').onclick=()=>{pause();paint(100)};$('drain').onclick=()=>{pause();paint(Math.ceil(run().finish/360))};
+$('next').onclick=()=>select(active+1);$('prev').onclick=()=>select(active-1);
+$('motion').checked=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('motion').onchange=()=>document.body.classList.toggle('still',!$('motion').checked);$('motion').onchange();
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select,button,summary')||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='ArrowRight')select(active+1);else if(e.key==='ArrowLeft')select(active-1);else if(e.key===' '){e.preventDefault();play()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+</script><script id="boot">select(active);</script></body></html>

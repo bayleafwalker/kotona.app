@@ -1,0 +1,242 @@
+---
+title: What keeps moving when the slide changes?
+seoTitle: Phasepaint, animated presentations and a queue you can run
+role: exploration
+status: prospective
+lifecycle: current
+area: creative tooling
+published: 2026-12-30
+lastRevised: 2026-12-30
+draft: false
+projects:
+  - phasepaint
+relates:
+  - where-the-raindrop-lands
+  - the-eight-hour-tavern-challenge
+  - how-long-is-a-painting
+tags:
+  - animation
+  - creative-tooling
+  - simulation
+  - presentations
+exhibit:
+  id: queue-study
+  implementation: src/lib/exhibits/queue-study.js
+  fixtures: src/data/exhibits/queue-study.json
+  presentation: src/components/QueueStudy.astro
+  tests:
+    - tests/queue-study.test.mjs
+    - tests/browser/queue-study.spec.mjs
+    - tests/browser/queue-editions.spec.mjs
+summary: >-
+  I gave a queue two more chances to process each bad message. At ten seconds I
+  had 23 fewer dead letters. I could have put that on a slide. Someone in the
+  audience would have asked me to let it run.
+explorePrompt: >-
+  Pick a drawing you have used to explain how a system works. Which question
+  from the audience would make you wish you could run it? In the queue study the
+  dead-letter count at ten seconds favours a policy which takes longer to reject
+  exactly the same messages. Choose one decision for which the timing of an
+  observation could change your answer. Describe two histories that agree up to
+  a named event. Give the components only the rules they would know locally.
+  Specify what a reader can change, which quantities must balance and which
+  observation from a real system could prove your drawing wrong. Then use the
+  same drawing in a talk, a short note and a printed handout. Say what keeps
+  moving during a five-minute interruption, what freezes and what the person
+  reading the handout needs to see.
+---
+
+import QueueStudy from "../../components/QueueStudy.astro";
+import ReproduceExhibit from "../../components/ReproduceExhibit.astro";
+
+I gave a queue two more chances to process each bad message. At ten seconds I
+had 23 fewer dead letters.
+
+I could have put that on a slide. Someone in the audience would have asked me to
+let it run.
+
+**Working model.** I want to be able to put the same drawing in a research note
+and a presentation, leave it running on a wall and take it apart when somebody
+asks a good question. I think a fair amount of the machinery for doing that
+belongs in a painting.
+
+## Where did the 23 go?
+
+Start with **Retries** at ten seconds. Change the attempt limit from three to
+one. Look at the dead letters, then at the number waiting. Try **Drained** with
+each policy. You can follow message 10 through the drawing.
+
+<QueueStudy />
+
+Five workers take 50 milliseconds apiece to process a message. Between them they
+can make 100 attempts a second. I send them 90 messages a second for ten
+seconds. Every tenth message is permanently bad. A failed message waits half a
+second before it rejoins the tail of the queue, unless it has used its last
+attempt.
+
+| Attempt limit | Waiting at 10 s | Dead at 10 s | Dead at the end | Last completion |
+| ------------: | --------------: | -----------: | --------------: | --------------: |
+|             1 |               0 |           89 |              90 |        10.039 s |
+|             2 |               0 |           84 |              90 |        10.594 s |
+|             3 |              57 |           66 |              90 |        11.717 s |
+
+The extra chances bought me some time before I had to admit to the failures.
+They also put perfectly good messages in a queue. With three attempts the
+workers have 810 good messages to process and 270 attempts to spend on the
+other 90. I've given a system with room for 1,000 attempts in ten seconds 1,080
+attempts' worth of work.
+
+Try **Saturation** and **Bad data** separately. You can have a growing queue
+without a single dead letter. You can also have a steady supply of dead letters
+and nobody waiting.
+
+I've rigged the example rather thoroughly in favour of giving up. The next
+version ought to take a service down at second four and bring it back at second
+six. I want to be able to point at one message and show the attempt that saved
+it, and at another that waited while we made the attempt.
+
+## The arrow has a job
+
+In an architecture drawing I'd usually put an arrow back from the workers to the
+queue and write “retry” on it. If I wanted to be particularly helpful I might
+get a small dot to travel along the arrow.
+
+I'd much rather be able to select the arrow and change the delay.
+
+That rules out one tempting way of making a library of animated components. I
+can draw a worker once and give it a little movement to repeat while it's busy.
+If two queues share the worker, I can't prepare the times at which it finishes
+work independently for each queue. They'd both get the whole worker.
+
+I'd give the components rules, connect them and run the assembled drawing. Then
+I could publish the run. A reader who wants to know what happened at second six
+needs a way to find it. A reader who changes the delay needs the model as well.
+I'd keep the first run around so we can disagree about the second one at exactly
+the same instant.
+
+There's a third thing I might put behind the drawing, a trace from the system we
+eventually built. I'd want the reader to be able to tell which of the three
+they're looking at. The queue here is a **simulation**. The five counts balance
+at each sample. That leaves us quite free to have modelled the wrong broker.
+
+## What I had to send you
+
+The figure above runs in the browser in ordinary JavaScript and SVG. It doesn't
+use the Phasepaint decoder. I made two self-contained HTML files to find out how
+much work I could leave out of the reader.
+
+| Offline edition                                                                                            |         File |         Gzip |
+| ---------------------------------------------------------------------------------------------------------- | -----------: | -----------: |
+| <a href="/evidence/queue-study/study.html.txt" download="Queue-study.html">Edit and run the queue</a>      | 24,552 bytes |  9,803 bytes |
+| <a href="/evidence/queue-study/replay.html.txt" download="Queue-replay.html">Replay four recorded runs</a> | 37,189 bytes | 12,178 bytes |
+
+Save either file with the `.html` extension and open it locally. Those are the
+sizes of the complete standalone files, including their controls. The second one
+has neither the editor nor the simulator. It's the larger file.
+
+I wrote down the state every tenth of a second for 17 seconds, including both
+ends. In Chromium the two editions agreed on the message balance and the
+comparison table at all 684 combinations of cue and sample. The site also checks
+the 18 combinations of arrival rate, bad data and attempt limit against a
+separate calculation.
+
+For this little queue it's cheaper to send the rules. A recording still buys me
+something. If I improve the model next Tuesday, the figure you used to make a
+decision on Monday can survive the improvement.
+
+In [the tavern](/notes/the-eight-hour-tavern-challenge/) a cached video loop
+made a rather good case for itself. Here I'd like to see it answer the question
+about the delay.
+
+## Four slides and one drawing
+
+Open the editable copy and choose **Edit scene**. Rename a shared label. Circle
+something on one view. Move to a different instant and pin it. Save an editable
+copy and open it again.
+
+The label should follow you through the talk. The circle should stay on the
+slide where you drew it. I find this a more useful starting point for an editor
+than deciding how many kinds of transition it needs.
+
+I'd call the thing I renamed part of the **material**. It owns the shapes, text,
+connections and local movements. It has a view of its own so I can open it
+without the talk. The **presentation** refers to that material and chooses a
+view, a time, a caption and anything I've drawn over it. Jumping straight to the
+fourth slide has to work. A link to the answer is a fairly basic courtesy to the
+person who sat through the question.
+
+A name like “Workers” is terrible glue. The caption needs to point at the output
+of a particular group of workers even after I've translated the drawing into
+Finnish. If I delete that connection I'd like the editor to show me the loose
+end.
+
+There's good company here.
+[Sozi](https://sozi.baierouge.fr/pages/tutorial-first.html) keeps the
+presentation alongside an SVG.
+[Rive](https://rive.app/docs/editor/data-binding/overview) lets an author bind
+data to the properties of a drawing.
+[Paperdraw](https://paperdraw.dev/guides/system-design-simulation) already lets
+you put a system diagram under load and break things in it.
+
+What I'd like to borrow from [Phasepaint](/projects/phasepaint/) is the ability
+to ask a small player for a particular view at a particular time. A slide could
+frame a few windows in a very large painting. Its labels would stay attached to
+the buildings as I changed the framing. I'd like to pay for drawing the windows
+I can see. An ordinary painting should still open on its own, and this queue has
+no use for a paint decoder.
+
+The difficult part may be letting me type a paragraph. I expect to select a
+word, paste a sentence, change the width of the box and still have the arrow
+land on its edge. I expect to draw a path, put a mark on it and drag a handle
+until the trip takes about as long as I had in mind. I want to do all of that on
+a train with the network gone. The little editor above manages labels and ink.
+It has quite a way to go.
+
+If I ask a model to tidy up the wording, I want to see the proposed edits on the
+same drawing at the same instant and undo them in the usual way. It would be
+unfortunate if a shorter sentence also fixed the queue.
+
+## Cancel the ferry
+
+In
+[Listening Room](https://github.com/bayleafwalker/listening-room/blob/main/docs/runbooks/pixel-scenes.md#compare-histories)
+there are two histories of a winter harbour. Two minutes and eighteen seconds
+in, switch to the one where the ferry was cancelled. The wake goes away. The
+beacon carries on flashing.
+
+I asked the
+[harbour renderer](https://github.com/bayleafwalker/listening-room/tree/638879e87cd2c13252ab6f7f03193d554a687abb/src/pixel_scenes/talvisatama)
+for both pictures at 02:18 and counted the pixels that differed in any channel.
+All 81,910 were in the water. At 03:20 the two pictures were identical. At 11:30
+they differed by 14,752 pixels, this time around the windows and their
+reflections. That's exactly 23 turns of the little 24-second animation after my
+first comparison. I could keep the animation's clock and still lose the evening
+if I threw away the ferry timetable.
+
+In [the rain study](/notes/where-the-raindrop-lands/) I needed the drop and the
+splash to agree. The harbour gives me the other half of the problem. I need to
+be able to change the ferry's mind without consulting the lighthouse.
+
+I'd like to put that harbour on a public page. A static host could serve the
+picture, its player and a small description of the room. Open the page and you
+get the harbour. Choose **Listen** and connect to a station that permits it,
+using its own player where it requires one. The station can go off the air
+without taking the lights out. My library, listening history and controls at
+home can stay at home.
+
+At 128 kilobits a second, eight hours of audio alone come to 460.8 MB per
+listener before overhead. Somebody still has to send it. Two people can open the
+same view by agreeing on when the evening began. They may hear the news several
+seconds apart.
+
+## A question from the floor
+
+Here's the test I'd set for the next version. Put the harbour and the queue in
+the same talk. Hold the queue at ten seconds. Spend five minutes answering a
+question. Go back a slide, then open a link straight to the answer on another
+machine.
+
+There should still be 57 messages waiting. I'd be quite disappointed if the
+lighthouse had spent the last five minutes waiting for me too.
+
+<ReproduceExhibit id="queue-study" />

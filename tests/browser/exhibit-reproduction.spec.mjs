@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { URL } from "node:url";
 
 for (const [slug, id, mutation] of [
+  ["what-keeps-moving-when-the-slide-changes", "queue-study", "skip-retries"],
   ["three-clocks", "three-clocks", "wrong-parser"],
   ["decimal-iron-replay", "decimal-iron-replay", "hide-beacon"],
   ["making-ordinary-ram", "fab-orders", "drop-sales"],

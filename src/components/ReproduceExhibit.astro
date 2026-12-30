@@ -8,10 +8,20 @@ type Props = {
     | "decimal-iron-replay"
     | "spa-week"
     | "take-my-shift"
+    | "queue-study"
     | "fab-orders";
 };
 const { id } = Astro.props;
 const recipes = {
+  "queue-study": {
+    note: "what-keeps-moving-when-the-slide-changes",
+    mutation: "skip-retries",
+    expected:
+      "In the retries case, 57 messages are waiting at ten seconds. The five workers make 1,080 attempts and finish at 11.717 seconds.",
+    rejection:
+      "Give each message one attempt. The queue is empty at ten seconds. The unchanged expectation of 57 waiting must reject this change at retries with exit 1.",
+    browser: "queue-study",
+  },
   "three-clocks": {
     note: "three-clocks",
     mutation: "wrong-parser",

@@ -1,0 +1,839 @@
+---
+import fixture from "../data/exhibits/queue-study.json";
+import { TICKS_PER_SECOND, WORKERS } from "../lib/exhibits/queue-study.js";
+
+// The initial view is the checked ten-second snapshot. Recompute in the reader,
+// so the host never needs to run a simulation to serve the note.
+const cues = [
+  ["headroom", "Headroom"],
+  ["saturation", "Saturation"],
+  ["bad-data", "Bad data"],
+  ["retries", "Retries"],
+].map(([id, name]) => ({
+  name,
+  ...fixture.cases.find((entry) => entry.id === id)!,
+}));
+const { query, expected } = cues[3];
+const [arrived, waiting, busy, delayed, done, dead] = expected.at10;
+
+// Same six counters in both layouts. The paths use the route bits recorded
+// over one sample window. On a phone the retry loop folds into the left column.
+const diagrams = [
+  {
+    layout: "wide",
+    box: "0 0 600 220",
+    routes: [
+      "M120 125H153",
+      "M264 125H297",
+      "M414 107H425Q435 107 435 97V70Q435 60 445 60H459",
+      "M414 143H425Q435 143 435 153V154Q435 164 445 164H459",
+      "M360 81V42Q360 34 352 34H210Q202 34 202 42V78",
+    ],
+  },
+  {
+    layout: "narrow",
+    box: "0 0 300 340",
+    routes: [
+      "M135 54H162",
+      "M225 92V129",
+      "M225 208V245",
+      "M186 208V220Q186 228 178 228H83Q75 228 75 236V245",
+      "M165 170H138 M75 132V120Q75 112 83 112H178Q186 112 186 104V95",
+    ],
+  },
+];
+---
+
+<section
+  id="exhibit"
+  class="exhibit queue-study"
+  data-queue-study
+  aria-label="The cost of a retry"
+>
+  <div class="exhibit-kicker">Queue study · 10 seconds of arrivals</div>
+  <div
+    class="cues"
+    data-controls
+    hidden
+    role="group"
+    aria-label="Presentation cues"
+  >
+    {
+      cues.map(({ name, query: { rate, bad, limit } }, i) => (
+        <button
+          type="button"
+          aria-pressed={i === 3 ? "true" : "false"}
+          data-rate={rate}
+          data-bad={bad}
+          data-limit={limit}
+        >
+          {name}
+        </button>
+      ))
+    }
+  </div>
+  <div class="settings" data-controls hidden>
+    <label
+      ><span>Arrivals</span><select name="rate"
+        >{
+          [60, 90, 120].map((rate) => (
+            <option value={rate} selected={query.rate === rate}>
+              {rate}/s
+            </option>
+          ))
+        }</select
+      ></label
+    >
+    <label
+      ><span>Invalid</span><select name="bad"
+        ><option value="0">None</option><option value="1" selected
+          >1 in 10</option
+        ></select
+      ></label
+    >
+    <label
+      ><span>Attempt limit</span><select name="limit"
+        >{
+          [1, 2, 3].map((limit) => (
+            <option selected={query.limit === limit}>{limit}</option>
+          ))
+        }</select
+      ></label
+    >
+  </div>
+  <noscript
+    ><p>
+      Retries at 10 seconds. There are {query.rate} arrivals per second. Every tenth
+      message fails all three attempts.
+    </p></noscript
+  >
+  <div class="stage">
+    <div class="map">
+      {
+        diagrams.map(({ layout, box, routes }) => (
+          <svg
+            class={layout}
+            viewBox={box}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <marker
+                id={"queue-arrow-" + layout}
+                markerWidth="7"
+                markerHeight="7"
+                refX="5"
+                refY="3"
+                orient="auto"
+                markerUnits="userSpaceOnUse"
+              >
+                <path d="M0 0L6 3L0 6Z" fill="#b4c6be" />
+              </marker>
+            </defs>
+            {routes.map((d, i) => (
+              <>
+                <path
+                  d={d}
+                  class="wire"
+                  marker-end={"url(#queue-arrow-" + layout + ")"}
+                />
+                <path
+                  d={d}
+                  class="trace"
+                  stroke={
+                    ["#a6dddd", "#f9ca71", "#7ee1b8", "#ff9979", "#f9ca71"][i]
+                  }
+                  data-bit={1 << i}
+                />
+              </>
+            ))}
+          </svg>
+        ))
+      }
+      <dl>
+        <div class="arrived">
+          <dt>Arrived</dt><dd data-count="arrived">{arrived}</dd>
+        </div>
+        <div class="waiting">
+          <dt>Waiting</dt><dd data-count="waiting">{waiting}</dd>
+        </div>
+        <div class="busy">
+          <dt>Workers</dt><dd>
+            <span data-count="busy">{busy}</span>/{WORKERS}
+          </dd>
+          <dd class="crew" aria-hidden="true">
+            {
+              Array.from({ length: WORKERS }, (_, i) => (
+                <i class:list={["worker", { lit: i < busy }]} />
+              ))
+            }
+          </dd>
+        </div>
+        <div class="done"><dt>Done</dt><dd data-count="done">{done}</dd></div>
+        <div class="dead">
+          <dt>Dead letters</dt><dd data-count="dead">{dead}</dd>
+        </div>
+        <div class="delayed">
+          <dt>Delayed</dt><dd data-count="delayed">{delayed}</dd>
+        </div>
+      </dl>
+    </div>
+    <div class="readout">
+      <span data-time>10.0 s</span><span data-state>Arrivals ended</span><span
+        >100 attempts/s capacity</span
+      >
+    </div>
+  </div>
+  <div class="timeline" data-controls hidden>
+    <div class="legend">
+      <span>Waiting</span><span>Dead letters</span><span data-scale></span>
+    </div>
+    <svg
+      class="chart"
+      viewBox="0 0 170 50"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <polyline data-waiting></polyline>
+      <polyline data-dead></polyline>
+      <path d="M100 0V50" stroke="currentColor" stroke-dasharray="2 2"></path>
+      <path data-cursor stroke="currentColor" stroke-width="2"></path>
+    </svg>
+    <input
+      type="range"
+      min="0"
+      max="170"
+      value="100"
+      step="1"
+      aria-label="Simulation time"
+    />
+    <div class="ticks">
+      <span>0 s</span><span>10 s · input ends</span><span>17 s</span>
+    </div>
+    <div class="playback">
+      <button type="button" data-play>Play</button>
+      <button type="button" data-start>Start</button>
+      <button type="button" data-stop>At 10 s</button>
+      <button type="button" data-drain>Drained</button>
+      <label><input type="checkbox" name="loop" /> Loop</label>
+    </div>
+  </div>
+  <div class="total" aria-live="polite">
+    <b>Whole run</b> · <span data-total
+      >{query.rate * 10} messages, {expected.tried} attempts, last completion at {
+        (expected.finish / TICKS_PER_SECOND).toFixed(3)
+      } s.</span
+    >
+  </div>
+  <details>
+    <summary>Compare all cues at <span data-time>10.0 s</span></summary>
+    <table aria-label="Messages by cue">
+      <thead
+        ><tr
+          ><th scope="col">Cue</th><th scope="col">Waiting</th><th
+            class="extra"
+            scope="col">Busy</th
+          ><th class="extra" scope="col">Delayed</th><th scope="col">Done</th
+          ><th scope="col">Dead</th></tr
+        ></thead
+      >
+      <tbody>
+        {
+          [
+            ...cues,
+            { name: "Custom", expected: { at10: [0, 0, 0, 0, 0, 0] } },
+          ].map(({ name, expected }, i) => (
+            <tr
+              data-row
+              hidden={i === 4}
+              aria-current={i === 3 ? "true" : "false"}
+            >
+              <th scope="row">{name}</th>
+              {expected.at10.slice(1, 6).map((count, index) => (
+                <td class:list={{ extra: index === 1 || index === 2 }}>
+                  {count}
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </details>
+  <details data-controls hidden>
+    <summary>Follow message #10</summary>
+    <div class="history" data-history></div>
+  </details>
+  <details>
+    <summary>How to read the model</summary>
+    <p>
+      Five workers take messages in arrival order. Each attempt takes 50 ms. An
+      invalid message always fails. It waits 500 ms before rejoining the back of
+      the queue, unless it has used its last attempt. Then it becomes a dead
+      letter. Waiting alone never sends a message there.
+    </p>
+    <p>
+      Arrivals are evenly spaced, starting at zero. At a tie, completions go
+      first, then arrivals, then retries. A free worker takes the next job after
+      each event. The clock samples every 100 ms. Lit squares count busy
+      workers. Moving marks show which routes saw traffic during the last
+      sample. The chart and the history show the whole run, including the
+      future.
+    </p>
+  </details>
+</section>
+<script>
+  import {
+    simulate,
+    SAMPLE_MS,
+    TICKS_PER_SECOND,
+  } from "../lib/exhibits/queue-study.js";
+
+  for (const root of document.querySelectorAll<HTMLElement>(
+    "[data-queue-study]",
+  )) {
+    const get = <T extends Element = HTMLElement>(selector: string) =>
+      root.querySelector<T>(selector)!;
+    const cues = Array.from(
+      root.querySelectorAll<HTMLButtonElement>(".cues button"),
+    );
+    const defaults = cues.map(({ dataset }) => ({
+      rate: Number(dataset.rate),
+      bad: Number(dataset.bad),
+      limit: Number(dataset.limit),
+    }));
+    const traces = defaults.map(simulate);
+    const rate = get<HTMLSelectElement>('[name="rate"]');
+    const bad = get<HTMLSelectElement>('[name="bad"]');
+    const limit = get<HTMLSelectElement>('[name="limit"]');
+    const seek = get<HTMLInputElement>('[type="range"]');
+    const loop = get<HTMLInputElement>('[name="loop"]');
+    const play = get("[data-play]");
+    const rows = Array.from(
+      root.querySelectorAll<HTMLTableRowElement>("[data-row]"),
+    );
+    const paths = root.querySelectorAll<SVGPathElement>("[data-bit]");
+    const counters = [
+      "arrived",
+      "waiting",
+      "busy",
+      "delayed",
+      "done",
+      "dead",
+    ].map((key) => get('[data-count="' + key + '"]'));
+    const workers = root.querySelectorAll(".worker");
+    const times = root.querySelectorAll("[data-time]");
+    const seconds = (tick: number) =>
+      (tick / TICKS_PER_SECOND).toFixed(3) + " s";
+    let run = traces[3];
+    let frame = 100;
+    let timer: number | undefined;
+    const end = () =>
+      Math.ceil((run.finish * 1000) / (TICKS_PER_SECOND * SAMPLE_MS));
+
+    function render(index: number) {
+      frame = index;
+      seek.valueAsNumber = frame;
+      const sample = run.samples[frame];
+      const time = ((frame * SAMPLE_MS) / 1000).toFixed(1) + " s";
+      seek.setAttribute("aria-valuetext", time);
+      times.forEach((item) => (item.textContent = time));
+      get("[data-state]").textContent =
+        frame >= end()
+          ? "Drained"
+          : frame >= 100
+            ? "Arrivals ended"
+            : "Receiving";
+      get("[data-cursor]").setAttribute("d", "M" + frame + " 0V50");
+      counters.forEach(
+        (element, i) => (element.textContent = String(sample[i])),
+      );
+      workers.forEach((worker, i) =>
+        worker.classList.toggle("lit", i < sample[2]),
+      );
+      paths.forEach((path) =>
+        path.classList.toggle("used", !!(sample[7] & Number(path.dataset.bit))),
+      );
+      rows.forEach((row, i) => {
+        if (row.hidden) return;
+        const values = (traces[i] || run).samples[frame];
+        for (let col = 1; col < row.cells.length; col++)
+          row.cells[col].textContent = String(values[col]);
+      });
+    }
+
+    function pause() {
+      window.clearInterval(timer);
+      timer = undefined;
+      play.textContent = "Play";
+      root.classList.remove("playing");
+    }
+
+    function changeRun() {
+      pause();
+      const request = {
+        rate: Number(rate.value),
+        bad: Number(bad.value),
+        limit: Number(limit.value),
+      };
+      const active = defaults.findIndex(
+        (q) =>
+          q.rate === request.rate &&
+          q.bad === request.bad &&
+          q.limit === request.limit,
+      );
+      run = active < 0 ? simulate(request) : traces[active];
+      cues.forEach((cue, i) =>
+        cue.setAttribute("aria-pressed", String(i === active)),
+      );
+      rows.forEach((row, i) => {
+        row.hidden = i === cues.length && active >= 0;
+        row.setAttribute(
+          "aria-current",
+          String(i === (active < 0 ? cues.length : active)),
+        );
+      });
+      get("[data-total]").textContent =
+        request.rate * 10 +
+        " messages, " +
+        run.tried +
+        " attempts, last completion at " +
+        seconds(run.finish) +
+        ".";
+      get("[data-history]").replaceChildren(
+        ...run.history.map(([tick, description]) => {
+          const entry = document.createElement("div");
+          entry.textContent = seconds(tick) + "  " + description;
+          return entry;
+        }),
+      );
+      const peak = Math.max(
+        ...run.samples.map((sample) => Math.max(sample[1], sample[5])),
+      );
+      const max = Math.max(10, Math.ceil(peak / 10) * 10);
+      get("[data-scale]").textContent = "0–" + max + " messages";
+      for (const [line, column] of [
+        ["waiting", 1],
+        ["dead", 5],
+      ] as const) {
+        const points = run.samples.map(
+          (sample, i) =>
+            i + "," + (50 - (50 * sample[column]) / max).toFixed(2),
+        );
+        get("[data-" + line + "]").setAttribute("points", points.join(" "));
+      }
+      render(frame);
+    }
+
+    cues.forEach((cue, i) =>
+      cue.addEventListener("click", () => {
+        rate.value = String(defaults[i].rate);
+        bad.value = String(defaults[i].bad);
+        limit.value = String(defaults[i].limit);
+        frame = 100;
+        changeRun();
+      }),
+    );
+    get(".settings").addEventListener("change", changeRun);
+    function jump(index: number) {
+      pause();
+      render(index);
+    }
+    get("[data-start]").addEventListener("click", () => jump(0));
+    get("[data-stop]").addEventListener("click", () => jump(100));
+    get("[data-drain]").addEventListener("click", () => jump(end()));
+    seek.addEventListener("input", () => jump(seek.valueAsNumber));
+    play.addEventListener("click", () => {
+      if (timer !== undefined) return pause();
+      if (frame >= end()) render(0);
+      play.textContent = "Pause";
+      root.classList.add("playing");
+      timer = window.setInterval(() => {
+        render(frame >= end() ? 0 : frame + 1);
+        if (frame >= end() && !loop.checked) pause();
+      }, SAMPLE_MS);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pause();
+    });
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) pause();
+    });
+    observer.observe(root);
+    changeRun();
+    root
+      .querySelectorAll<HTMLElement>("[data-controls]")
+      .forEach((el) => (el.hidden = false));
+  }
+</script>
+<style>
+  .queue-study {
+    container-type: inline-size;
+    font: 0.9rem/1.5 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    accent-color: var(--accent);
+  }
+  .queue-study [hidden] {
+    display: none;
+  }
+  .cues,
+  .settings {
+    display: grid;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+  .cues {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .settings {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .settings label {
+    grid-template-rows: 1fr auto;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .queue-study button {
+    padding: 0.35rem;
+  }
+  .queue-study button[aria-pressed="true"],
+  .queue-study button[data-play] {
+    background: var(--accent);
+    color: var(--bg-strong);
+    font-weight: 600;
+  }
+  .stage {
+    background: #122d31;
+    color: #f5f2df;
+  }
+  .map {
+    position: relative;
+    height: 13.75rem;
+    background: radial-gradient(#395154 0.8px, transparent 1px) 0 0/1rem 1rem;
+  }
+  .map svg,
+  .map dl {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+  .narrow {
+    display: none;
+  }
+  .wire,
+  .trace,
+  .chart > * {
+    fill: none;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .wire {
+    stroke: #7d9c99;
+  }
+  .trace {
+    opacity: 0;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 5 13;
+  }
+  .trace.used {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .playing .used {
+      animation: flow 0.65s linear infinite;
+    }
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -18;
+    }
+  }
+  .map :where(dl > div) {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    top: 37%;
+    height: 40%;
+    border-radius: 0.35rem;
+    border: 1px solid #668484;
+    background: #1b3a3d;
+  }
+  .map dt {
+    font-size: 0.875rem;
+    font-weight: 550;
+  }
+  .map dd {
+    margin: 0;
+    font: 1.75rem/1.2 var(--font-mono);
+  }
+  .map .arrived {
+    left: 3%;
+    width: 17%;
+  }
+  .map .waiting {
+    left: 26%;
+    width: 18%;
+  }
+  .map .busy {
+    left: 50%;
+    width: 19%;
+  }
+  .map .done,
+  .map .dead {
+    left: 77%;
+    width: 20%;
+    top: 7%;
+  }
+  .map .dead {
+    top: 55%;
+  }
+  .map .delayed {
+    left: 37%;
+    width: 20%;
+    top: 6%;
+    height: 19%;
+    gap: 0.45rem;
+    flex-direction: row;
+  }
+  .map .delayed dd {
+    font-size: 1.1rem;
+  }
+  .delayed dd,
+  .waiting dd {
+    color: #f9ca71;
+  }
+  .dead dd {
+    color: #ff9979;
+  }
+  .done dd {
+    color: #7ee1b8;
+  }
+  .crew {
+    display: flex;
+    gap: 0.2rem;
+    padding-top: 0.28rem;
+  }
+  .worker {
+    height: 0.55rem;
+    width: 0.55rem;
+    background: #526e70;
+  }
+  .worker.lit {
+    background: #a6dddd;
+  }
+  .readout,
+  .legend,
+  .ticks,
+  .playback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.65rem;
+  }
+  .readout {
+    border-top: 1px solid #446360;
+    padding: 0.58rem 3%;
+    font: 0.8rem var(--font-mono);
+  }
+  .readout span:last-child,
+  .legend span:last-child {
+    margin-left: auto;
+  }
+  .legend,
+  .ticks {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .legend {
+    margin: 0.9rem 0 0.4rem;
+  }
+  .legend span:not(:last-child)::before {
+    content: "";
+    display: inline-block;
+    width: 1rem;
+    height: 0.18rem;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+    background: var(--accent);
+  }
+  .legend span:nth-child(2)::before {
+    background: var(--warm);
+  }
+  .chart {
+    width: 100%;
+    height: 3.75rem;
+    display: block;
+    overflow: visible;
+    background: var(--bg);
+  }
+  .chart [data-waiting] {
+    stroke: var(--accent);
+  }
+  .chart [data-dead] {
+    stroke: var(--warm);
+    stroke-dasharray: 5 3;
+  }
+  .timeline input[type="range"] {
+    display: block;
+    width: 100%;
+    margin: 0;
+    height: 1.8rem;
+    cursor: ew-resize;
+  }
+  .ticks {
+    position: relative;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+  }
+  .ticks span:nth-child(2) {
+    white-space: nowrap;
+    position: absolute;
+    left: 58.82%;
+    transform: translateX(-50%);
+  }
+  .playback {
+    margin-top: 0.7rem;
+    gap: 0.4rem;
+  }
+  .playback button {
+    flex: 1;
+  }
+  .playback label {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+  }
+  .total {
+    margin: 1rem 0;
+  }
+  .queue-study details {
+    border-top: 1px solid var(--line);
+    padding: 0.75rem 0 0;
+  }
+  .queue-study details + details {
+    margin-top: 0.75rem;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .history {
+    font: 0.8rem/1.7 var(--font-mono);
+    white-space: pre-wrap;
+    margin-top: 0.7rem;
+  }
+  .queue-study table {
+    width: 100%;
+    display: table;
+    font-size: 0.875rem;
+  }
+  .queue-study th,
+  .queue-study td {
+    min-width: 0;
+    padding: 0.48rem 0.2rem;
+    text-align: right;
+    font-family: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+    font-size: inherit;
+  }
+  .queue-study th:first-child {
+    text-align: left;
+  }
+  tr[aria-current="true"] {
+    background: var(--bg-sunken);
+  }
+  @container (max-width:32rem) {
+    .cues {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .settings {
+      grid-template-columns: 0.9fr 1.15fr 1fr;
+    }
+    .settings select {
+      font-size: 0.85rem;
+      padding: 0.3rem;
+    }
+    .settings label:has(> select) > span {
+      font-size: 0.65rem;
+      letter-spacing: 0.02em;
+    }
+    .map {
+      height: 21.25rem;
+    }
+    .wide,
+    .extra {
+      display: none;
+    }
+    .narrow {
+      display: block;
+    }
+    .map dl > div {
+      top: 5%;
+      left: 5%;
+      width: 40%;
+      height: 22%;
+      flex-direction: column;
+      gap: 0;
+    }
+    .map dl .waiting,
+    .map dl .busy,
+    .map dl .done {
+      left: 55%;
+    }
+    .map dl .busy,
+    .map dl .delayed {
+      top: 39%;
+    }
+    .map dl .done,
+    .map dl .dead {
+      top: 73%;
+    }
+    .map dl .delayed dd {
+      font-size: 1.75rem;
+    }
+    .readout span:last-child {
+      margin: 0;
+    }
+    .playback label {
+      justify-content: center;
+      flex: 1;
+    }
+    .queue-study button {
+      font-size: 0.85rem;
+    }
+    .queue-study table {
+      font-size: 0.8rem;
+    }
+  }
+  @container (max-width:23rem) {
+    .legend [data-scale] {
+      width: 100%;
+    }
+    .settings label:has(> select) > span {
+      text-transform: none;
+      font-size: 0.72rem;
+      letter-spacing: 0;
+    }
+    .playback button {
+      flex: 1 1 36%;
+    }
+    .playback label {
+      justify-content: start;
+    }
+  }
+  @media print {
+    .queue-study [data-controls] {
+      display: none;
+    }
+    .stage {
+      print-color-adjust: exact;
+    }
+  }
+</style>

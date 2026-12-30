@@ -18,7 +18,10 @@ import {
 } from "../src/lib/exhibits/take-my-shift.js";
 import { compareOrders } from "../src/lib/exhibits/fab-orders.js";
 
+import { simulate } from "../src/lib/exhibits/queue-study.js";
+
 const mutations = {
+  "queue-study": "skip-retries",
   "fab-orders": "drop-sales",
   "three-clocks": "wrong-parser",
   "decimal-iron-replay": "hide-beacon",
@@ -37,6 +40,9 @@ function expectedMutationRejection(error) {
     );
   }
   if (error.code !== "ERR_ASSERTION") return false;
+  if (mutation === "skip-retries") {
+    return error.message.startsWith("retries: state after ten seconds");
+  }
   if (mutation === "drop-sales") {
     return error.message.startsWith("sell-the-output: annual reserve saving");
   }
@@ -58,7 +64,7 @@ if (
   (flag !== undefined && (flag !== "--mutation" || mutation !== mutations[id]))
 ) {
   process.stderr.write(
-    "Usage: node scripts/reproduce-exhibit.mjs <three-clocks|decimal-iron-replay|spa-week|take-my-shift|fab-orders> [--mutation <wrong-parser|hide-beacon|net-the-week|borrow-green|drop-sales>]\n" +
+    "Usage: node scripts/reproduce-exhibit.mjs <three-clocks|decimal-iron-replay|spa-week|take-my-shift|fab-orders|queue-study> [--mutation <wrong-parser|hide-beacon|net-the-week|borrow-green|drop-sales|skip-retries>]\n" +
       "Use the mutation for that exhibit only. Normal checks exit 0; a detected disagreement exits 1; usage errors exit 2; an escaped mutation or execution error exits 3.\n",
   );
   process.exitCode = 2;
@@ -73,7 +79,30 @@ if (
       ),
     );
     let passMessage;
-    if (id === "three-clocks") {
+    if (id === "queue-study") {
+      for (const { id: name, query, expected } of fixture.cases) {
+        const input =
+          mutation === "skip-retries" && name === "retries"
+            ? { ...query, limit: 1 }
+            : query;
+        const run = simulate(input);
+        assert.deepEqual(
+          run.samples[100],
+          expected.at10,
+          `${name}: state after ten seconds`,
+        );
+        assert.equal(run.tried, expected.tried, `${name}: attempts`);
+        assert.equal(
+          run.finish,
+          expected.finish,
+          `${name}: last completion tick`,
+        );
+        report(
+          `${name}: ${run.samples[100][1]} waiting, ${run.tried} attempts, drained by ${(run.finish / 3600).toFixed(3)} s`,
+        );
+      }
+      passMessage = `PASS queue-study: ${fixture.cases.length} queue scenarios checked`;
+    } else if (id === "three-clocks") {
       for (const entry of fixture.cases) {
         const query = { ...entry.query };
         if (

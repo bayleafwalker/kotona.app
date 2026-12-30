@@ -23,6 +23,12 @@ const run = (...args) =>
 
 for (const [id, mutation, result, failure] of [
   [
+    "queue-study",
+    "skip-retries",
+    "retries: 57 waiting, 1080 attempts, drained by 11.717 s",
+    "retries: state after ten seconds",
+  ],
+  [
     "three-clocks",
     "wrong-parser",
     "€124.13",

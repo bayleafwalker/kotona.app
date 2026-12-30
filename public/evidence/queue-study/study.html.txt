@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The cost of a retry · Phasepaint research study</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f4f1e8;--paper:#fcfbf7;--ink:#172e31;--dim:#516461;--line:#c9d0c6;--teal:#086654;--rust:#ae4427;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;max-width:1180px;padding:22px 4% 48px;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+header,nav,.row,.keys,.tools,.play,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}
+.brand,.small,nav b,.tag{font:600 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{height:30px;width:30px}
+.small,.tag{color:var(--dim)}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:var(--teal)}
+button,select,input[type=text],textarea{border-radius:6px;border:1px solid var(--line);background:var(--paper);padding:8px 12px}
+button,select{cursor:pointer;font-size:14px;font-weight:550}
+button:hover,select:hover{border-color:var(--teal);color:var(--teal)}
+button.primary,button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+button.primary:hover{background:#08483f}
+:focus-visible{outline:3px solid #d8973a;outline-offset:3px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 18px;gap:5px}
+nav button{text-align:left;color:var(--dim);border:0;border-bottom:3px solid var(--line);border-radius:0;background:transparent;padding:9px 5px}
+nav button[aria-current=true]{border-color:var(--teal);color:var(--teal);background:#e2ebe1}
+nav b{margin-right:9px;font-weight:400}
+h1{font:normal clamp(31px,3.8vw,52px)/1.07 Georgia,'Times New Roman',serif;letter-spacing:-.037em;margin:10px 0}
+p{margin:6px 0 16px}
+#caption{font-size:clamp(16px,1.5vw,19px);color:var(--dim);max-width:960px}
+.panel{border:1px solid var(--line);background:var(--paper);border-radius:12px;overflow:hidden}
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:13px 18px;font-size:14px}
+.strip label{display:flex;gap:6px;align-items:center}
+.strip select{padding:5px 7px;background:var(--bg)}
+.strip strong{font:600 14px var(--mono)}
+.push{margin-left:auto}
+#art{display:block;width:100%;height:auto;background:#122d31;color:#f5f2df}
+#art text{fill:currentColor;font:600 17px system-ui,sans-serif}
+#art .big{font:normal 39px var(--mono)}
+#art .micro{font:normal 14px var(--mono);fill:#c0d0ca}
+#art .node{fill:#1b3a3d;stroke:#668484;stroke-width:1}
+#art .wire{stroke:#648587;fill:none;stroke-width:2}
+#art .route{stroke-width:3;fill:none;stroke-dasharray:6 21;stroke-linecap:round;animation:flow 1.15s linear infinite}
+#art .rest{opacity:0}
+@keyframes flow{to{stroke-dashoffset:-54}}
+body.still .route{animation:none!important}
+@media (prefers-reduced-motion:reduce){.route{animation:none!important}}
+#art .mint{color:#7ee1b8}#art .peach{color:#ff9979}#art .gold{color:#f9ca71}
+#art .balance{font:normal 15px var(--mono);fill:#d4e5dc}
+#art .ink{fill:none;stroke:#fff794;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+body.pen #art{cursor:crosshair;touch-action:none}
+.scroll{overflow-x:auto}
+#chart{display:block;width:100%;height:78px;cursor:crosshair}
+.timeline{padding:14px 20px 15px}
+.legend{font-size:13px;gap:16px;color:var(--dim)}
+.legend span:before{display:inline-block;content:'';vertical-align:middle;background:var(--teal);width:13px;height:3px;margin-right:6px}
+.legend span:nth-child(2):before{background:var(--rust)}
+.legend small{font-size:12px}
+#seek{display:block;width:100%;margin:0;cursor:ew-resize}
+.ticks{position:relative;height:22px;font:12px var(--mono);color:var(--dim)}
+.ticks span{position:absolute;top:3px}
+.play{border-top:1px solid var(--line);padding:12px 18px;gap:8px;font-size:14px}
+.play label{display:flex;align-items:center;gap:4px}
+#clock{font:600 18px var(--mono);min-width:76px;text-align:center}
+#play{min-width:87px}
+#tail{font:14px/1.6 var(--mono);margin:14px 0}
+.panel + .row{justify-content:space-between}
+details{border-top:1px solid var(--line);margin-top:8px;padding:12px 0}
+summary{font-weight:600;cursor:pointer}
+details p{font-size:15px;max-width:85ch;color:var(--dim)}
+table{border-collapse:collapse;font-size:14px;width:100%}td,th{white-space:nowrap;padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}tr.chosen{background:#dce9df}
+#editBox{padding:14px;background:#e6ebe2;border:1px solid var(--line);border-radius:8px;margin:12px 0}
+#editBox label{display:block;margin-bottom:8px;font-size:13px;flex:1}
+#editBox input,#editBox textarea{width:100%;font-size:15px}
+#editBox .row label{min-width:130px}
+#editBox small{color:var(--dim)}
+#live{color:var(--rust)}
+footer{color:var(--dim);font-size:13px;margin-top:12px}
+@media(max-width:760px){body{padding:12px 12px 30px}.tools{gap:5px}nav{grid-template-columns:repeat(2,1fr);margin:12px 0}#art{min-width:750px}.push{margin-left:0}.strip{padding:10px;gap:8px}.timeline{padding:10px}.play{padding:12px}.legend{gap:8px}.legend small{display:none}.brand{font-size:11px}button{padding:7px 9px}.scrollhint{display:block!important}}
+@media print{header .tools,nav,.play,#editBox,input,#live,.scrollhint{display:none!important}#art{min-width:0}body{padding:0;print-color-adjust:exact}details{break-inside:avoid}}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#0b6959" d="M1 1h14v14H1zm16 16h14v14H17z"/><circle cx="24" cy="8" r="7" fill="#c65c39"/><path d="M1 31L15 17v14Z" fill="#172e31"/></svg>Phasepaint &nbsp; / &nbsp; Queue study</div>
+<div class="tools" id="author"><button id="edit" aria-expanded="false">Edit scene</button><button id="save">Save editable copy</button><button class="primary" id="export">Export replay ↓</button></div><div class="tag" id="badge" hidden>Recorded simulation · Read only</div></header>
+<nav id="cues" aria-label="Presentation cues"></nav>
+<h1 id="title"></h1><p id="caption"></p>
+<div id="editBox" hidden>
+<div class="row"><label>Cue name<input id="cueName" type="text" maxlength="24"></label><label style="flex:3">Heading<input id="headline" type="text" maxlength="90"></label></div>
+<label>Caption<textarea id="bodyText" rows="2" maxlength="270"></textarea></label>
+<div class="row" id="labels"></div>
+<div class="row"><button id="pen" aria-pressed="false">Draw on this cue</button><button id="undo">Undo stroke</button><button id="pin">Pin current time</button><small id="pinned"></small></div>
+<small>Names on the diagram are shared. Ink, headings and pinned times belong to one cue. Save a copy to keep changes.</small>
+</div>
+<section class="panel" aria-label="Queue simulation">
+<div class="strip"><span class="tag">Simulation</span><div id="inputs" class="row"><label>Arrivals<select id="rate"><option>60</option><option>90</option><option>120</option></select>/s</label><label>Invalid<select id="bad"><option value="0">None</option><option value="1">Every 10th</option></select></label><label>Attempt limit<select id="limit"><option>1</option><option>2</option><option>3</option></select></label><button id="reset">Reset rules</button></div><strong id="spec" hidden></strong><span id="load" class="push"></span></div>
+<div class="scroll"><svg id="art" viewBox="0 0 1000 306" role="img" aria-labelledby="desc">
+<title id="desc">Queue and workers</title>
+<defs>
+<pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="#395154"/></pattern>
+<marker id="arrow" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3"><path d="M0 0L6 3L0 6Z" fill="#94adaa"/></marker>
+</defs>
+<rect width="1000" height="306" fill="#122d31"/><rect width="1000" height="306" fill="url(#grid)"/>
+<g id="wires"></g>
+<g transform="translate(30 94)"><rect class="node" width="145" height="110" rx="8"/><text id="l0" x="14" y="27"></text><text class="big" id="arr" x="14" y="70"></text><text class="micro" id="flow" x="14" y="94"></text></g>
+<g transform="translate(232 94)"><rect class="node" width="187" height="110" rx="8"/><text id="l1" x="14" y="27"></text><text class="big gold" id="q" x="14" y="70"></text><g id="bars"></g></g>
+<g transform="translate(478 94)"><rect class="node" width="173" height="110" rx="8"/><text id="l2" x="14" y="27"></text><g id="crew"></g><text class="micro" id="busy" x="14" y="94"></text></g>
+<g transform="translate(777 34)"><rect class="node" width="190" height="98" rx="8"/><text id="l3" x="15" y="30"></text><text class="big mint" id="good" x="14" y="77"></text></g>
+<g transform="translate(777 162)"><rect class="node" width="190" height="98" rx="8"/><text id="l4" x="15" y="30"></text><text class="big peach" id="dlq" x="14" y="77"></text></g>
+<g transform="translate(340 18)"><rect fill="#254548" width="216" height="41" rx="20"/><text x="108" y="26" text-anchor="middle" id="retry" class="gold"></text></g>
+<text x="449" y="80" text-anchor="middle" class="micro">500 ms delay</text>
+<text x="323" y="232" text-anchor="middle" class="micro" id="age"></text>
+<text x="564" y="232" text-anchor="middle" class="micro">100 attempts/s</text>
+<text x="30" y="285" class="balance" id="balance"></text>
+<g id="ink"></g>
+</svg></div>
+<small class="scrollhint" style="display:none;padding:6px">Swipe across the diagram for the full view.</small>
+<div class="timeline"><div class="legend"><span>Waiting now</span><span>Dead letters to date</span><small>Messages · same scale</small><b class="push" id="scale"></b></div>
+<svg id="chart" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true"></svg>
+<input type="range" min="0" max="170" value="100" step="1" id="seek" aria-label="Simulation time in tenths of a second">
+<div class="ticks"><span>0 s</span><span style="left:58.82%;transform:translateX(-50%)">10 s · input ends</span><span style="right:0">17 s</span></div></div>
+<div class="play"><button id="play" class="primary">▷ Play</button><output id="clock"></output><button id="begin">Start</button><button id="at10">At 10 s</button><button id="drain">Drained</button><label><input id="loop" type="checkbox">Loop run</label><label><input id="motion" type="checkbox">Flow marks</label><div class="keys push"><button id="prev" aria-label="Previous cue">←</button><button id="next" aria-label="Next cue">→</button></div></div>
+</section>
+<div class="row"><div id="tail"></div><span class="small" id="live"></span></div>
+<details open><summary>Compare all cues at <span id="compareTime"></span></summary><div class="scroll"><table><thead><tr><th>Run</th><th>Waiting</th><th>Busy</th><th>Delayed</th><th>Done</th><th>Dead</th><th>Total in</th></tr></thead><tbody id="matrix"></tbody></table></div></details>
+<details><summary>Follow message #10</summary><p id="history"></p></details>
+<details><summary>Model, timing and limits</summary>
+<p>Ten seconds of evenly spaced arrivals starting at zero. Five workers share a single unbounded FIFO queue. Every attempt takes 50 ms. An invalid message always fails. After a failed attempt it waits 500 ms before rejoining the tail, unless it has used its last attempt. Then it goes straight to the dead-letter queue. Slow service alone never sends a message there.</p>
+<p>The model uses 3,600 integer ticks per second. Events at a shared tick run in order of completions, arrivals, then retries, dispatching available workers after each event. Samples are taken after those events every 100 ms. Time labels in the history are rounded to the nearest millisecond. Offered work is the eventual number of attempts per second of initial input, including future retries.</p>
+<p>The chart shows the whole run, including its future. Five lit squares mean five busy workers. A queue bar represents up to 25 waiting messages. Oldest age runs from original arrival for the first item in line. Flow marks show routes used during the preceding 100 ms and can repeat while the clock is paused. They carry no message count. Press ← or → for a cue, or Space to play when the page has focus.</p>
+<p>This is a synthetic model. It excludes timeouts, worker crashes, duplicates, expiry, priority, capacity limits on storage and redrive. A fresh replay cycle resets the entire run. The counters describe this model only.</p></details>
+<footer>Independent HTML / SVG experiment · No Phasepaint runtime required · All calculations and edits stay on this device.</footer>
+<script type="application/json" id="source">null</script>
+<script id="model">
+// Each arrival has an identity. The trace stores sampled states and a witness.
+function simulate({rate,bad,limit}){
+ const hz=3600,events=new Map(),queue=[],history=[],samples=[];
+ let busy=0,wait=0,good=0,dead=0,total=0,tried=0,finish=0,mask=0,now;
+ function at(t,k,m){
+  if(!events.has(t)) events.set(t,[[],[],[]]);
+  events.get(t)[k].push(m)
+ }
+ for(let i=0;i<rate*10;i++){
+  const t=i*hz/rate;
+  at(t,1,{id:i+1,born:t,n:0,invalid:bad&&(i+1)%10===0})
+ }
+ function log(m,what){if(m.id===10)history.push([now,what])}
+ function dispatch(){
+  while(busy<5 && queue.length){
+   const m=queue.shift();busy++;tried++;m.n++;mask|=2;
+   log(m,'Attempt '+m.n+' starts');at(now+180,0,m);
+  }
+ }
+ for(now=0;now<=17*hz;now++){
+  const list=events.get(now);
+  if(list)for(let k=0;k<3;k++)for(const m of list[k]){
+   if(k===0){
+    busy--;finish=now;
+    if(!m.invalid){good++;mask|=4;log(m,'Acknowledged')}
+    else if(m.n>=limit){dead++;mask|=8;log(m,'Failed → dead letter')}
+    else{wait++;mask|=16;at(now+1800,2,m);log(m,'Failed → retry delay')}
+   }else{
+    if(k===1){total++;mask|=1;log(m,'Arrived')}else{wait--;mask|=16;log(m,'Rejoined FIFO')}
+    queue.push(m)
+   }
+   dispatch();
+  }
+  if(now%360===0){
+   if(total!==good+dead+queue.length+busy+wait)throw Error('Message imbalance');
+   samples.push([total,queue.length,busy,wait,good,dead,queue.length?Math.round((now-queue[0].born)/3.6):0,mask]);mask=0;
+  }
+ }
+ const invalid=bad?rate:0;
+ if(total!==good+dead||dead!==invalid||tried!==total+invalid*(limit-1))throw Error('Drain invariant');
+ return {samples,history,tried,finish}
+}
+</script>
+<script id="player">
+const $=id=>document.getElementById(id),set=(id,s)=>$(id).textContent=s;
+const template=document.documentElement.cloneNode(true),saved=JSON.parse($('source').textContent);
+const frozen=!!saved?.runs;
+const defaults=[
+ ['Headroom','Ten attempts to spare.','Ninety messages arrive each second. Five workers can handle a hundred attempts. Watch the queue while every message succeeds.',90,0],
+ ['Saturation','A backlog without a single dead letter.','At 120 arrivals per second, the workers fall behind. Every message is valid. Move to the end of the run and the backlog clears.',120,0],
+ ['Bad data','An empty queue can hide a failure.','Only sixty messages arrive each second. Every tenth is invalid. The queue stays short while dead letters accumulate.',60,1],
+ ['Retries','How 90 messages become 108 attempts.','Every tenth message fails three times. Five workers can handle 100 attempts a second. Can they keep up with 90 new messages?',90,1]
+];
+const base=i=>({rate:defaults[i][3],bad:defaults[i][4],limit:3});
+const scene=saved?.scene||{labels:['Accepted','Waiting','Workers','Completed','Dead letters'],cues:defaults.map(([name,title,caption],i)=>({name,title,caption,rules:base(i),pin:100,ink:[]}))};
+const cues=scene.cues,runs=saved?.runs||cues.map(c=>simulate(c.rules));
+let active=saved?.active??3,frame=0,playing=false,origin,raf,pen=false,stroke=null;
+const cue=()=>cues[active],run=()=>runs[active],time=t=>(t/3600).toFixed(3)+' s';
+const svg=(kind,props,parent)=>{const a=document.createElementNS('http://www.w3.org/2000/svg',kind);for(const [k,v] of Object.entries(props))a.setAttribute(k,v);parent.append(a);return a};
+const routes=['M175 149H230','M419 149H476','M651 126H683Q702 126 702 107V102Q702 83 721 83H775','M651 172H683Q702 172 702 191V192Q702 211 721 211H775','M583 94V55Q583 39 567 39H325Q309 39 309 55V92'];
+routes.forEach((d,i)=>{svg('path',{d,class:'wire','marker-end':'url(#arrow)'},$('wires'));svg('path',{d,stroke:['#a6dddd','#f9ca71','#7ee1b8','#ff9979','#f9ca71'][i],class:'route',id:'path'+i},$('wires'))});
+for(let i=0;i<20;i++)svg('rect',{x:14+i*8,y:81,width:6,height:13,rx:1,id:'bar'+i},$('bars'));
+for(let i=0;i<5;i++)svg('rect',{x:14+i*30,y:46,width:23,height:23,rx:4,id:'worker'+i},$('crew'));
+const differing=()=>Object.keys(base(active)).some(k=>base(active)[k]!==cue().rules[k]);
+function heading(){
+ const c=cue(),r=c.rules;
+ set('title',differing()&&c.title===defaults[active][1]?'What changes with these rules?':c.title);
+ set('caption',differing()&&c.caption===defaults[active][2]?('In ten seconds '+r.rate*10+' new messages need '+run().tried+' attempts. The workers have 1,000 service slots in those ten seconds. Delayed retries may finish later.'):c.caption);
+ scene.labels.forEach((s,i)=>set('l'+i,s));
+ set('spec',r.rate+'/s · '+(r.bad?'10% invalid':'All valid')+' · '+r.limit+' max attempts');
+ set('load','Offered work '+(run().tried/10)+' / 100 attempts/s');
+ set('live',differing()?'Modified rules':'');
+ set('tail','After drain · '+run().tried.toLocaleString('en-US')+' attempts · last completion at '+time(run().finish));
+ set('history',run().history.map(([t,s])=>time(t)+'  '+s).join('   /   '));
+ if(!frozen)set('pinned','Pinned at '+(c.pin/10).toFixed(1)+' s');
+ cues.forEach((q,i)=>{const b=$('cue'+i);b.setAttribute('aria-current',String(i===active));b.lastChild.textContent=q.name;set('name'+i,q.name+' · '+q.rules.rate+'/s')});
+}
+function chart(){
+ const s=run().samples,top=Math.max(10,Math.ceil(Math.max(...s.map(a=>Math.max(a[1],a[5])))/10)*10);
+ const c=$('chart');c.replaceChildren();set('scale','0 – '+top);
+ svg('rect',{x:1000*10/17,y:0,width:1000*7/17,height:90,fill:'#ecefe8'},c);
+ for(let y of [5,45,85])svg('path',{d:'M0 '+y+'h1000',stroke:'#c8d2c9','stroke-dasharray':'4 5'},c);
+ for(let j of [1,5])svg('polyline',{points:s.map((a,i)=>i*1000/170+','+(85-a[j]*80/top)).join(' '),fill:'none',stroke:j===1?'#086654':'#ae4427','stroke-width':3,'stroke-linejoin':'round','vector-effect':'non-scaling-stroke'},c);
+ svg('line',{id:'cursor',y1:0,y2:90,stroke:'#122d31','stroke-width':2,'vector-effect':'non-scaling-stroke'},c)
+}
+function paint(n){
+ frame=Math.min(170,Math.max(0,Math.round(n)));
+ const [a,q,b,d,g,l,age,mask]=run().samples[frame];
+ set('arr',a);set('q',q);set('good',g);set('dlq',l);set('busy',b+' of 5 busy');set('age',q?'Head age '+age+' ms':'No waiters');set('retry',d+' in retry delay');
+ set('flow',frame>=100?'Input closed':cue().rules.rate+' / s');
+ set('balance',a+' in = '+q+' waiting + '+b+' busy + '+d+' delayed + '+g+' done + '+l+' dead');
+ set('desc',$('balance').textContent);
+ for(let i=0;i<5;i++){$('worker'+i).setAttribute('fill',i<b?'#7ee1b8':'#436064');$('path'+i).classList.toggle('rest',!(mask&(1<<i)))}
+ for(let i=0;i<20;i++)$('bar'+i).setAttribute('fill',i*25<q?'#f9ca71':'#436064');
+ const t=(frame/10).toFixed(1)+' s';
+ $('seek').value=frame;$('seek').setAttribute('aria-valuetext',t);set('compareTime',t);set('clock',t);
+ const x=frame*1000/170;$('cursor').setAttribute('x1',x);$('cursor').setAttribute('x2',x);
+ runs.forEach((r,i)=>{const row=$('row'+i),s=r.samples[frame];row.classList.toggle('chosen',active===i);[1,2,3,4,5,0].forEach((k,j)=>row.children[j+1].textContent=s[k])})
+}
+function pause(){playing=false;cancelAnimationFrame(raf);set('play','▷ Play')}
+function tick(now){
+ if(!playing)return;const n=Math.floor((now-origin)/100);
+ if(n>=170){if(!$('loop').checked){paint(170);pause();return}origin+=17000*Math.floor(n/170)}
+ if(n%170!==frame)paint(n%170);
+ raf=requestAnimationFrame(tick)
+}
+function play(){
+ if(playing)return pause();
+ if(frame===170)paint(0);
+ origin=performance.now()-100*frame;playing=true;set('play','Ⅱ Pause');raf=requestAnimationFrame(tick)
+}
+function select(i){
+ pause();active=(i+cues.length)%cues.length;const c=cue();
+ if(!frozen)selectEditor(c);
+ $('ink').replaceChildren();c.ink.forEach(d=>svg('path',{d,class:'ink'},$('ink')));
+ heading();chart();paint(c.pin)
+}
+cues.forEach((c,i)=>{
+ const b=document.createElement('button');b.id='cue'+i;const k=document.createElement('b');k.textContent='0'+(i+1);b.append(k,document.createElement('span'));b.onclick=()=>select(i);$('cues').append(b);
+ const row=$('matrix').insertRow();row.id='row'+i;row.insertCell().id='name'+i;for(let j=0;j<6;j++)row.insertCell()
+});
+$('play').onclick=play;$('seek').oninput=e=>{pause();paint(+e.target.value)};
+$('chart').onclick=e=>{pause();const b=$('chart').getBoundingClientRect();paint((e.clientX-b.left)/b.width*170)};
+$('begin').onclick=()=>{pause();paint(0)};$('at10').onclick=()=>{pause();paint(100)};$('drain').onclick=()=>{pause();paint(Math.ceil(run().finish/360))};
+$('next').onclick=()=>select(active+1);$('prev').onclick=()=>select(active-1);
+$('motion').checked=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('motion').onchange=()=>document.body.classList.toggle('still',!$('motion').checked);$('motion').onchange();
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select,button,summary')||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='ArrowRight')select(active+1);else if(e.key==='ArrowLeft')select(active-1);else if(e.key===' '){e.preventDefault();play()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+</script>
+<script id="editor">
+function selectEditor(c){
+ for(let k of ['rate','bad','limit'])$(k).value=c.rules[k];
+ for(let [k,id] of [['name','cueName'],['title','headline'],['caption','bodyText']])$(id).value=c[k]
+}
+function calculate(){
+ pause();const r=cue().rules;
+ for(let k of ['rate','bad','limit'])r[k]=+$(k).value;
+ runs[active]=simulate(r);heading();chart();paint(frame)
+}
+for(let k of ['rate','bad','limit'])$(k).onchange=calculate;
+$('reset').onclick=()=>{cue().rules=base(active);selectEditor(cue());calculate()};
+for(let [k,id] of [['name','cueName'],['title','headline'],['caption','bodyText']])$(id).oninput=e=>{cue()[k]=e.target.value;heading()};
+scene.labels.forEach((s,i)=>{
+ const l=document.createElement('label'),a=document.createElement('input');l.textContent='Shared label '+(i+1);a.type='text';a.maxLength=i===0?10:14;a.value=s;
+ a.oninput=()=>{scene.labels[i]=a.value;heading()};l.append(a);$('labels').append(l)
+});
+function setPen(v){pen=v;$('pen').setAttribute('aria-pressed',String(v));document.body.classList.toggle('pen',v)}
+$('edit').onclick=()=>{pause();const box=$('editBox');box.hidden=!box.hidden;$('edit').setAttribute('aria-expanded',String(!box.hidden));setPen(false)};
+$('pin').onclick=()=>{cue().pin=frame;heading()};
+$('pen').onclick=()=>setPen(!pen);$('undo').onclick=()=>{cue().ink.pop();$('ink').lastElementChild?.remove()};
+function xy(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('art').getScreenCTM().inverse());return [Math.round(p.x),Math.round(p.y)].join(' ')}
+$('art').onpointerdown=e=>{if(!pen||!e.isPrimary)return;pause();$('art').setPointerCapture(e.pointerId);stroke=svg('path',{d:'M'+xy(e),class:'ink'},$('ink'))};
+$('art').onpointermove=e=>{if(stroke&&e.isPrimary)stroke.setAttribute('d',stroke.getAttribute('d')+' L'+xy(e))};
+$('art').onlostpointercapture=()=>{if(stroke)cue().ink.push(stroke.getAttribute('d'));stroke=null};
+function save(replay){
+ pause();
+ const doc=template.cloneNode(true),find=id=>doc.querySelector('#'+id);
+
+ if(replay){
+  for(const id of ['model','editor','author','inputs','editBox'])find(id)?.remove();
+  find('spec').hidden=false;find('badge').hidden=false;
+ }
+ if(!replay&&!find('editor'))doc.querySelector('body').append($('editor').cloneNode(true));
+ find('source').textContent=JSON.stringify({scene,active,runs:replay?runs:undefined}).replaceAll('<','\\u003c');
+ const start=document.createElement('script');start.id='boot';start.textContent='select(active);';doc.querySelector('body').append(start);
+ const a=document.createElement('a');a.download=replay?'Queue-replay.html':'Queue-editable.html';
+ a.href=URL.createObjectURL(new Blob(['<!doctype html>\n',doc.outerHTML],{type:'text/html'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$('save').onclick=()=>save(false);$('export').onclick=()=>save(true);
+</script>
+<script id="boot">select(active)</script>
+</body></html>
