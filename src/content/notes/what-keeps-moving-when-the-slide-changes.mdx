@@ -90,10 +90,49 @@ Try **Saturation** and **Bad data** separately. You can have a growing queue
 without a single dead letter. You can also have a steady supply of dead letters
 and nobody waiting.
 
-I've rigged the example rather thoroughly in favour of giving up. The next
-version ought to take a service down at second four and bring it back at second
-six. I want to be able to point at one message and show the attempt that saved
-it, and at another that waited while we made the attempt.
+## Letter 357
+
+I've rigged the example rather thoroughly in favour of giving up. So I took the
+address directory down at second four and brought it back at second six. An
+attempt to deliver a perfectly good letter fails if the worker finishes it while
+the directory is down.
+
+I kept the three attempts and tried an obvious improvement. If I can tell that
+an address is permanently bad, I can put that letter aside immediately. That
+leaves more time for the good ones.
+
+I lost thirteen of them.
+
+| During the outage experiment  | Attempts | Delivered | Dead |
+| ----------------------------- | -------: | --------: | ---: |
+| Retry everything              |    1,244 |       810 |   90 |
+| Set aside known bad addresses |    1,068 |       797 |  103 |
+
+<a href="/evidence/queue-study/outage.html.txt" download="Letter-357.html">
+  Download the second experiment
+</a>
+then open the saved HTML file and choose **Split outcome #357**. The first queue
+is so busy that the last attempt on letter 357 finishes at 6.889 seconds. The
+directory is back. In the shorter queue the same letter uses up its last chance
+at 5.506 seconds.
+
+I'd be reluctant to recommend a backlog as a recovery mechanism. I'd quite like
+to know who decided that half a second was a good time to wait.
+
+I
+[moved the outage](https://github.com/bayleafwalker/phasepaint/tree/f997c325225cd39e2a001d3ea7b59c316f345d8a/experiments/materials/queue)
+in 40-millisecond steps from the start of the run to second eight. With the
+shorter queue and half-second waits, valid letters went to dead letters at all
+201 starting times. Waiting one second and then two brought that down to zero.
+Even with an empty queue, the third attempt now finishes at least 3.1 seconds
+after the first. The two-second outage can't cover both.
+
+The longer wait has a price. Across those starts the worst 95th percentile time
+for a valid letter to reach a decision rose from 2.394 to 4.328 seconds. A quick
+rejection counts as a quick decision. With a four-second outage even the longer
+waits lost valid letters at 21 of the 201 starts. I picked the starting times.
+The fraction tells me how often the example broke on that grid. A real failure
+rate would take rather more work.
 
 ## The arrow has a job
 

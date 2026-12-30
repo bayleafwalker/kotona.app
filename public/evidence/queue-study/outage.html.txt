@@ -1,0 +1,1599 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>What does a retry buy? · Phasepaint</title>
+    <link rel="icon" href="data:," />
+    <style>:root {
+  --ink: #163234;
+  --muted: #526364;
+  --line: #ccd2c8;
+  --base: #006859;
+  --alt: #ac4024;
+  --paper: #f6f5ee;
+  --card: #fffef9;
+  --mono:
+    ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --serif: Georgia, "Times New Roman", serif;
+  font:
+    16px/1.48 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+main {
+  max-width: 1180px;
+  margin: auto;
+  padding: 24px 36px;
+}
+header,
+footer,
+.brand,
+.controls,
+.plot-title,
+.legend,
+.playback,
+.jumpbar,
+.witness-bar,
+#picks,
+#lookup,
+.controls label {
+  display: flex;
+  align-items: center;
+}
+header,
+footer,
+.plot-title {
+  justify-content: space-between;
+}
+header {
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 14px;
+}
+.brand {
+  gap: 12px;
+  font-size: 15px;
+}
+.brand span:first-of-type {
+  font-weight: 750;
+}
+.divider {
+  color: #738580;
+}
+.tag,
+footer {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.tag {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.intro {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 30px;
+  align-items: center;
+  padding: 30px 0;
+}
+h1,
+h2 {
+  font: normal clamp(38px, 4.4vw, 58px)/1.07 var(--serif);
+  letter-spacing: -0.043em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(25px, 2.4vw, 33px);
+  letter-spacing: -0.025em;
+}
+.intro p {
+  line-height: 1.5;
+  max-width: 57ch;
+}
+.controls {
+  gap: 14px 26px;
+  flex-wrap: wrap;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.controls label,
+#lookup {
+  font-size: 14px;
+  gap: 7px;
+  cursor: pointer;
+}
+button,
+select,
+input {
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  accent-color: var(--base);
+}
+button,
+select,
+#message {
+  background: var(--card);
+  border: 1px solid #aebcb4;
+  border-radius: 5px;
+  padding: 6px 10px;
+  min-height: 34px;
+}
+button,
+select,
+summary,
+input[type="checkbox"],
+input[type="range"] {
+  cursor: pointer;
+}
+button {
+  line-height: 1.2;
+}
+button:hover:enabled,
+select:hover {
+  background: #ecf0e9;
+  border-color: var(--ink);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button[aria-pressed="true"],
+button.play {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+button[aria-pressed="true"]:hover:enabled,
+button.play:hover:enabled {
+  background: #205356;
+}
+:focus-visible {
+  outline: 3px solid #2179bd;
+  outline-offset: 3px;
+}
+input[type="checkbox"] {
+  margin: 0;
+  width: 17px;
+  height: 17px;
+}
+#reset-rules {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.result {
+  margin: 24px 0 18px;
+}
+.result p {
+  margin-top: 7px;
+  color: var(--muted);
+}
+.instrument {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.left,
+.right {
+  padding: 20px;
+  min-width: 0;
+}
+.left {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+}
+.right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.plot-title {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#metric {
+  font-size: 16px;
+  font-weight: 600;
+  padding-left: 6px;
+}
+.legend {
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.base {
+  color: var(--base);
+}
+.alt {
+  color: var(--alt);
+}
+.legend span::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 22px;
+  border-top: 3px solid currentColor;
+  margin-right: 6px;
+}
+.legend .alt::before {
+  border-top-style: dashed;
+}
+#plot {
+  position: relative;
+  flex: 1;
+  min-height: 222px;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+#chart {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#chart text {
+  font: 11px var(--mono);
+  fill: var(--muted);
+}
+.playback {
+  gap: 14px;
+}
+.play {
+  min-width: 72px;
+}
+#clock {
+  flex: 1;
+  min-width: 0;
+  width: 100px;
+  height: 26px;
+  margin: 0;
+}
+#time {
+  font: 15px var(--mono);
+  width: 8ch;
+  text-align: right;
+}
+table {
+  border-collapse: collapse;
+  text-align: right;
+  width: 100%;
+  font-size: 14px;
+}
+th,
+td {
+  padding: 4px 0;
+}
+th {
+  font-weight: 500;
+  text-align: left;
+}
+thead th {
+  font-weight: 650;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+thead th:not(:first-child) {
+  text-align: right;
+  width: 29%;
+}
+td {
+  font-family: var(--mono);
+}
+#totals {
+  border-top: 1px solid var(--line);
+}
+#totals tr:first-child th,
+#totals tr:first-child td {
+  padding-top: 8px;
+}
+#capacity,
+.hint {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.slots {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+}
+.slots i {
+  font: 11px/18px var(--mono);
+  display: inline-block;
+  width: 15px;
+  text-align: center;
+  background: #e8ebe4;
+  border-radius: 2px;
+}
+.slots i[data-lane="A"] {
+  color: white;
+  background: #32585b;
+}
+.slots i[data-lane="B"] {
+  color: #402d04;
+  background: #ecc46b;
+}
+.jumpbar {
+  border-top: 1px solid var(--line);
+  padding: 12px 20px;
+  flex-wrap: wrap;
+  gap: 8px;
+  grid-column: 1/-1;
+}
+#fork {
+  margin-left: auto;
+}
+.difference {
+  font-size: 15px;
+  color: var(--muted);
+  padding: 14px 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+.witness {
+  margin: 24px 0 32px;
+}
+.witness-bar {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.witness-bar h2 {
+  margin-right: auto;
+}
+#picks {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#lookup {
+  gap: 6px;
+}
+#message {
+  width: 7ch;
+  font-family: var(--mono);
+  padding: 4px 6px;
+}
+#invalid {
+  color: var(--alt);
+}
+#story {
+  margin: 12px 0 14px;
+}
+.trails {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 1fr 1fr;
+}
+.trail {
+  background: var(--card);
+  padding: 15px 18px;
+  border-top: 3px solid currentColor;
+}
+.trail h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.event {
+  color: var(--ink);
+  display: flex;
+  text-align: left;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #e4e6de;
+  border-radius: 0;
+}
+.event:last-child {
+  border-bottom: none;
+}
+.event time {
+  padding: 2px 6px;
+  font: 13px var(--mono);
+  white-space: nowrap;
+  border-radius: 3px;
+}
+.event[aria-current="true"] time {
+  outline: 2px solid currentColor;
+}
+.event[data-after="true"] {
+  color: var(--muted);
+}
+details {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+summary {
+  font-weight: 600;
+}
+details p {
+  margin-top: 12px;
+  max-width: 77ch;
+}
+footer {
+  padding: 20px 0;
+  border-top: 1px solid var(--ink);
+  margin-top: 12px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sr {
+  width: 1px;
+  height: 1px;
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 960px) {
+  main {
+    padding: 18px 22px;
+  }
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 20px 0;
+  }
+  .intro p {
+    max-width: 80ch;
+  }
+  .left,
+  .right {
+    padding: 14px;
+  }
+  .instrument {
+    grid-template-columns: minmax(0, 1fr) 310px;
+  }
+  .controls {
+    gap: 12px 18px;
+  }
+  .jumpbar {
+    padding: 10px 14px;
+  }
+  .witness-bar h2 {
+    width: 100%;
+  }
+}
+@media (max-width: 740px) {
+  main {
+    padding: 16px;
+  }
+  .tag {
+    display: none;
+  }
+  .intro p,
+  .result p,
+  #story,
+  details {
+    font-size: 15px;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 12px 8px;
+  }
+  #reset-rules {
+    margin-left: 0;
+    justify-self: start;
+  }
+  .controls label:last-of-type {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  #reset-rules {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .instrument,
+  .trails {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .left {
+    border-right: none;
+  }
+  .right {
+    border-top: 1px solid var(--line);
+  }
+  #plot {
+    min-height: 180px;
+  }
+  #fork {
+    margin-left: 0;
+  }
+  .witness-bar {
+    gap: 10px;
+  }
+  .jumpbar button,
+  #picks button {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  .legend {
+    gap: 9px;
+  }
+  #metric {
+    font-size: 14px;
+  }
+  button,
+  select,
+  input {
+    min-height: 36px;
+  }
+  input[type="checkbox"] {
+    min-height: 0;
+  }
+}
+@media (max-width: 410px) {
+  main {
+    padding: 13px;
+  }
+  .controls {
+    grid-template-columns: 1fr auto;
+  }
+  .controls label {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .controls select {
+    padding: 4px 3px;
+  }
+  .left,
+  .right,
+  .jumpbar {
+    padding: 11px;
+  }
+  .playback {
+    gap: 8px;
+  }
+  .play {
+    min-width: 60px;
+  }
+  #time {
+    font-size: 14px;
+  }
+  .trail {
+    padding: 12px;
+  }
+  .event {
+    font-size: 13px;
+  }
+}
+</style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 38 24" width="38" height="24" aria-hidden="true">
+            <path
+              d="M1 4h13l9 16h14M1 20h13l9-16h14"
+              fill="none"
+              stroke="#14685e"
+              stroke-width="3"
+            />
+            <path
+              d="M12 4h2l9 16h14"
+              fill="none"
+              stroke="#ad4426"
+              stroke-width="3"
+            />
+          </svg>
+          <span>Phasepaint</span><span class="divider">/</span> Queue study
+        </div>
+        <span class="tag">Synthetic traffic</span>
+      </header>
+      <section class="intro">
+        <h1>What does a retry buy?</h1>
+        <p>
+          Two runs give five workers the same arrivals. One policy retries every
+          failure. The other recognises a permanently invalid message and sends
+          it straight to dead letter.
+        </p>
+      </section>
+      <form class="controls" id="rules">
+        <label
+          >Arrivals
+          <select id="rate" name="rate">
+            <option value="60">60/s</option>
+            <option value="90" selected>90/s</option>
+            <option value="120">120/s</option>
+          </select>
+        </label>
+        <label
+          >Attempts
+          <select id="limit" name="limit">
+            <option>1</option>
+            <option>2</option>
+            <option selected>3</option>
+          </select>
+        </label>
+        <label
+          ><input id="bad" type="checkbox" checked />Every tenth invalid</label
+        >
+        <label
+          ><input id="outage" type="checkbox" checked />Outage, 4–6 s</label
+        >
+        <label><input id="shared" type="checkbox" />Share with queue B</label>
+        <button id="reset-rules" type="button">Reset</button>
+      </form>
+
+      <section
+        class="result"
+        aria-label="Outcome after drain"
+        aria-live="polite"
+      >
+        <h2 id="finding">
+          Open the offline edition or serve this folder locally.
+        </h2>
+        <p id="interpretation">
+          Run <code>node build.mjs</code> and open
+          <code>dist/index.html</code> to play from disk.
+        </p>
+      </section>
+      <noscript>Enable JavaScript to run this local comparison.</noscript>
+      <section class="instrument" aria-label="Explore the two runs">
+        <div class="left">
+          <div class="plot-title">
+            <label
+              ><span class="sr">Plot</span>
+              <select id="metric">
+                <option value="1">Waiting</option>
+                <option value="3">Retry delay</option>
+                <option value="5">Dead letters</option>
+                <option value="6">Head age (ms)</option>
+                <option value="B" disabled>B waiting</option>
+              </select>
+            </label>
+            <div class="legend">
+              <span class="base">Retry all</span>
+              <span class="alt">Classify</span>
+            </div>
+          </div>
+          <div id="plot" title="Select a point to inspect it">
+            <svg id="chart" role="img" aria-label="Count over time"></svg>
+          </div>
+          <div class="playback">
+            <button type="button" class="play" id="play">Play</button>
+            <input
+              type="range"
+              id="clock"
+              min="0"
+              max="61200"
+              step="10"
+              value="36000"
+              aria-label="Simulation time"
+            />
+            <output for="clock" id="time">10.000 s</output>
+          </div>
+        </div>
+        <div class="right">
+          <table>
+            <caption class="sr">
+              Exact counts at the selected time and final outcomes
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" id="now">At cursor</th>
+                <th scope="col" class="base">Retry all</th>
+                <th scope="col" class="alt">Classify</th>
+              </tr>
+            </thead>
+            <tbody id="counts"></tbody>
+            <tbody id="totals"></tbody>
+          </table>
+          <p id="capacity"></p>
+        </div>
+        <div class="jumpbar">
+          <button id="split">First split</button>
+          <button id="recover">Recovery</button>
+          <button id="close">Input ends</button>
+          <button id="drain">Drain</button>
+          <button
+            id="fork"
+            title="Keep prior decisions. Classify failures from the cursor onwards."
+          >
+            Classify from here
+          </button>
+        </div>
+      </section>
+      <p class="difference" id="difference"></p>
+      <section class="witness">
+        <div class="witness-bar">
+          <h2>Follow a message</h2>
+          <div id="picks"></div>
+          <form id="lookup">
+            <label for="message">ID</label>
+            <input
+              type="text"
+              id="message"
+              size="5"
+              maxlength="5"
+              autocomplete="off"
+              spellcheck="false"
+              aria-describedby="invalid"
+            />
+            <button>Find</button>
+          </form>
+        </div>
+        <p id="invalid" role="alert"></p>
+        <p id="story"></p>
+        <div class="trails" id="trails"></div>
+        <p class="hint">
+          Select any event to inspect both runs at that instant. Outlined times
+          mark the last event so far for this message.
+        </p>
+      </section>
+      <details>
+        <summary>What the two runs assume</summary>
+        <p>
+          Queue A accepts evenly spaced arrivals for ten seconds starting at
+          zero. Each attempt occupies a worker for 50 ms. A failed attempt waits
+          500 ms before rejoining the tail. The attempt limit includes the
+          original delivery.
+        </p>
+        <p>
+          During the outage, valid A attempts finishing from 4.000 s up to 6.000
+          s fail transiently. A completion at 6.000 s succeeds. An invalid A
+          item stays invalid throughout, even during the outage. Classification
+          is perfect and costs no time.
+        </p>
+        <p>
+          When enabled, B accepts 180 valid messages at 30/s from 2 s up to 8 s.
+          Each occupies a shared worker for 100 ms. Busy workers finish their
+          current job. When both queues have work, dispatch alternates between
+          them. The chart combines both queues unless “B waiting” is selected.
+          Head age uses the older of the two front messages, measured since
+          original arrival.
+        </p>
+        <p>
+          At a shared tick, completions precede new arrivals, which precede
+          returning retries. An available worker can start after each event. The
+          model counts 3,600 ticks per second. Lines join samples 100 ms apart.
+          The cursor and event log use exact ticks rounded to milliseconds for
+          display. Replaying a run changes only the cursor.
+        </p>
+        <p>
+          “Classify from here” creates a fresh comparison against the retry-all
+          baseline. Only completions from the cursor onward use classification.
+          Existing delays still return. Changing a traffic setting resets the
+          branch to the start.
+        </p>
+      </details>
+      <details>
+        <summary>What would make this evidence about a real system?</summary>
+        <p>
+          Start with anonymised delivery IDs linked across attempts. Capture
+          enqueue, service start, completion, retry eligibility, retry admission
+          and final disposition with clock uncertainty. Measure worker
+          concurrency, per-queue service distributions, dispatch fairness,
+          backoff and jitter, and the dependency’s failure and recovery times.
+        </p>
+        <p>
+          Check whether a supposedly permanent error ever recovers. Count false
+          classifications, timeouts, redeliveries, expiry, lost acknowledgements
+          and dead-letter redrives. Look at successful work and delay per queue
+          as well as total drain time.
+        </p>
+        <p>
+          Fit the model to one interval. Compare its occupancy, latency
+          percentiles and terminal outcomes against held-out incidents before
+          changing policy. A replay alone cannot tell us whether the alternative
+          load would have changed the outage itself.
+        </p>
+      </details>
+      <footer>
+        <span>Phasepaint · Queue study</span
+        ><span>Local simulation · No telemetry</span>
+      </footer>
+    </main>
+    <script type="module">// One finite, deterministic simulation. Rendering and playback have no authority
+// over when a message arrives, starts service, fails, rejoins or completes.
+export const TICKS_PER_SECOND = 3600;
+export const SAMPLE_MS = 100;
+export const SAMPLE_TICKS = 360;
+export const WORKERS = 5;
+export const DEFAULTS = Object.freeze({
+  rate: 90,
+  bad: 1,
+  limit: 3,
+  outage: false,
+  classified: false,
+  shared: false,
+});
+
+const HZ = TICKS_PER_SECOND;
+const RETRY_DELAY = HZ / 2;
+const SERVICE = { A: HZ / 20, B: HZ / 10 };
+const MASK = { arrive: 1, start: 2, ack: 4, dead: 8, delay: 16, rejoin: 16 };
+const LABEL = {
+  arrive: "Arrived",
+  rejoin: "Rejoined FIFO",
+  ack: "Acknowledged",
+  delay: "Failed → retry delay",
+  dead: "Failed → dead letter",
+};
+const POLICY = ["limit", "classified", "outage"];
+const COMPLETE = 0,
+  ARRIVAL = 1,
+  RETURN = 2;
+
+function rulesFor(options) {
+  const rules = { ...DEFAULTS, ...options };
+  if (
+    Object.keys(rules).some((key) => !Object.hasOwn(DEFAULTS, key)) ||
+    ![60, 90, 120].includes(rules.rate) ||
+    ![0, 1].includes(rules.bad) ||
+    ![1, 2, 3].includes(rules.limit) ||
+    ["outage", "classified", "shared"].some(
+      (key) => typeof rules[key] !== "boolean",
+    )
+  )
+    throw new RangeError("Unsupported queue study rules");
+  return Object.freeze(rules);
+}
+
+function checkTick(tick) {
+  if (!Number.isSafeInteger(tick) || tick < 0)
+    throw new RangeError("Expected a nonnegative integer tick");
+}
+
+function schedule(initialRules, changes) {
+  const calendar = new Map();
+  const events = [];
+  const workers = Array(WORKERS).fill(null);
+  const queues = { A: [], B: [] };
+  let next = "A";
+  let rules = initialRules;
+  let revision = 0;
+
+  function at(tick, priority, job) {
+    if (!calendar.has(tick)) calendar.set(tick, [[], [], []]);
+    calendar.get(tick)[priority].push(job);
+  }
+
+  for (let i = 0; i < rules.rate * 10; i++) {
+    at((i * HZ) / rules.rate, ARRIVAL, {
+      id: i + 1,
+      lane: "A",
+      attempt: 0,
+      worker: null,
+    });
+  }
+  if (rules.shared) {
+    for (let i = 0; i < 180; i++) {
+      at(2 * HZ + i * (HZ / 30), ARRIVAL, {
+        id: `B${i + 1}`,
+        lane: "B",
+        attempt: 0,
+        worker: null,
+      });
+    }
+  }
+
+  function emit(tick, job, kind, reason = null) {
+    events.push(Object.freeze({ tick, ...job, kind, reason }));
+  }
+
+  function dispatch(tick) {
+    while (queues.A.length || queues.B.length) {
+      const index = workers.indexOf(null);
+      if (index < 0) return;
+      const lane = queues[next].length ? next : next === "A" ? "B" : "A";
+      next = lane === "A" ? "B" : "A";
+      const job = queues[lane].shift();
+      workers[index] = job;
+      job.worker = index + 1;
+      job.attempt++;
+      emit(tick, job, "start");
+      at(tick + SERVICE[lane], COMPLETE, job);
+    }
+  }
+
+  function complete(tick, job) {
+    workers[job.worker - 1] = null;
+    // The dependency can recover. A malformed message cannot. If both apply,
+    // a known permanent fault takes precedence over the transient failure.
+    let reason = null;
+    if (job.lane === "A") {
+      if (rules.bad && job.id % 10 === 0) reason = "permanent";
+      else if (rules.outage && tick >= 4 * HZ && tick < 6 * HZ)
+        reason = "transient";
+    }
+    if (!reason) emit(tick, job, "ack");
+    else if (
+      job.attempt >= rules.limit ||
+      (rules.classified && reason === "permanent")
+    ) {
+      emit(tick, job, "dead", reason);
+    } else {
+      emit(tick, job, "delay", reason);
+      at(tick + RETRY_DELAY, RETURN, job);
+    }
+    job.worker = null;
+  }
+
+  // Ten ticks divide every permitted arrival interval, delay and service
+  // duration. A policy change can occur between events and takes effect at
+  // the next decision. At a tie, dispatch after EACH event in insertion order.
+  for (let tick = 0; calendar.size; tick += 10) {
+    const bucket = calendar.get(tick);
+    if (!bucket) continue;
+    while (revision < changes.length && changes[revision].tick <= tick) {
+      rules = changes[revision++].rules;
+    }
+    calendar.delete(tick);
+    for (const [priority, jobs] of bucket.entries()) {
+      for (const job of jobs) {
+        if (priority === COMPLETE) complete(tick, job);
+        else {
+          emit(tick, job, priority === ARRIVAL ? "arrive" : "rejoin");
+          queues[job.lane].push(job);
+        }
+        dispatch(tick);
+      }
+    }
+  }
+  return Object.freeze(events);
+}
+
+// Project the ledger into counters. Each cursor owns its state. Backward
+// seeks create a new cursor rather than rewinding a live producer.
+function projector(events) {
+  const empty = () => ({
+    arrived: 0,
+    waiting: [],
+    busy: 0,
+    delayed: 0,
+    done: 0,
+    dead: 0,
+  });
+  const a = empty(),
+    b = empty();
+  const workers = Array(WORKERS).fill(null);
+  const born = new Map();
+  let index = 0,
+    tried = 0;
+  function apply(event) {
+    const state = event.lane === "A" ? a : b;
+    switch (event.kind) {
+      case "arrive":
+        born.set(event.id, event.tick);
+        state.arrived++;
+        state.waiting.push(event.id);
+        break;
+      case "rejoin":
+        state.delayed--;
+        state.waiting.push(event.id);
+        break;
+      case "start":
+        if (
+          state.waiting.shift() !== event.id ||
+          workers[event.worker - 1] !== null
+        )
+          throw new Error("Dispatch violated FIFO or worker exclusivity");
+        workers[event.worker - 1] = event.id;
+        state.busy++;
+        tried++;
+        break;
+      default:
+        if (workers[event.worker - 1] !== event.id)
+          throw new Error("Completion without worker ownership");
+        workers[event.worker - 1] = null;
+        state.busy--;
+        if (event.kind === "ack") state.done++;
+        else if (event.kind === "delay") state.delayed++;
+        else state.dead++;
+    }
+  }
+  return (tick) => {
+    while (index < events.length && events[index].tick <= tick)
+      apply(events[index++]);
+    const mask = { A: 0, B: 0 };
+    for (
+      let i = index - 1;
+      i >= 0 && events[i].tick > tick - SAMPLE_TICKS;
+      i--
+    ) {
+      mask[events[i].lane] |= MASK[events[i].kind];
+    }
+    function row(state, bits) {
+      const { arrived, waiting, busy, delayed, done, dead } = state;
+      if (arrived !== waiting.length + busy + delayed + done + dead)
+        throw new Error("Message imbalance");
+      const age = waiting.length
+        ? Math.round(((tick - born.get(waiting[0])) * 1000) / HZ)
+        : 0;
+      return [arrived, waiting.length, busy, delayed, done, dead, age, bits];
+    }
+    const A = row(a, mask.A);
+    const B = row(b, mask.B);
+    const total = A.slice(0, 6).map((count, i) => count + B[i]);
+    total.push(Math.max(A[6], B[6]), A[7] | B[7]);
+    return {
+      tick,
+      row: total,
+      lanes: { A, B },
+      workers: [...workers],
+      tried,
+      heads: { A: a.waiting[0] ?? null, B: b.waiting[0] ?? null },
+    };
+  };
+}
+
+function run(initialRules, changes) {
+  const events = schedule(initialRules, changes);
+  const trails = new Map();
+  for (const event of events) {
+    if (!trails.has(event.id)) trails.set(event.id, []);
+    trails.get(event.id).push(event);
+  }
+  const trail = (id) => [...(trails.get(id) ?? [])];
+  const history = trail(10).map(({ tick, kind, attempt }) => [
+    tick,
+    kind === "start" ? `Attempt ${attempt} starts` : LABEL[kind],
+  ]);
+  const finish = events.at(-1).tick;
+  const end = Math.max(
+    17 * HZ,
+    Math.ceil(finish / SAMPLE_TICKS) * SAMPLE_TICKS,
+  );
+  const samples = [],
+    lanes = { A: [], B: [] };
+  const frame = projector(events);
+  let sample;
+  for (let tick = 0; tick <= end; tick += SAMPLE_TICKS) {
+    sample = frame(tick);
+    samples.push(sample.row);
+    lanes.A.push(sample.lanes.A);
+    lanes.B.push(sample.lanes.B);
+  }
+  const [arrived, , , , done, dead] = sample.row;
+  if (
+    arrived !== done + dead ||
+    arrived !== initialRules.rate * 10 + (initialRules.shared ? 180 : 0)
+  ) {
+    throw new Error("Queue failed to drain");
+  }
+
+  let inspect = projector(events),
+    last = -1;
+  function stateAt(tick) {
+    checkTick(tick);
+    if (tick < last) inspect = projector(events);
+    last = tick;
+    return inspect(tick);
+  }
+  return {
+    samples,
+    history,
+    tried: sample.tried,
+    finish,
+    events,
+    trail,
+    lanes,
+    stateAt,
+    initialRules,
+    changes: Object.freeze(changes),
+    rules: changes.at(-1)?.rules ?? initialRules,
+  };
+}
+
+export function simulate(options = {}) {
+  return run(rulesFor(options), []);
+}
+
+// Branch from decision history. A delay already committed by an earlier
+// failure remains scheduled. Future changes on the parent branch are dropped.
+export function branch(parent, patch, tick = 0) {
+  checkTick(tick);
+  if (
+    !Object.keys(patch).length ||
+    Object.keys(patch).some((key) => !POLICY.includes(key))
+  )
+    throw new RangeError("Branches can change limit, classified or outage");
+  if (tick > parent.finish) throw new RangeError("Cannot branch after drain");
+  const prior = parent.changes.filter((change) => change.tick < tick);
+  const base = prior.at(-1)?.rules ?? parent.initialRules;
+  const rules = rulesFor({ ...base, ...patch });
+  if (!tick) return run(rules, []);
+  return run(parent.initialRules, [...prior, Object.freeze({ tick, rules })]);
+}
+
+function firstDifference(a, b, equals, timestamp) {
+  for (let index = 0; index < Math.max(a.length, b.length); index++) {
+    const left = a[index] ?? null,
+      right = b[index] ?? null;
+    if (!left || !right || !equals(left, right)) {
+      return { tick: timestamp(index, left, right), index, left, right };
+    }
+  }
+  return null;
+}
+
+export function compare(left, right) {
+  const first = firstDifference(
+    left.events,
+    right.events,
+    (a, b) => Object.keys(a).every((key) => a[key] === b[key]),
+    (_, a, b) => Math.min(a?.tick ?? Infinity, b?.tick ?? Infinity),
+  );
+  const sample = firstDifference(
+    left.samples,
+    right.samples,
+    (a, b) => a.every((value, i) => value === b[i]),
+    (index) => index * SAMPLE_TICKS,
+  );
+  const difference = (i) => right.samples.at(-1)[i] - left.samples.at(-1)[i];
+  return {
+    first,
+    sample,
+    delta: {
+      attempts: right.tried - left.tried,
+      finish: right.finish - left.finish,
+      done: difference(4),
+      dead: difference(5),
+    },
+  };
+}
+
+const el = (id) => document.getElementById(id);
+const clock = el("clock"),
+  chart = el("chart"),
+  plot = el("plot");
+const seconds = (tick) => (tick / HZ).toFixed(3) + " s";
+const instant = (tick) => seconds(tick).replace(" s", "");
+const sum = (n) => n.toLocaleString("en-US");
+const title = ["Retry all", "Classify"];
+const tone = ["base", "alt"];
+let runs,
+  comparison,
+  until,
+  at = 10 * HZ,
+  marker,
+  selected = 10,
+  branchTick = 0;
+let animation = null,
+  frameTime,
+  previous;
+let trails = [];
+
+function rules() {
+  return {
+    rate: +el("rate").value,
+    bad: +el("bad").checked,
+    limit: +el("limit").value,
+    outage: el("outage").checked,
+    shared: el("shared").checked,
+  };
+}
+
+function recompute(tick = 0) {
+  stop();
+  branchTick = tick;
+  const input = rules();
+  const base = simulate(input);
+  runs = [base, branch(base, { classified: true }, tick)];
+  comparison = compare(...runs);
+  until =
+    (Math.max(...runs.map((run) => run.samples.length)) - 1) * SAMPLE_TICKS;
+  clock.max = until;
+  el("fork").textContent = branchTick
+    ? "Classify from start"
+    : "Classify from here";
+  el("recover").hidden = !input.outage;
+  el("metric").querySelector('[value="B"]').disabled = !input.shared;
+  if (!input.shared && el("metric").value === "B") el("metric").value = "1";
+  const { first, sample, delta } = comparison;
+  const work = -delta.attempts;
+  const successes = delta.done;
+  const change =
+    successes === 0
+      ? "the same number of successes"
+      : sum(Math.abs(successes)) +
+        (successes > 0 ? " more" : " fewer") +
+        (Math.abs(successes) === 1 ? " success" : " successes");
+  el("finding").textContent = work
+    ? `${sum(Math.abs(work))} ${work > 0 ? "fewer" : "more"} attempts, ${change}.`
+    : "Both policies use the same number of attempts.";
+  const [a, b] = runs;
+  const good = (run) => run.samples.at(-1)[4];
+  const poison = input.bad ? input.rate : 0;
+  const lost = (run) => run.samples.at(-1)[5] - poison;
+  const outcome = `Retry all delivers ${sum(good(a))} messages. Classify delivers ${sum(good(b))}.`;
+  let result;
+  if (lost(a) === 0 && lost(b) === 0)
+    result = "Every valid message survives the outage.";
+  else if (lost(a) === 0)
+    result = `With less time in the queue, ${lost(b)} valid messages use all their attempts before recovery.`;
+  else if (lost(b) === 0)
+    result = `Only retry all exhausts the attempts of valid messages during the outage. It loses ${lost(a)}.`;
+  else
+    result = `During the outage, retry all loses ${lost(a)} valid messages and classify loses ${lost(b)}.`;
+  el("interpretation").textContent = !first
+    ? !input.bad
+      ? "Every message is valid, so there is nothing to classify."
+      : input.limit === 1
+        ? "With one attempt every failure goes straight to dead letter."
+        : "No permanent failure remains to classify after the chosen branch time."
+    : outcome +
+      " " +
+      (input.outage
+        ? result
+        : `Both policies eventually send all ${poison} invalid messages to dead letter.`);
+  el("split").disabled = !first;
+  el("split").textContent = first
+    ? "First split · " + seconds(first.tick)
+    : "No split";
+  const when = branchTick
+    ? `Classification begins at ${seconds(branchTick)}. `
+    : "";
+  el("difference").textContent =
+    when +
+    (first
+      ? `At ${seconds(first.tick)}, #${first.left.id} fails permanently. Retry all schedules another attempt. Classify sends it to dead letter.` +
+        (sample
+          ? ` The first differing 100 ms sample is at ${seconds(sample.tick)}.`
+          : "")
+      : "The two event histories are identical.");
+  el("capacity").textContent = input.shared
+    ? "A takes 50 ms. B takes 100 ms. Both queues use the same five workers."
+    : "Each occupied slot serves one A message for 50 ms.";
+  const counts = [
+    ["Workers", "slots"],
+    ["Waiting", 1],
+    ...(input.shared ? [["Waiting in B", "B"]] : []),
+    ["Retry delay", 3],
+    ["Completed", 4],
+    ["Dead letters", 5],
+    ["Arrived", 0],
+  ];
+  el("counts").innerHTML = counts
+    .map(
+      ([label, field]) =>
+        `<tr><th scope="row">${label}</th><td data-key="${field}"></td><td data-key="${field}"></td></tr>`,
+    )
+    .join("");
+  el("totals").innerHTML = [
+    ["All attempts", (run) => sum(run.tried)],
+    ["Final dead", (run) => sum(run.samples.at(-1)[5])],
+    ["Drain time", (run) => seconds(run.finish)],
+  ]
+    .map(
+      ([label, render]) =>
+        `<tr><th scope="row">${label}</th>${runs.map((run) => `<td>${render(run)}</td>`).join("")}</tr>`,
+    )
+    .join("");
+  const terminal = (run, id) => run.trail(id).at(-1).kind;
+  const changed =
+    b.events.find(
+      (e) =>
+        e.reason === "transient" &&
+        e.kind === "dead" &&
+        terminal(a, e.id) === "ack",
+    ) ??
+    a.events.find(
+      (e) =>
+        e.reason === "transient" &&
+        e.kind === "dead" &&
+        terminal(b, e.id) === "ack",
+    );
+  const recovered = b.events.find(
+    (e) =>
+      e.kind === "delay" &&
+      e.reason === "transient" &&
+      terminal(b, e.id) === "ack",
+  );
+  const choices = [[10, input.bad ? "Invalid" : "Valid"]];
+  if (changed) choices.push([changed.id, "Split outcome"]);
+  if (recovered && recovered.id !== changed?.id)
+    choices.push([recovered.id, "Recovered"]);
+  if (input.shared) choices.push(["B1", "Shared"]);
+  el("picks").replaceChildren(
+    ...choices.map(([id, text]) => {
+      const button = document.createElement("button");
+      button.textContent = `${text} #${id}`;
+      button.value = id;
+      button.onclick = () => inspect(id);
+      return button;
+    }),
+  );
+  inspect(changed?.id ?? recovered?.id ?? 10);
+  draw();
+  seek(Math.min(at, until));
+}
+
+function describe(event) {
+  const { kind, reason, attempt, worker, lane } = event;
+  const failure = reason === "permanent" ? "Permanent" : "Transient";
+  return {
+    arrive: "Entered queue " + lane,
+    rejoin: "Rejoined the tail",
+    start: `Attempt ${attempt} · worker ${worker}`,
+    ack: "Acknowledged",
+    dead: failure + " → dead letter",
+    delay: failure + " → 500 ms delay",
+  }[kind];
+}
+
+function inspect(id) {
+  const traces = runs.map((run) => run.trail(id));
+  if (!traces[0].length) {
+    el("invalid").textContent =
+      "Choose an A number from 1 to " +
+      runs[0].rules.rate * 10 +
+      (runs[0].rules.shared ? " or B1 to B180." : ".");
+    return;
+  }
+  selected = id;
+  el("invalid").textContent = "";
+  el("message").value = selected;
+  for (const button of el("picks").children)
+    button.setAttribute("aria-pressed", button.value === String(id));
+  const [a, b] = traces.map((trace) => trace.at(-1));
+  const reason = traces.flat().some((e) => e.reason === "permanent")
+    ? "invalid"
+    : "valid";
+  const late = a.kind === "ack" ? a : b;
+  const early = a.kind === "dead" ? a : b;
+  el("story").textContent =
+    a.kind !== b.kind
+      ? `#${id} is valid. In ${a.kind === "ack" ? "Retry all" : "Classify"}, it succeeds ${late.tick < 4 * HZ ? "before the outage" : "after recovery"} at ${seconds(late.tick)}. The other run exhausts its attempts at ${seconds(early.tick)}, while the dependency is still down.`
+      : reason === "invalid"
+        ? `#${id} is permanently invalid. More time cannot repair its input.`
+        : b.lane === "B"
+          ? `#${id} needs a worker for 100 ms. It shares capacity with A, but does not call the failing dependency.`
+          : b.kind === "dead"
+            ? `#${id} is valid. Both runs exhaust its attempt budget during the outage.`
+            : traces.flat().some((e) => e.kind === "delay")
+              ? `#${id} is valid. At least one attempt fails during the outage. Both policies eventually deliver it.`
+              : `#${id} succeeds without a retry in both runs.`;
+  const panels = traces.map((events, index) => {
+    const trail = document.createElement("div");
+    trail.className = "trail " + tone[index];
+    const end = events.at(-1);
+    trail.innerHTML = `<h3>${title[index]}<span>${end.kind === "ack" ? "Delivered" : "Dead letter"} · ${seconds(end.tick)}</span></h3>`;
+    for (const event of events) {
+      const row = document.createElement("button");
+      row.className = "event";
+      row.innerHTML = `<span>${describe(event)}</span><time datetime="PT${instant(event.tick)}S">${seconds(event.tick)}</time>`;
+      row.dataset.tick = event.tick;
+      row.onclick = () => jump(event.tick);
+      trail.append(row);
+    }
+    return trail;
+  });
+  el("trails").replaceChildren(...panels);
+  trails = panels.map((panel) => [...panel.querySelectorAll(".event")]);
+  markEvents();
+}
+
+function markEvents() {
+  for (const trail of trails) {
+    const active = trail.findLast((button) => +button.dataset.tick <= at);
+    for (const button of trail) {
+      button.setAttribute("aria-current", String(button === active));
+      button.dataset.after = String(+button.dataset.tick > at);
+    }
+  }
+}
+
+function value(state, metric) {
+  return metric === "B" ? state.lanes.B[1] : state.row[+metric];
+}
+
+function draw() {
+  const metric = el("metric").value;
+  const series = runs.map((run) =>
+    metric === "B"
+      ? run.lanes.B.map((row) => row[1])
+      : run.samples.map((row) => row[+metric]),
+  );
+  const w = plot.clientWidth,
+    h = plot.clientHeight;
+  const peak = Math.max(1, ...series.flat());
+  const scale = 10 ** Math.floor(Math.log10(peak));
+  const top = Math.max(2, Math.ceil(peak / (scale / 2)) * (scale / 2));
+  const start = top >= 1000 ? 44 : 32,
+    end = w - 9,
+    bottom = h - 29;
+  const x = (t) => start + ((end - start) * t) / until;
+  const y = (v) => bottom - ((bottom - 29) * Math.min(v, top)) / top;
+  const number = (n) => n.toFixed(2);
+  const label = el("metric").selectedOptions[0].textContent;
+  chart.setAttribute(
+    "aria-label",
+    `${label} over ${instant(until)} seconds. Peaks of ${Math.max(...series[0])} for retry all and ${Math.max(...series[1])} for classify.`,
+  );
+  chart.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  const marks = [];
+  if (runs[0].rules.outage) {
+    marks.push(`<rect x="${x(4 * HZ)}" y="23" width="${x(6 * HZ) - x(4 * HZ)}" height="${bottom - 23}" fill="#f3e5c4" />
+      <text x="${x(5 * HZ)}" y="15" text-anchor="middle">outage</text>`);
+  }
+  for (const mark of [0, Math.round(top / 2), top]) {
+    marks.push(`<line x1="${start}" y1="${y(mark)}" x2="${end}" y2="${y(mark)}" stroke="#d8dbd2"/>
+      <text x="${start - 7}" y="${y(mark) + 4}" text-anchor="end">${mark}</text>`);
+  }
+  for (let second = 0; second <= until / HZ; second += w < 420 ? 4 : 2) {
+    if (x(second * HZ) > end - 6) continue;
+    marks.push(
+      `<text x="${x(second * HZ)}" y="${h - 10}" text-anchor="middle">${second}s</text>`,
+    );
+  }
+  for (const [index, line] of series.entries()) {
+    const color = index ? "var(--alt)" : "var(--base)";
+    const d = line
+      .map(
+        (v, i) =>
+          `${i === 0 ? "M" : "L"}${number(x(i * SAMPLE_TICKS))} ${number(y(v))}`,
+      )
+      .join("");
+    const last = x((line.length - 1) * SAMPLE_TICKS);
+    marks.push(`<path d="${d}L${last} ${bottom}H${start}Z" fill="${color}" opacity=".06"/>
+      <path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" ${index ? 'stroke-dasharray="7 4"' : ""}/>`);
+  }
+  marks.push(`<g id="cursor"><line y1="24" y2="${bottom}" stroke="var(--ink)" stroke-width="1.25"/>
+    <circle r="5" fill="var(--base)" stroke="white" stroke-width="1.5"/>
+    <circle r="3.5" fill="var(--alt)" stroke="white" stroke-width="1"/></g>`);
+  chart.innerHTML = marks.join("");
+  const cursor = el("cursor");
+  marker = (states) => {
+    cursor.setAttribute("transform", `translate(${x(at)} 0)`);
+    cursor
+      .querySelectorAll("circle")
+      .forEach((node, i) =>
+        node.setAttribute("cy", y(value(states[i], metric))),
+      );
+  };
+  plot.onclick = (event) => {
+    const fraction =
+      (event.clientX - plot.getBoundingClientRect().left - start) /
+      (end - start);
+    jump(Math.round((fraction * until) / 10) * 10);
+  };
+  marker(runs.map((run) => run.stateAt(at)));
+}
+
+function seek(tick) {
+  at = Math.max(0, Math.min(until, tick));
+  clock.value = at;
+  el("time").textContent = seconds(at);
+  clock.setAttribute("aria-valuetext", seconds(at));
+  el("now").textContent = "At " + seconds(at);
+  el("fork").disabled = !branchTick && (at === 0 || at >= runs[0].finish);
+  const states = runs.map((run) => run.stateAt(at));
+  for (const row of el("counts").rows) {
+    for (let i = 0; i < 2; i++) {
+      const state = states[i],
+        cell = row.cells[i + 1],
+        key = cell.dataset.key;
+      if (key === "slots") {
+        const occupants = state.workers.map((id) =>
+          id === null ? "·" : typeof id === "string" ? "B" : "A",
+        );
+        const slots = occupants.join("");
+        if (cell.dataset.slots !== slots) {
+          cell.dataset.slots = slots;
+          cell.innerHTML =
+            '<span class="slots" aria-hidden="true">' +
+            occupants
+              .map((letter) => `<i data-lane="${letter}">${letter}</i>`)
+              .join("") +
+            "</span>";
+        }
+        const names = state.workers
+          .map((id) => (id == null ? "free" : "#" + id))
+          .join(", ");
+        cell.title = names;
+        cell.setAttribute(
+          "aria-label",
+          state.row[2] + " busy. Workers in order: " + names,
+        );
+      } else cell.textContent = sum(value(state, key));
+    }
+  }
+  marker(states);
+  markEvents();
+}
+
+function stop() {
+  if (animation !== null) cancelAnimationFrame(animation);
+  animation = null;
+  el("play").textContent = "Play";
+}
+
+function jump(tick) {
+  stop();
+  seek(tick);
+}
+
+function advance(timestamp) {
+  if (previous === undefined) previous = timestamp;
+  frameTime += Math.min(timestamp - previous, 100);
+  previous = timestamp;
+  if (frameTime >= 1000 / 30) {
+    const ticks = Math.floor((frameTime * HZ) / 10000) * 10;
+    frameTime -= (ticks * 1000) / HZ;
+    seek(at + ticks);
+  }
+  if (at >= until) stop();
+  else animation = requestAnimationFrame(advance);
+}
+
+el("play").onclick = () => {
+  if (animation !== null) {
+    stop();
+    return;
+  }
+  if (at >= until) seek(0);
+  el("play").textContent = "Pause";
+  previous = undefined;
+  frameTime = 0;
+  animation = requestAnimationFrame(advance);
+};
+clock.oninput = () => jump(+clock.value);
+clock.onkeydown = (event) => {
+  if (["ArrowLeft", "ArrowRight"].includes(event.key)) {
+    event.preventDefault();
+    jump(
+      at +
+        (event.key === "ArrowRight" ? 1 : -1) *
+          (event.shiftKey ? 10 : SAMPLE_TICKS),
+    );
+  }
+};
+el("split").onclick = () => {
+  inspect(comparison.first.left.id);
+  jump(comparison.first.tick);
+};
+el("recover").onclick = () => jump(6 * HZ);
+el("close").onclick = () => jump(10 * HZ);
+el("drain").onclick = () => jump(Math.max(...runs.map((run) => run.finish)));
+el("fork").onclick = () => recompute(branchTick ? 0 : at);
+el("metric").onchange = draw;
+el("rules").onchange = () => recompute();
+el("reset-rules").onclick = () => {
+  el("rules").reset();
+  at = 10 * HZ;
+  el("metric").value = "1";
+  recompute();
+};
+el("lookup").onsubmit = (event) => {
+  event.preventDefault();
+  const raw = el("message").value.trim().toUpperCase();
+  inspect(/^[1-9]\d*$/.test(raw) ? Number(raw) : raw);
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stop();
+});
+recompute();
+new ResizeObserver(draw).observe(plot);
+</script>
+  </body>
+</html>
