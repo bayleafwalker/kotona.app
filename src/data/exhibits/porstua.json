@@ -1,0 +1,87 @@
+{
+  "scenario": "Fictional household and bridge exercise. Minutes after 17:00.",
+  "events": [
+    { "at": 0, "type": "invite", "duration": 20 },
+    { "at": 4, "type": "answer" },
+    { "at": 14, "type": "outage" },
+    { "at": 16, "type": "backup" },
+    { "at": 16, "type": "bulletin", "text": "North bridge closed" },
+    { "at": 36, "type": "reception", "available": false },
+    { "at": 41, "type": "reception", "available": true },
+    { "at": 41, "type": "bulletin", "text": "North bridge reopened" }
+  ],
+  "cases": [
+    {
+      "minute": 0,
+      "next": "Join for coffee",
+      "story": "Someone at the other kitchen pressed the coffee key. The invitation lasts twenty minutes. Nobody can hear you.",
+      "expected": {
+        "power": "mains",
+        "family": "invited",
+        "reception": true,
+        "bulletin": null,
+        "received": null
+      }
+    },
+    {
+      "minute": 4,
+      "next": "Cut the power",
+      "story": "Both kitchens agreed to talk. You hear a spoon scrape the last of the jam out of a jar. The camera stays shut.",
+      "expected": {
+        "power": "mains",
+        "family": "connected",
+        "reception": true,
+        "bulletin": null,
+        "received": null
+      }
+    },
+    {
+      "minute": 14,
+      "next": "Connect backup power",
+      "story": "The mains fail and the call drops. The receiver has no battery. Even a working transmitter is of little use to a dark kitchen.",
+      "expected": {
+        "power": "off",
+        "family": "offline",
+        "reception": false,
+        "bulletin": null,
+        "received": null
+      }
+    },
+    {
+      "minute": 16,
+      "next": "Lose reception",
+      "story": "External power brings the receiver back. A bulletin gets through while the household call is still down.",
+      "expected": {
+        "power": "backup",
+        "family": "offline",
+        "reception": true,
+        "bulletin": "North bridge closed",
+        "received": 16
+      }
+    },
+    {
+      "minute": 36,
+      "next": "Receive a new bulletin",
+      "story": "Reception fails. The last message is twenty minutes old. You have no way of knowing whether the bridge has reopened.",
+      "expected": {
+        "power": "backup",
+        "family": "offline",
+        "reception": false,
+        "bulletin": "North bridge closed",
+        "received": 16
+      }
+    },
+    {
+      "minute": 41,
+      "next": "Back to coffee",
+      "story": "Reception returns and a new bulletin explicitly reopens the bridge. You still know nothing about the other household.",
+      "expected": {
+        "power": "backup",
+        "family": "offline",
+        "reception": true,
+        "bulletin": "North bridge reopened",
+        "received": 41
+      }
+    }
+  ]
+}

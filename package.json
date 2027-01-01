@@ -7,9 +7,9 @@
     "node": ">=24.16.0 <25"
   },
   "scripts": {
-    "predev": "npm run generate:og && npm run generate:agent-skills && npm run generate:exhibits",
+    "predev": "npm run generate:og && npm run generate:agent-skills && npm run generate:exhibits && npm run generate:porstua",
     "dev": "astro dev",
-    "prebuild": "npm run generate:og && npm run generate:agent-skills && npm run generate:exhibits",
+    "prebuild": "npm run generate:og && npm run generate:agent-skills && npm run generate:exhibits && npm run generate:porstua",
     "build": "astro build",
     "preview": "npm run build && astro preview",
     "deploy": "npm run build && wrangler deploy",
@@ -31,6 +31,7 @@
     "test:browser": "playwright test",
     "format": "prettier --check .",
     "format:write": "prettier --write .",
+    "generate:porstua": "node scripts/generate-porstua.mjs",
     "generate:og": "node scripts/generate-og-images.mjs",
     "generate:agent-skills": "node scripts/generate-agent-skills-index.mjs",
     "generate:exhibits": "node scripts/check-exhibits.mjs --write",

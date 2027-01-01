@@ -165,6 +165,10 @@ const works: Showcase[] = [
 ];
 
 const experiments: Record<string, [string, string]> = {
+  porstua: [
+    "Porstua",
+    "Join two kitchens for coffee. Cut the power and try the radio.",
+  ],
   "queue-study": ["Drain the queue", "Where did the 23 fewer dead letters go?"],
   "spa-week": [
     "Run the river spa",

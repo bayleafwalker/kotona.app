@@ -20,7 +20,10 @@ import { compareOrders } from "../src/lib/exhibits/fab-orders.js";
 
 import { simulate } from "../src/lib/exhibits/queue-study.js";
 
+import { receiver } from "../src/lib/exhibits/porstua.js";
+
 const mutations = {
+  porstua: "silence-clears",
   "queue-study": "skip-retries",
   "fab-orders": "drop-sales",
   "three-clocks": "wrong-parser",
@@ -40,6 +43,9 @@ function expectedMutationRejection(error) {
     );
   }
   if (error.code !== "ERR_ASSERTION") return false;
+  if (mutation === "silence-clears") {
+    return error.message.startsWith("minute 36: receiver state");
+  }
   if (mutation === "skip-retries") {
     return error.message.startsWith("retries: state after ten seconds");
   }
@@ -64,7 +70,7 @@ if (
   (flag !== undefined && (flag !== "--mutation" || mutation !== mutations[id]))
 ) {
   process.stderr.write(
-    "Usage: node scripts/reproduce-exhibit.mjs <three-clocks|decimal-iron-replay|spa-week|take-my-shift|fab-orders|queue-study> [--mutation <wrong-parser|hide-beacon|net-the-week|borrow-green|drop-sales|skip-retries>]\n" +
+    "Usage: node scripts/reproduce-exhibit.mjs <three-clocks|decimal-iron-replay|spa-week|take-my-shift|fab-orders|queue-study|porstua> [--mutation <wrong-parser|hide-beacon|net-the-week|borrow-green|drop-sales|skip-retries|silence-clears>]\n" +
       "Use the mutation for that exhibit only. Normal checks exit 0; a detected disagreement exits 1; usage errors exit 2; an escaped mutation or execution error exits 3.\n",
   );
   process.exitCode = 2;
@@ -79,7 +85,16 @@ if (
       ),
     );
     let passMessage;
-    if (id === "queue-study") {
+    if (id === "porstua") {
+      for (const { minute, expected } of fixture.cases) {
+        const state = receiver(fixture.events, minute);
+        if (mutation === "silence-clears" && !state.reception)
+          state.bulletin = null;
+        assert.deepEqual(state, expected, `minute ${minute}: receiver state`);
+        report(`minute ${minute}: ${state.bulletin ?? state.family}`);
+      }
+      passMessage = "PASS porstua: six moments in a fictional evening";
+    } else if (id === "queue-study") {
       for (const { id: name, query, expected } of fixture.cases) {
         const input =
           mutation === "skip-retries" && name === "retries"

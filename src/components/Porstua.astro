@@ -1,0 +1,95 @@
+---
+import exercise from "../data/exhibits/porstua.json";
+import { receiver } from "../lib/exhibits/porstua.js";
+import "../styles/porstua.css";
+
+const keys = ["Coffee", "Join", "Power", "Radio"];
+const scenes = exercise.cases.map(({ minute, story, next }) => {
+  const state = receiver(exercise.events, minute);
+  const time = (m: number) => "17:" + String(m).padStart(2, "0");
+  const stamp = time(minute);
+  const onAir = state.reception;
+  const off = state.power === "off";
+  const joined = state.family === "connected";
+  const bulletin = state.bulletin;
+  const heading = off
+    ? "No power"
+    : bulletin
+      ? onAir
+        ? "Exercise · Radio"
+        : "Exercise · No signal"
+      : joined
+        ? "Two kitchens"
+        : "Coffee?";
+  const detail = bulletin
+    ? "Received " + time(state.received)
+    : joined
+      ? "Voice only"
+      : "Open until 17:20";
+  return {
+    stamp,
+    story,
+    next,
+    off,
+    joined,
+    heading,
+    detail,
+    bulletin,
+    onAir,
+    power: state.power,
+  };
+});
+const initial = scenes[0];
+---
+
+<figure id="exhibit" class="porstua" aria-label="Porstua kitchen radio">
+  <div class="receiver" data-scenes={JSON.stringify(scenes)}>
+    <div class="case">
+      <img
+        src="/porstua/receiver.webp"
+        alt="A green kitchen radio with four keys and a dial. A cup steams by a lake on its screen."
+        width="1536"
+        height="1024"
+      />
+      <div class="glass" aria-hidden="true">
+        <canvas width="423" height="236" hidden></canvas>
+        <div class="display">
+          <span class="channel">{initial.heading}</span>
+          <strong class="bulletin" hidden></strong>
+          <span class="detail">{initial.detail}</span>
+        </div>
+      </div>
+      <span class="lamp" aria-hidden="true"></span>
+      <button class="dial" type="button" hidden aria-label="Pause painting">
+        Ⅱ
+      </button>
+    </div>
+    <div class="keys" role="group" aria-label="Jump to a scene" hidden>
+      {
+        keys.map((name, i) => (
+          <button type="button" value={i} aria-pressed={i === 0}>
+            {name}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <div class="sequence">
+    <span class="exercise">Fictional exercise</span>
+    <button class="advance" type="button" hidden>{initial.next}</button>
+  </div>
+  <div class="account" role="status" aria-atomic="true">
+    <strong class="moment">{initial.stamp} · {initial.heading}</strong>
+    <span class="story">{initial.story}</span>
+  </div>
+  <figcaption>
+    Porstua · Generated concept image with a Phasepaint overlay. Silent
+    simulation. No camera, microphone, calls or live alerts.
+    <span class="fallback">&nbsp;Still image.</span>
+  </figcaption>
+</figure>
+
+<script>
+  import { tune } from "../lib/porstua-player";
+  document.querySelectorAll<HTMLElement>(".porstua").forEach(tune);
+</script>

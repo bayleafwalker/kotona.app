@@ -1,0 +1,254 @@
+---
+title: A phone for the kitchen
+seoTitle: Porstua, a kitchen videophone and emergency radio with Phasepaint
+role: exploration
+status: exploration
+lifecycle: current
+area: creative tooling
+published: 2027-01-01T15:20:54+02:00
+lastRevised: 2027-01-01T15:20:54+02:00
+draft: false
+projects:
+  - phasepaint
+relates:
+  - the-eight-hour-tavern-challenge
+  - how-long-is-a-painting
+  - where-the-raindrop-lands
+tags:
+  - phasepaint
+  - radio
+  - communications
+  - finland
+exhibit:
+  id: porstua
+  implementation: src/lib/exhibits/porstua.js
+  fixtures: src/data/exhibits/porstua.json
+  presentation: src/components/Porstua.astro
+  tests:
+    - tests/porstua.test.mjs
+    - tests/browser/porstua.spec.mjs
+summary: >-
+  I started wondering how little of a Teams meeting I could get away with
+  transmitting. I ended up wanting a phone you could call without knowing who
+  would answer, and a radio that remembers what you missed.
+explorePrompt: >-
+  When can an appliance safely keep showing useful information after its
+  connection fails? A kitchen videophone can draw its lake indefinitely, let a
+  coffee invitation expire at an agreed time and retain a dated bridge closure
+  until an explicit update arrives. Losing reception establishes nothing about
+  the bridge. Without an independent power source the whole display goes dark.
+  Choose a service in a different setting whose users make decisions from
+  information of varying ages. Identify who can issue each kind of message, what
+  the receiver already knows, what it may calculate locally and which facts
+  require another observation. Challenge the household design wherever your
+  users, power arrangements or consequences differ. Give a short sequence of
+  events including an interrupted update, the exact words a user would see at
+  each step and one deliberately incorrect display that a test should reject.
+---
+
+import Porstua from "../../components/Porstua.astro";
+import ReproduceExhibit from "../../components/ReproduceExhibit.astro";
+
+One of the nicer features of the landline was that sometimes you got the wrong
+person.
+
+You rang a friend, his father answered and you talked to him for a bit. There
+are people I would quite happily have a conversation with under those
+circumstances. I doubt I would ever look up their number to do so.
+
+I got here by wondering how much of the picture in a Teams meeting I actually
+need to send. Somewhere between the videophones in science fiction and the
+[wired radios in Soviet kitchens](https://www.sfgate.com/news/article/Wired-radio-serves-Russia-a-mix-of-culture-news-2863190.php)
+I started wanting a phone again. Specifically one that belongs to the kitchen.
+
+I’d call it **Porstua**. In Finnish, the little entrance room where someone can
+already be in the house without quite having come in.
+
+**Working model.** Give two households a way of indicating that company would be
+welcome for the next twenty minutes. Let the same appliance earn its place on
+the worktop on days when nobody calls. I’d like the radio in it to still work
+when the computer in it has given up.
+
+<Porstua />
+
+Try joining the other kitchen, then cut the power. The four keys jump to parts
+of the same evening. The dial pauses the painting. You can step through the rest
+of the exercise in silence.
+
+The radio is a generated still. Phasepaint draws the steam, reflections, stars
+and the little voice meter. A fifth clock chooses whether to show the meter. You
+can stop the artwork halfway through a ripple and still receive the next
+bulletin. In a real receiver the expiry of a coffee invitation would be just as
+independent of the picture.
+
+## Someone has put the coffee on
+
+Press the orange key and a cup starts steaming in a painting in the other
+kitchen. It costs one message to leave the invitation open for twenty minutes.
+The other end can manage the steam on its own.
+
+There’s a fairly important distinction between pressing that key and wiring it
+to the coffee maker. I can think of several reasons to make coffee, quite a few
+of which involve a preference for being left alone.
+
+If someone accepts, the two kitchens can hear each other. The camera would have
+a physical shutter. I’d like to be able to tip it down towards the worktop. If
+I’m asking how wet the dough should be, we’ve established surprisingly little by
+getting a very good picture of my face.
+
+In the small
+[Family Window study](https://clab.iat.sfu.ca/pubs/FamilyWindowCHI.pdf) people
+used a persistent video link to ask by gesture whether it was a good time to
+call. One family moved the equipment so the grandparents could watch breakfast
+being made. The [Messaging Kettle](https://doi.org/10.7146/aahcc.v1i1.21323)
+explored much the same domestic territory through making tea.
+
+The awkward result for my design is that much of what made the window useful was
+unplanned. A cup you have to remember to put in the window may be a rather
+ineffective substitute. I’d still start with the button.
+
+## How much of the kitchen has changed?
+
+[Phasepaint](/projects/phasepaint/) stores a picture and instructions for how
+parts of it change. In
+[one prediction experiment](https://github.com/bayleafwalker/phasepaint/tree/517238f70344cd47e3061a9a4ed679f7a06b2331/experiments/predict)
+a small network did quite well at following beads hanging from a moving head. On
+the longer gaps in a willow branch’s movement, a single sine and cosine pair did
+better.
+
+The beads came with their positions and attachments conveniently supplied by the
+simulator. The kitchen doesn’t.
+
+An ordinary video codec already takes advantage of previous frames. And
+[Gemino](https://www.usenix.org/conference/nsdi24/presentation/sivaraman) has
+demonstrated a much closer relative of the idea, combining a detailed reference
+image with small, fresh frames from a video call.
+
+What interests me about the kitchen is that the camera can be in precisely the
+same position next Christmas. How much does that buy us? I’d give the sender a
+copy of what the receiver thinks the kitchen looks like and spend the next few
+bytes on the mistake that matters most to the person watching.
+
+Suppose someone holds a packet up to the camera. It covers very little of the
+picture and quite possibly contains the entire reason for the call. I’d happily
+lose the moving face in exchange for being able to read the small print. Freeze
+a real picture, point at the packet and ask the other end for that rectangle in
+detail. Keep the pointer attached to that particular picture. A new picture
+needs a new point.
+
+For the lake I can let the water run for ever. For a face I’d much rather see a
+frozen picture with a time on it than watch someone nod in agreement after the
+connection has gone down.
+
+I’d compare that against an ordinary video call with a button for sending a
+photograph. Read the label correctly, measure the delay and count the bytes and
+the energy at both ends. Include the first call, the tenth call and the one
+after someone moved the camera. I have very little confidence yet that the
+elaborate version wins.
+
+## How much weather fits in 200 bytes?
+
+There’s a much easier case for sending the parts of a picture that change. The
+Finnish Meteorological Institute has already done the difficult bit of
+describing tomorrow.
+
+Look at Yle’s [Teksti-TV page 406](https://yle.fi/aihe/tekstitv?P=406). One row
+for Tampere gave me `+1vs SE4`. With the
+[key on page 419](https://yle.fi/aihe/tekstitv?P=419) that’s one degree above
+zero, rain and a southeasterly wind at four metres a second. I can give that to
+a painting. Turn the tuning dial forward six hours and see what happens to the
+lake.
+
+We tried packing three tables from the web versions of pages 406 and
+[407](https://yle.fi/aihe/tekstitv?P=407). Both ends already knew the order of
+the twenty locations. Each forecast took one byte for temperature, one for the
+weather code and wind direction together, and one for wind speed. Three
+forecasts per location came to 180 bytes. A version, location table identifier,
+page number and four timestamps brought it to 200.
+
+All 180 forecasts across the three examples decoded to the same values. At 100
+bits a second one table would take sixteen seconds before transmission overhead.
+The receiver already owns the landscape. I’ve left the price of getting it there
+out of that calculation, having
+[made that mistake once already](/notes/the-eight-hour-tavern-challenge/).
+
+This was a packing exercise using published text. The illustration above runs a
+separate, scripted evening. The first radio experiment I’d actually do is unplug
+the Ethernet cable and try getting the table out of
+[Yle’s television broadcast](https://yle.fi/aihe/a/20-185383) with a DVB-T2
+tuner. A change to the page layout ought to give me the original page and a time
+of reception. There’s no particular merit in being confidently wrong about the
+weather in sixty frames a second.
+
+## What did they just say?
+
+The button I most want on a kitchen radio plays the previous two minutes again.
+I’m unlikely to have caught the name of the road in the first announcement if
+I’ve just switched on the extractor fan.
+
+Keep a short rolling recording of the radio programme. Keep the kitchen
+microphone physically out of that circuit. Let me read the original bulletin and
+see when it arrived. Yle already reserves
+[page 112](https://yle.fi/aihe/a/20-10006491) for emergency warnings.
+[FI-Alert](https://pelastustoimi.fi/fi-alert/en) is another possible path,
+subject to verifying the actual receiver. Buying a cellular modem settles very
+little about which warnings the finished device can display.
+
+The exercise deliberately gives the invitation and the bridge closure different
+endings. The invitation expires by agreement. Losing the signal twenty minutes
+after a bridge closure tells me nothing about the bridge. I need a new bulletin.
+And even that tells me nothing about the people on the other side of it.
+
+There is an unusually literal example of this approach to broadcasting. The
+[Common Alert Message Format](https://www.gsc-europa.eu/sites/default/files/sites/all/files/EWSS-CAMF_in_force.pdf)
+fits a hazard, timing, guidance and a target area into 122 bits. A receiver with
+a local map could draw the area the message addresses. Drawing the edge of a
+spreading fire from the same ellipse would be an invention.
+[Galileo finished testing the service in December](https://www.euspa.europa.eu/newsroom-events/news/galileo-emergency-warning-satellite-service-moves-closer-operational-launch).
+I wouldn’t count on receiving it in a Finnish kitchen today.
+
+## A rather expensive landline
+
+I’d give it a mains adapter, Ethernet and Wi-Fi, a replaceable cellular module
+and a separate FM receiver with its own controls. A pair of devices on a working
+local network should be able to call each other with the internet disconnected.
+Two houses further apart would need a working path between them. A mesh gets
+considerably less interesting when every relay in it is on the same failed
+electricity supply.
+
+I’d let a photograph wait for the next available connection. It could even
+travel with someone going into town, as an encrypted message on their phone. The
+[Bundle Protocol](https://www.rfc-editor.org/rfc/rfc9171.html) lists “physical
+motility” among its capabilities. I’d be considerably less pleased to have the
+same arrangement deliver an invitation to yesterday’s coffee.
+
+Finland already has a useful precedent in
+[kyläradio](https://www.traficom.fi/fi/uutiset/traficom-lisaa-uusia-kayttomahdollisuuksia-harrastus-ja-tyokayttoon-tarkoitetuille-radiotaajuuksille).
+I’d look at a connection to a compliant village radio for local push-to-talk
+speech. I’d keep private calls off that shared channel.
+
+I want the thing to last twenty years without having to replace a swollen
+battery inside it. In the exercise, at 17:14, this design decision works exactly
+as specified. The radio goes dead.
+
+A backed-up Ethernet switch could supply power down the cable. A separate
+low-voltage input could take power from an external supply. Both need testing
+with the mains off. Until then I’d keep a
+[radio that works without mains power](https://www.suomi.fi/guides/preparedness/how-to-prepare-for-incidents-and-crises/disruptions-in-communications-infrastructure)
+in the house.
+
+There’s another sort of outage I’d test. Take the company that made the phone
+out of the picture. Factory reset two units, introduce them to each other on a
+local network and make a call. Twenty years is a long time to depend on somebody
+else’s sign-in page.
+
+The radio and the picture should still be useful if I own the only one. The next
+test needs two kitchens. Put a pair in them for a month and leave the camera
+shutters closed to begin with. Find out who presses the coffee key a second
+time, who feels obliged to answer and whether it occurs to anyone to leave the
+connection open while they get on with making dinner.
+
+I’m particularly interested in the first time someone wanders in, hears a
+familiar voice and asks who’s on the phone.
+
+<ReproduceExhibit id="porstua" />
