@@ -1,0 +1,239 @@
+<dialog aria-labelledby="finder-title" id="finder">
+  <div class="finder-top">
+    <h2 id="finder-title">Search Kotona</h2>
+    <form method="dialog">
+      <button aria-label="Close search">Close</button>
+    </form>
+  </div>
+  <input
+    type="search"
+    aria-label="Search for a note, project or showcase"
+    autocomplete="off"
+    placeholder="Search notes, projects and showcases"
+  />
+  <p role="status">Type a word or ask a question.</p>
+  <ul></ul>
+  <a class="finder-link" href="/explore/#search"
+    >Explore topics and include historical notes →</a
+  >
+</dialog>
+<script>
+  import type { ReferenceSearchDocument } from "../lib/reference-ranking.js";
+  import type { Showcase } from "../lib/showcases";
+  type Index = {
+    documents: ReferenceSearchDocument[];
+    shows: Pick<Showcase, "id" | "title" | "summary" | "kind">[];
+  };
+  const link = document.querySelector<HTMLAnchorElement>("[data-open-search]")!;
+  const modal = document.querySelector<HTMLDialogElement>("#finder")!;
+  const field = modal.querySelector("input")!;
+  const results = modal.querySelector("ul")!;
+  const hint = modal.querySelector("[role=status]")!;
+  const explore = modal.querySelector<HTMLAnchorElement>(".finder-link")!;
+  const load = () =>
+    Promise.all([
+      fetch("/search.json").then(
+        (response) => response.json() as Promise<Index>,
+      ),
+      import("../lib/reference-ranking.js"),
+    ]);
+  let index: ReturnType<typeof load> | undefined;
+  async function search() {
+    const query = field.value.trim();
+    explore.href =
+      "/explore/" +
+      (query ? "?q=" + encodeURIComponent(query) : "") +
+      "#search";
+    results.replaceChildren();
+    if (!query) {
+      hint.textContent = "Type a word or ask a question.";
+      return;
+    }
+    hint.textContent = "Searching…";
+    try {
+      index ??= load();
+      const [{ documents, shows }, { rankReferences }] = await index;
+      if (query !== field.value.trim()) return;
+      const keywords = query.toLowerCase().split(/\s+/);
+      const matches = shows
+        .filter((show) =>
+          keywords.every((word) =>
+            [show.title, show.summary, show.kind]
+              .join(" ")
+              .toLowerCase()
+              .includes(word),
+          ),
+        )
+        .slice(0, 3)
+        .map((show) => ({
+          title: show.title,
+          path: "/showcases/#" + show.id,
+          type: "Showcase · " + show.kind,
+        }));
+      const refs = rankReferences(documents, query)
+        .map((r) => r.document)
+        .filter((d) => !d.lifecycle || d.lifecycle === "current")
+        .slice(0, 7);
+      const rows = [...matches, ...refs];
+      hint.textContent = rows.length
+        ? "Top matches"
+        : "No current match. Try another word or include historical notes.";
+      results.replaceChildren(
+        ...rows.map((row) => {
+          const item = document.createElement("li"),
+            a = document.createElement("a"),
+            type = document.createElement("span");
+          a.href = row.path;
+          type.textContent = row.type;
+          a.append(row.title, type);
+          item.append(a);
+          return item;
+        }),
+      );
+    } catch {
+      index = undefined;
+      hint.textContent = "The index didn’t load. Try Explore below.";
+    }
+  }
+  function open() {
+    modal.showModal();
+    field.focus();
+    field.select();
+  }
+  link.addEventListener("click", (event) => {
+    if (
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    )
+      return;
+    event.preventDefault();
+    open();
+  });
+  field.addEventListener("input", search);
+  modal.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("a")) modal.close();
+  });
+  field.addEventListener("keydown", (event) => {
+    const first = results.querySelector("a");
+    if (event.key === "Enter" && !event.isComposing) {
+      event.preventDefault();
+      (first ?? explore).click();
+    }
+    if (event.key === "ArrowDown" && first) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.altKey ||
+      event.shiftKey ||
+      document.querySelector("dialog[open]")
+    )
+      return;
+    if (
+      event.target instanceof HTMLElement &&
+      (event.target.isContentEditable ||
+        event.target.closest("input,textarea,select,[role=textbox]"))
+    )
+      return;
+    if (
+      (event.key === "/" && !event.ctrlKey && !event.metaKey) ||
+      (event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey))
+    ) {
+      event.preventDefault();
+      open();
+    }
+  });
+  const full = document.querySelector<HTMLInputElement>(
+    "input[name=knowledge-search]",
+  );
+  if (full && location.hash === "#search") {
+    full.value = new URLSearchParams(location.search).get("q") ?? "";
+    window.addEventListener("load", () => {
+      full.dispatchEvent(new Event("input", { bubbles: true }));
+      full.focus();
+    });
+  }
+</script>
+
+<style>
+  #finder {
+    background: var(--bg-strong);
+    color: var(--text);
+    border-radius: 1rem;
+    border: 1px solid var(--line-strong);
+    width: min(42rem, 93vw);
+    max-height: 80dvh;
+    padding: clamp(1rem, 3vw, 2rem);
+    box-shadow: 0 12px 70px #0005;
+    margin: 10dvh auto auto;
+  }
+  #finder::backdrop {
+    background: #010719ad;
+    backdrop-filter: blur(4px);
+  }
+  .finder-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .finder-top h2 {
+    margin: 0;
+    font: 450 2rem/1.1 var(--font-title);
+    letter-spacing: -0.03em;
+  }
+  .finder-top button {
+    background: none;
+    color: var(--accent);
+    border: 0;
+    cursor: pointer;
+    font: 550 0.9rem var(--font-display);
+    min-height: 44px;
+  }
+  #finder input {
+    width: 100%;
+    margin-bottom: 0.55rem;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 7px;
+    min-height: 48px;
+    font: 1rem var(--font-display);
+    padding: 0.5rem 0.85rem;
+  }
+  #finder p,
+  .finder-link {
+    font: 500 0.9rem/1.4 var(--font-display);
+    color: var(--muted);
+  }
+  .finder-link {
+    color: var(--accent);
+  }
+  #finder ul {
+    list-style: none;
+    padding: 0;
+  }
+  #finder :global(li a) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.8rem;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--line);
+    line-height: 1.28;
+    text-decoration: none;
+  }
+  #finder :global(li span) {
+    font: 0.73rem var(--font-mono);
+    text-transform: capitalize;
+    color: var(--muted);
+  }
+</style>

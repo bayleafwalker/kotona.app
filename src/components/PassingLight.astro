@@ -106,9 +106,11 @@
             if (!entry.isIntersecting) stop();
           });
           observer.observe(this);
+          document.addEventListener("kotona-motion", stop);
           document.addEventListener("visibilitychange", stop);
           this.cleanup = () => {
             stop();
+            document.removeEventListener("kotona-motion", stop);
             document.removeEventListener("visibilitychange", stop);
             observer.disconnect();
           };

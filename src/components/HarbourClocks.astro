@@ -1,0 +1,285 @@
+---
+import { harbourClocks, clockTime } from "../lib/harbour-clocks";
+const start = 32;
+const initial = harbourClocks(start);
+---
+
+<harbour-clocks id="harbour-clocks">
+  <figure aria-labelledby="turns-title">
+    <figcaption>
+      <h2 id="turns-title">When do all three come round?</h2>
+      At 32 seconds the lantern has finished its fourth turn. The foam is already
+      six seconds into its third.
+    </figcaption>
+    <div class="turns">
+      {
+        initial.clocks.map(({ name, phase, period }) => (
+          <div class="turn">
+            <svg viewBox="0 0 74 74" aria-hidden="true">
+              <circle class="track" cx="37" cy="37" r="31" />
+              <circle
+                class="arc"
+                cx="37"
+                cy="37"
+                r="31"
+                pathLength={period}
+                stroke-dasharray={phase + " " + period}
+                transform="rotate(-90 37 37)"
+              />
+              <circle
+                class="marker"
+                r="3"
+                cx="37"
+                cy="6"
+                transform={"rotate(" + (360 * phase) / period + " 37 37)"}
+              />
+              <text x="37" y="42" text-anchor="middle">
+                {phase} s
+              </text>
+            </svg>
+            <strong>{name}</strong>
+            <span>Every {period} s</span>
+          </div>
+        ))
+      }
+    </div>
+
+    <div hidden class="controls">
+      <div class="time">
+        <input
+          aria-label="Time in the harbour"
+          type="range"
+          min="0"
+          max={initial.repeat}
+          step="1"
+          value={start}
+          id="harbour-time"
+        />
+        <output for="harbour-time" aria-live="off">{clockTime(start)}</output>
+      </div>
+      <div class="jumps" role="group" aria-label="Compare recording lengths">
+        <button type="button" value={start}>32 seconds</button>
+        <button type="button" value="60">1 minute</button>
+        <button type="button" value={initial.repeat}>First full return</button>
+      </div>
+      <label><input type="checkbox" /> Change the sign to 29 seconds</label>
+    </div>
+
+    <p class="result" aria-live="polite">
+      <span class="time-readout">At {start} s the lantern is back at zero.</span
+      >{" "}
+      All three first return to zero at <strong
+        >{clockTime(initial.repeat)}</strong
+      >.
+    </p>
+    <p class="aside">
+      These clocks belong to the imaginary harbour in this note. The lake above
+      has <a href="/showcases/blue-hour/">its own clocks</a>.
+    </p>
+  </figure>
+</harbour-clocks>
+
+<script>
+  import { harbourClocks, clockTime } from "../lib/harbour-clocks";
+
+  class HarbourClocks extends HTMLElement {
+    connectedCallback() {
+      const slider = this.querySelector<HTMLInputElement>('[type="range"]')!;
+      const sign = this.querySelector<HTMLInputElement>('[type="checkbox"]')!;
+      const output = this.querySelector("output")!;
+      const turns = this.querySelectorAll(".turn");
+      const jumps = this.querySelectorAll("button");
+      const readout = this.querySelector(".time-readout")!;
+      const repeat = this.querySelector(".result strong")!;
+
+      const refresh = () => {
+        const time = slider.valueAsNumber;
+        const state = harbourClocks(time, sign.checked ? 29 : 31);
+        output.value = clockTime(time);
+        repeat.textContent = clockTime(state.repeat);
+        jumps[2].value = String(state.repeat);
+        for (const button of jumps)
+          button.setAttribute(
+            "aria-pressed",
+            String(button.value === slider.value),
+          );
+        const values = state.clocks
+          .map(({ name, phase }) => name + " " + phase + " s")
+          .join(", ");
+        slider.setAttribute("aria-valuetext", output.value + ". " + values);
+        readout.textContent = state.clocks.every((c) => c.phase === 0)
+          ? time === 0
+            ? "The clocks start together."
+            : "The clocks line up again."
+          : values + ".";
+        state.clocks.forEach(({ period, phase }, index) => {
+          const turn = turns[index];
+          const arc = turn.querySelector(".arc")!;
+          arc.setAttribute("pathLength", String(period));
+          arc.setAttribute("stroke-dasharray", phase + " " + period);
+          turn
+            .querySelector(".marker")!
+            .setAttribute(
+              "transform",
+              "rotate(" + (360 * phase) / period + " 37 37)",
+            );
+          turn.querySelector("text")!.textContent = phase + " s";
+          turn.querySelector("span")!.textContent = "Every " + period + " s";
+        });
+      };
+      slider.oninput = sign.onchange = refresh;
+      for (const button of jumps)
+        button.onclick = () => {
+          slider.value = button.value;
+          refresh();
+        };
+      refresh();
+      this.querySelector<HTMLElement>(".controls")!.hidden = false;
+    }
+  }
+  if (!customElements.get("harbour-clocks"))
+    customElements.define("harbour-clocks", HarbourClocks);
+</script>
+
+<style>
+  harbour-clocks {
+    display: block;
+    min-width: 0;
+    scroll-margin-top: 6rem;
+    margin-bottom: 2rem;
+  }
+  figure {
+    margin: 0;
+    padding: 1.15rem clamp(0.8rem, 3vw, 1.65rem);
+    background: var(--bg-strong);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+  }
+  figcaption {
+    font-size: 1.04rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  h2 {
+    color: var(--text);
+    font: 500 clamp(1.35rem, 3.8vw, 1.65rem)/1.12 var(--font-title);
+    margin: 0 0 0.45rem;
+  }
+  .turns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 1.2rem 0 0.95rem;
+    text-align: center;
+  }
+  .turn {
+    font: 500 1rem/1.5 var(--font-display);
+  }
+  .turn span {
+    display: block;
+    color: var(--muted);
+    font: 400 clamp(0.68rem, 2.2vw, 0.77rem)/1.6 var(--font-mono);
+  }
+  svg {
+    display: block;
+    margin: 0 auto 0.25rem;
+    width: min(100%, 6rem);
+    overflow: visible;
+  }
+  svg text {
+    font: 500 14px var(--font-mono);
+    fill: var(--text);
+  }
+  .arc,
+  .track {
+    fill: none;
+    stroke-width: 3;
+  }
+  .track {
+    stroke: var(--line-strong);
+  }
+  .arc {
+    stroke: var(--accent);
+  }
+  .marker {
+    fill: var(--accent);
+  }
+  .time {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 2.5rem;
+  }
+  output {
+    font: 500 0.9rem var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  input {
+    cursor: pointer;
+    accent-color: var(--accent);
+  }
+  input[type="range"] {
+    flex: 1;
+    min-width: 2rem;
+    width: 0;
+    height: 2.5rem;
+    margin: 0;
+  }
+  .jumps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0.45rem 0 0.7rem;
+    gap: 0.3rem;
+  }
+  button,
+  label {
+    font: 500 clamp(0.8rem, 2.6vw, 0.88rem)/1.35 var(--font-display);
+    color: var(--text);
+    cursor: pointer;
+  }
+  button {
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    padding: 0.35rem 0.2rem;
+    min-height: 2.65rem;
+    border-radius: 0.3rem;
+  }
+  button[aria-pressed="true"],
+  button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  label {
+    display: flex;
+    gap: 0.55rem;
+    align-items: center;
+    min-height: 2.5rem;
+  }
+  input[type="checkbox"] {
+    margin: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  p {
+    margin: 0.65rem 0 0;
+  }
+  .result {
+    font-size: 1.04rem;
+    line-height: 1.5;
+  }
+  .result strong {
+    white-space: nowrap;
+  }
+  .aside {
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .aside a {
+    color: var(--accent);
+  }
+  @media print {
+    .controls {
+      display: none;
+    }
+  }
+</style>

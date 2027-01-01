@@ -6,7 +6,10 @@ function mount(box) {
   const button = box.querySelector("button");
   const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) return;
-  let playing = !reduce.matches && !navigator.connection?.saveData;
+  let playing =
+    document.documentElement.dataset.motion !== "still" &&
+    !reduce.matches &&
+    !navigator.connection?.saveData;
   let visible = false,
     worker,
     raf,
@@ -81,6 +84,12 @@ function mount(box) {
   };
   reduce.addEventListener("change", () => {
     if (reduce.matches) {
+      playing = false;
+      sync();
+    }
+  });
+  document.addEventListener("kotona-motion", (event) => {
+    if (event.detail === "still") {
       playing = false;
       sync();
     }

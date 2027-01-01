@@ -1,0 +1,256 @@
+.workshop-intro .page-title {
+  max-width: none;
+}
+
+.workshop-intro .page-copy {
+  margin-bottom: 0;
+  max-width: 37rem;
+}
+
+#workshop-map,
+#workshop-map [data-guide],
+#systems {
+  scroll-margin-top: 6rem;
+}
+
+#workshop-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(20rem, 33%, 25rem);
+  gap: clamp(1.5rem, 3.4vw, 3rem);
+  align-items: start;
+}
+
+#workshop-map .workshop-lake {
+  position: sticky;
+  top: 6rem;
+}
+
+.wk-guides {
+  font: 0.94rem/1.45 var(--font-display);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wk-guides [data-guide] {
+  border-bottom: 1px solid var(--line);
+}
+
+.wk-guides [data-guide]:focus {
+  outline: 0;
+}
+
+.wk-guides [data-guide]:focus-visible h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.12em;
+}
+
+.wk-guides [data-guide]:not([hidden]) ~ [data-guide] {
+  margin-top: 2rem;
+}
+
+.wk-guides header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.wk-guides header a,
+.workshop-atlas-heading a {
+  font: 0.77rem/1.55 var(--font-mono);
+  white-space: nowrap;
+}
+
+.wk-guides header a {
+  display: none;
+}
+
+.wk-guides h2,
+.workshop-atlas-heading h2 {
+  font: 400 clamp(2.2rem, 4vw, 3.1rem)/1.02 var(--font-body);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.wk-guides .eyebrow {
+  margin: 0 0 0.6rem;
+}
+
+.wk-feature {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  padding-block: 0.35rem 1rem;
+}
+
+.wk-feature img {
+  flex: none;
+  width: min(28%, 6.25rem);
+  aspect-ratio: 1;
+  height: auto;
+  object-fit: cover;
+}
+
+.wk-feature strong {
+  display: block;
+  font: 500 1.4rem/1.2 var(--font-body);
+  margin: 0.28rem 0 0.13rem;
+}
+
+.wk-feature:hover strong {
+  text-decoration: underline;
+}
+
+.wk-feature > span > span:last-child,
+.wk-crossings p {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.wk-class,
+.wk-links h3,
+.wk-guides li span {
+  font: 0.7rem/1.4 var(--font-mono);
+  color: var(--muted);
+}
+
+.wk-class,
+.wk-links h3 {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.5rem;
+}
+
+.wk-links,
+.wk-guides details {
+  border-top: 1px solid var(--line);
+}
+
+.wk-links {
+  padding-block: 0.86rem;
+}
+
+.wk-guides ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wk-guides li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.wk-guides li + li {
+  margin-top: 0.62rem;
+}
+
+.wk-guides details ul {
+  padding-bottom: 1rem;
+}
+
+.wk-guides summary {
+  cursor: pointer;
+  padding-block: 0.75rem;
+  font-size: 0.87rem;
+  font-weight: 500;
+}
+
+.wk-guides summary:hover,
+.wk-guides details[open] summary,
+.wk-guides summary::marker {
+  color: var(--accent);
+}
+
+.wk-guides .wk-crossings li {
+  display: block;
+}
+
+.wk-crossings p {
+  margin: 0.3rem 0 1rem;
+}
+
+.workshop-atlas-heading {
+  margin-top: 3.25rem;
+  padding-block: 2rem 1.5rem;
+  border-top: 1px solid var(--line-strong);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  align-items: center;
+}
+
+.workshop-atlas-heading p {
+  margin: 0.7rem 0 0;
+}
+
+.workshop-atlas-heading a {
+  grid-area: 1 / 2;
+}
+
+@media (max-width: 62rem) {
+  #workshop-map {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #workshop-map .workshop-lake {
+    position: relative;
+    top: auto;
+  }
+
+  .wk-guides header a {
+    display: inline;
+  }
+
+  .wk-guides {
+    font-size: 1rem;
+  }
+
+  .wk-guides li a {
+    padding-block: 0.25rem;
+  }
+}
+
+@media (max-height: 43rem) {
+  #workshop-map .workshop-lake {
+    position: relative;
+    top: auto;
+  }
+
+  .wk-guides header a {
+    display: inline;
+  }
+}
+
+@media (max-width: 50rem) {
+  .workshop-intro + .atlas-page-section {
+    margin-top: 1rem;
+  }
+
+  .workshop-intro .page-copy {
+    line-height: 1.4;
+    margin-top: 0.75rem;
+  }
+
+  #workshop-map,
+  #workshop-map [data-guide],
+  #systems {
+    scroll-margin-top: 1.25rem;
+  }
+
+  .workshop-atlas-heading {
+    display: block;
+  }
+
+  .workshop-atlas-heading p {
+    margin-bottom: 0.85rem;
+  }
+}

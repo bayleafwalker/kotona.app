@@ -2,6 +2,8 @@
 import { getCollection, getEntry, render } from "astro:content";
 
 import PhasepaintFigure from "../../components/PhasepaintFigure.astro";
+import ProjectRoutes from "../../components/ProjectRoutes.astro";
+import { projectName, projectNotesUrl } from "../../components/project-guide";
 import ContentToc from "../../components/ContentToc.astro";
 import AtlasContext from "../../components/AtlasContext.astro";
 import ReferenceActions from "../../components/ReferenceActions.astro";
@@ -11,12 +13,14 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import TagList from "../../components/TagList.astro";
 import {
   formatDate,
+  getPublishedEntries,
   getVisibleEntries,
   sortByDateAndTitle,
 } from "../../lib/content";
 import { generatedOgImagePath } from "../../lib/og-images.js";
 import { projectTags } from "../../lib/tag-slug.js";
 import { getMaterialRevision } from "../../lib/content-revisions.ts";
+import { getShowcases } from "../../lib/showcases";
 
 const id = Astro.params.slug;
 const entry = id ? await getEntry("projects", id) : undefined;
@@ -28,12 +32,15 @@ if (!entry || (import.meta.env.PROD && entry.data.draft)) {
 
 const { Content, headings } = await render(entry);
 const phasepaint = entry.id === "phasepaint";
+const name = projectName(entry);
 const RecordContainer = phasepaint ? "details" : "div";
 const formattedPublishedDate = formatDate(entry.data.published);
 const formattedRevisedDate = formatDate(entry.data.lastRevised);
 const formattedVerifiedDate = formatDate(entry.data.lastVerified);
+const notes = getVisibleEntries(await getCollection("notes"));
+const showcases = getShowcases(notes);
 const relatedNotes = sortByDateAndTitle(
-  getVisibleEntries(await getCollection("notes"))
+  notes
     .filter((note) =>
       note.data.projects.some((reference) => reference.id === entry.id),
     )
@@ -42,19 +49,29 @@ const relatedNotes = sortByDateAndTitle(
       data: { ...note.data, date: note.data.published },
     })),
 );
+const current = relatedNotes.filter(
+  (note) => note.data.lifecycle === "current",
+);
+const historical = relatedNotes.filter(
+  (note) => note.data.lifecycle !== "current",
+);
+const noteCount = getPublishedEntries(relatedNotes).length;
 const repoLinks = entry.data.repoUrls.map((href) => {
   const pathname = new URL(href).pathname;
   const repositoryName = pathname.split("/").filter(Boolean).at(-1);
 
   return {
-    label: repositoryName ? `Repository: ${repositoryName}` : "Repository",
+    label: repositoryName ? `Source · ${repositoryName}` : "Repository",
     href,
   };
 });
 const relatedLinks = [
   ...repoLinks,
   entry.data.externalUrl
-    ? { label: "External link", href: entry.data.externalUrl }
+    ? {
+        label: new URL(entry.data.externalUrl).hostname,
+        href: entry.data.externalUrl,
+      }
     : null,
 ].filter((link): link is { label: string; href: string } => Boolean(link));
 ---
@@ -85,9 +102,15 @@ const relatedLinks = [
       <header class="content-header">
         <p class="eyebrow">
           {
-            phasepaint
-              ? "Interactive visual medium"
-              : `Project / ${entry.data.project}`
+            phasepaint ? (
+              "Interactive visual medium"
+            ) : entry.data.title.startsWith(name) ? (
+              "Project"
+            ) : (
+              <>
+                Project / <span class="project-name">{name}</span>
+              </>
+            )
           }
         </p>
         <h1 class="content-title">{entry.data.title}</h1>
@@ -98,6 +121,8 @@ const relatedLinks = [
             idPrefix={`project-${entry.id}`}
           />
         </p>
+
+        <ProjectRoutes entry={entry} notes={noteCount} showcases={showcases} />
 
         <RecordContainer class="project-record">
           {phasepaint && <summary>Project details and source</summary>}
@@ -115,9 +140,16 @@ const relatedLinks = [
           </div>
 
           <p class="content-context">
-            Published {formattedPublishedDate} / Revised {formattedRevisedDate} /
-            Checked{" "}
-            {formattedVerifiedDate}
+            <time datetime={entry.data.lastVerified.toISOString()}
+              >Checked {formattedVerifiedDate}</time
+            >
+            <span>Published {formattedPublishedDate}</span>
+            {
+              entry.data.published.getTime() !==
+                entry.data.lastRevised.getTime() && (
+                <span>Revised {formattedRevisedDate}</span>
+              )
+            }
           </p>
 
           <TagList tags={projectTags(entry.data)} />
@@ -184,6 +216,7 @@ const relatedLinks = [
         )
       }
 
+      {!phasepaint && <ContentToc headings={headings} />}
       <RevisionSummary revision={getMaterialRevision(entry.data)} />
 
       <section class="evidence-panel" aria-labelledby="evidence-title">
@@ -250,7 +283,6 @@ const relatedLinks = [
       {
         !phasepaint && (
           <>
-            <ContentToc headings={headings} />
             <div class="prose">
               <Content />
             </div>
@@ -267,13 +299,50 @@ const relatedLinks = [
         relatedNotes.length > 0 ? (
           <nav class="related-content" aria-labelledby="project-notes-title">
             <h2 id="project-notes-title">Notes from this project</h2>
-            <ul>
-              {relatedNotes.map((note) => (
-                <li>
-                  <a href={`/notes/${note.id}/`}>{note.data.title}</a>
-                </li>
-              ))}
-            </ul>
+            {current.length > 0 && (
+              <ul>
+                {current.slice(0, 5).map((note) => (
+                  <li>
+                    <a href={`/notes/${note.id}/`}>{note.data.title}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {current.length > 5 && (
+              <details class="other-notes">
+                <summary>
+                  {current.length - 5} more current{" "}
+                  {current.length === 6 ? "note" : "notes"}
+                </summary>
+                <ul>
+                  {current.slice(5).map((note) => (
+                    <li>
+                      <a href={`/notes/${note.id}/`}>{note.data.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {historical.length > 0 && (
+              <details class="other-notes">
+                <summary>Project history ({historical.length})</summary>
+                <ul>
+                  {historical.map((note) => (
+                    <li>
+                      <a href={`/notes/${note.id}/`}>{note.data.title}</a>{" "}
+                      <span class="related-lifecycle">
+                        · {note.data.lifecycle}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {noteCount > 0 && (
+              <a class="notes-filter" href={projectNotesUrl(entry.id)}>
+                Browse all {name} notes <span aria-hidden="true">→</span>
+              </a>
+            )}
           </nav>
         ) : null
       }
@@ -282,6 +351,107 @@ const relatedLinks = [
 </BaseLayout>
 
 <style>
+  .project-name {
+    font: 600 0.94rem/1.35 var(--font-display);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .project-panel:not(.phasepaint) .content-title {
+    max-width: 28ch;
+  }
+  .project-panel:not(.phasepaint) .content-summary {
+    max-width: 46rem;
+    text-wrap: pretty;
+  }
+  .project-record .content-context {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.12rem 1rem;
+  }
+  .project-record .content-context time {
+    color: var(--accent);
+  }
+  .project-record .entry-meta .pill-accent {
+    font: 530 0.96rem/1.45 var(--font-display);
+    color: var(--text);
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  .project-record .link-chip {
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    font-size: 0.77rem;
+  }
+  .project-record .link-row li {
+    min-width: 0;
+  }
+  @media (min-width: 961px) {
+    .project-panel:not(.phasepaint) .content-header {
+      display: grid;
+      grid-template-columns: minmax(0, 46rem) minmax(13rem, 17rem);
+      justify-content: space-between;
+      align-content: start;
+      align-items: start;
+      grid-template-rows: auto auto auto 1fr;
+      column-gap: 3rem;
+    }
+    .project-panel:not(.phasepaint) .project-record {
+      grid-column: 2;
+      grid-row: 1/5;
+      padding-left: 1.25rem;
+      border-left: 1px solid var(--line-strong);
+      min-width: 0;
+    }
+    .project-panel:not(.phasepaint) .entry-meta {
+      margin: 0;
+    }
+    .project-panel:not(.phasepaint) .content-context {
+      display: grid;
+    }
+    .project-panel:not(.phasepaint) .project-record :global(.atlas-context) {
+      margin-top: 0.45rem;
+    }
+    .project-panel:not(.phasepaint) .link-row {
+      margin-top: 0.55rem;
+    }
+    .project-panel:not(.phasepaint) .link-chip {
+      padding: 0.25rem 0.4rem;
+    }
+  }
+  .project-panel .evidence-panel {
+    border-radius: 0.45rem;
+    scroll-margin-top: 6rem;
+  }
+  .project-panel .evidence-list {
+    font-size: 1.04rem;
+    gap: 1rem;
+  }
+  .project-panel .evidence-links {
+    font: 500 0.9rem/1.5 var(--font-display);
+    gap: 0.75rem 1.35rem;
+  }
+  .project-panel .evidence-links a {
+    color: var(--accent);
+  }
+  .other-notes {
+    margin-top: 0.7rem;
+  }
+  .other-notes summary,
+  .notes-filter {
+    cursor: pointer;
+    color: var(--accent);
+    font: 500 0.91rem/1.5 var(--font-display);
+    padding: 0.35rem 0;
+  }
+  .notes-filter {
+    display: inline-block;
+    margin-top: 0.85rem;
+  }
+  .phasepaint .content-header :global(.project-routes) {
+    grid-column: 1;
+    margin-top: 0.15rem;
+  }
   .phasepaint .content-header {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

@@ -25,11 +25,10 @@ export const siteConfig = {
 } as const;
 
 export const siteNavigation = [
-  { href: "/", label: "Home" },
-  { href: "/explore/", label: "Explore" },
-  { href: "/map/", label: "Map" },
-  { href: "/projects/", label: "Projects" },
   { href: "/notes/", label: "Notes" },
+  { href: "/projects/", label: "Projects" },
+  { href: "/showcases/", label: "Showcases" },
+  { href: "/map/", label: "Map" },
   { href: "/about/", label: "About this site" },
 ] as const;
 
@@ -42,7 +41,7 @@ export const relatedSites = [
   },
   {
     id: "demo",
-    label: "Interactive showcase",
+    label: "Vuoro demo",
     href: "https://demo.vuoro.cloud/",
     host: "demo.vuoro.cloud",
   },

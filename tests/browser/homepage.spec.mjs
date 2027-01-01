@@ -37,7 +37,7 @@ const destinations = [
   },
   {
     href: "https://demo.vuoro.cloud/",
-    name: /Interactive showcase.*demo\.vuoro\.cloud/,
+    name: /Vuoro demo.*demo\.vuoro\.cloud/,
   },
   {
     href: "https://vuoro.cloud/",
@@ -260,7 +260,7 @@ test("Elsewhere is reachable by keyboard and its native disclosure stays operabl
   await page.keyboard.press("Space");
   await expect(disclosure).not.toHaveAttribute("open", "");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Find a topic" })).toBeFocused();
+  await expect(page.getByRole("link", { name: "Browse notes" })).toBeFocused();
 });
 
 test("related destinations retain clear names and the same routes across the site", async ({

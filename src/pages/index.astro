@@ -2,10 +2,11 @@
 import { getCollection } from "astro:content";
 
 import HomeEntry from "../components/HomeEntry.astro";
-import AtlasTeaser from "../components/AtlasTeaser.astro";
+import WorkshopLake from "../components/WorkshopLake.astro";
+import LakeScene from "../components/LakeScene.astro";
+import { getShowcases } from "../lib/showcases";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import {
-  formatDate,
   getPublishedEntries,
   sortByLastVerifiedAndTitle,
 } from "../lib/content";
@@ -34,17 +35,9 @@ if (!firstExample?.data.exhibit) {
   );
 }
 const firstExampleHref = `/notes/${firstExample.id}/#exhibit`;
-// Counts of what a reader can open from here: current notes, published
-// projects, and the notes that carry a checked exhibit.
-const ledger = [
-  { label: "Current notes", value: String(currentNotes.length) },
-  { label: "Projects", value: String(getPublishedEntries(projects).length) },
-  {
-    label: "Exhibits",
-    value: String(currentNotes.filter((entry) => entry.data.exhibit).length),
-  },
-  ...(lead ? [{ label: "Last change", value: formatDate(lead.date) }] : []),
-];
+const showcases = getShowcases(notes);
+const featured = showcases.find((item) => item.id === "passing-light")!;
+const [firstLine, secondLine] = siteConfig.home.heading.split(", ");
 
 // These are durable reading routes, not permanent occupants of the opening.
 // A missing or retired reference needs an editorial replacement, not silence.
@@ -79,66 +72,129 @@ const projectRecords = sortByLastVerifiedAndTitle(getPublishedEntries(projects))
 ---
 
 <BaseLayout>
+  <LakeScene>
+    <div class="home-intro">
+      <h1>{firstLine}, <br /><em>{secondLine}</em></h1>
+      <p class="home-description">{siteConfig.home.summary}</p>
+      <div class="home-intro-links">
+        <a class="home-button primary" href="/notes/"
+          >Browse notes <span aria-hidden="true">→</span></a
+        >
+        <a class="home-button" href="/showcases/"
+          ><svg
+            aria-hidden="true"
+            width="17"
+            height="17"
+            viewBox="0 0 18 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            ><rect x="1" y="2" width="16" height="14" rx="2"></rect><path
+              d="M7 6l5 3-5 3Z"
+              fill="currentColor"
+              stroke="none"></path></svg
+          > Showcases</a
+        >
+      </div>
+    </div>
+  </LakeScene>
   <div class="container home">
-    <section class="home-intro" aria-labelledby="home-title">
-      <p class="eyebrow">Field notebook</p>
-      <h1 id="home-title">{siteConfig.home.heading}</h1>
-      <div class="home-intro-foot">
-        <p class="home-description">{siteConfig.home.summary}</p>
-        <div class="home-intro-links">
-          <a class="home-explore-link" href="/explore/">Find a topic</a>
-          <a class="home-example-link" href="/workshop/">Open workshop</a>
-          <a
-            class="home-example-link"
-            href={firstExampleHref}
-            data-home-example
-          >
-            Try a payment with no reply
-          </a>
+    <div class="home-opening">
+      <section
+        class="home-section home-latest"
+        aria-labelledby="latest-heading"
+      >
+        <div class="home-section-heading">
+          <h2 id="latest-heading">Latest changes</h2>
+          <a href="/log/">Log <span aria-hidden="true">→</span></a>
         </div>
-      </div>
-      <dl class="home-ledger" aria-label="Published content">
         {
-          ledger.map((item) => (
-            <div>
-              <dt>{item.label}</dt>
-              <dd>{item.value}</dd>
+          lead ? (
+            <div class="home-current">
+              <HomeEntry change={lead} variant="lead" />
+              {otherChanges.length > 0 && (
+                <div class="home-recent-list">
+                  {otherChanges.map((change) => (
+                    <HomeEntry change={change} />
+                  ))}
+                </div>
+              )}
             </div>
-          ))
+          ) : (
+            <p class="empty-state">No published entries yet.</p>
+          )
         }
-      </dl>
-    </section>
+      </section>
 
-    <section class="home-section home-latest" aria-labelledby="latest-heading">
-      <div class="home-section-heading">
-        <h2 id="latest-heading">Latest changes</h2>
-        <a href="/notes/">All notes <span aria-hidden="true">→</span></a>
+      <section
+        class="home-section home-feature"
+        aria-labelledby="feature-heading"
+      >
+        <div class="home-section-heading">
+          <h2 id="feature-heading">Featured showcase</h2>
+          <a href="/showcases/"
+            >All {showcases.length} <span aria-hidden="true">→</span></a
+          >
+        </div>
+        <a class="home-art" href={featured.href}>
+          <img
+            src={featured.poster}
+            width="860"
+            height="360"
+            alt="Lighthouse above the waves at dusk"
+          />
+          <h3>{featured.title} <span aria-hidden="true">↗</span></h3>
+          <p>{featured.summary}</p>
+        </a>
+        <a class="home-linked" href={"/notes/" + featured.noteId + "/"}
+          >Read the note · How long is a painting?</a
+        >
+      </section>
+    </div>
+
+    <section class="home-section home-path" aria-labelledby="path-heading">
+      <div>
+        <p class="eyebrow">Four experiments</p>
+        <h2 id="path-heading">What did the snapshot miss?</h2>
+        <p>
+          The bank has the payment. The client never got a reply. How much can
+          you reconstruct from the final balance?
+        </p>
       </div>
-      {
-        lead ? (
-          <div class="home-current">
-            <HomeEntry change={lead} variant="lead" />
-            {otherChanges.length > 0 && (
-              <div class="home-recent-list">
-                {otherChanges.map((change) => (
-                  <HomeEntry change={change} />
-                ))}
-              </div>
-            )}
-          </div>
-        ) : (
-          <p class="empty-state">No published entries yet.</p>
-        )
-      }
+      <div>
+        <a href={firstExampleHref} data-home-example
+          >Try a payment with no reply <span aria-hidden="true">→</span></a
+        >
+        <a href="/showcases/#snapshot"
+          >Follow the whole route <span aria-hidden="true">→</span></a
+        >
+      </div>
     </section>
 
-    <AtlasTeaser />
+    <section class="home-section home-islands" aria-labelledby="map-heading">
+      <div class="home-section-heading">
+        <h2 id="map-heading">Map of the workshop</h2>
+        <a href="/map/">Full map <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="home-section-copy">
+        Pick an island to see what’s there, or <a
+          href="/workshop/"
+          aria-label="Open workshop">take the guided tour</a
+        >.
+      </p>
+      <WorkshopLake />
+    </section>
 
     {
       readingRoutes.length > 0 && (
         <section class="home-section" aria-labelledby="references-heading">
           <div class="home-section-heading">
-            <h2 id="references-heading">Useful starting points</h2>
+            <>
+              <h2 id="references-heading">Where to start</h2>
+              <a href="/explore/">
+                Find a topic <span aria-hidden="true">→</span>
+              </a>
+            </>
           </div>
           <div class="home-reference-grid">
             {readingRoutes.map(({ entry, href, label }) => (

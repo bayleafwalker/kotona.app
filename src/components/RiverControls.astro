@@ -144,17 +144,26 @@
           stop();
           return;
         }
-        if (first && !motion.matches && !document.hidden && !revision) run();
+        if (
+          first &&
+          document.documentElement.dataset.motion !== "still" &&
+          !motion.matches &&
+          !document.hidden &&
+          !revision
+        )
+          run();
         else if (playing || revision) paint();
         first = false;
       });
       observer.observe(this);
+      document.addEventListener("kotona-motion", stop);
       document.addEventListener("visibilitychange", stop);
       motion.addEventListener("change", stop);
       this.release = () => {
         stop();
         observer.disconnect();
         worker?.terminate();
+        document.removeEventListener("kotona-motion", stop);
         document.removeEventListener("visibilitychange", stop);
         motion.removeEventListener("change", stop);
       };

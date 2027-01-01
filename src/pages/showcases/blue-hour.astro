@@ -1,0 +1,39 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LakeScene from "../../components/LakeScene.astro";
+---
+
+<BaseLayout
+  title="Blue hour"
+  description="A Finnish lakeside with four independent clocks. Hold the reflections still and let the smoke rise."
+>
+  <LakeScene study />
+  <section class="page-intro">
+    <a class="content-back-link" href="/showcases/#blue-hour">All showcases</a>
+    <h1 class="page-title">Blue hour</h1>
+    <p class="page-copy">
+      Switch off Water. The reflection stops under the jetty while smoke still
+      rises above the roof. Turn on Rain and the stars disappear. Switch Water
+      on again and the ripples pick up where you left them.
+    </p>
+    <p class="page-copy">
+      The front page runs this same painting. Its four clocks count 36, 78, 100
+      and 16 ticks at twelve ticks a second. The player draws the moving layers
+      over a single still image.
+    </p>
+    <p class="page-copy">
+      The cottage is imaginary. The base is an AI-generated landscape. A <a
+        href="https://github.com/bayleafwalker/kotona.app/blob/main/scripts/blue-hour.mjs"
+        >small program</a
+      > draws the moving layers for the <a href="/projects/phasepaint/"
+        >Phaseblood renderer in Phasepaint</a
+      >.
+    </p>
+    <p class="page-copy">
+      Try the arithmetic in <a
+        href="/notes/how-long-is-a-painting/#harbour-clocks"
+        >How long is a painting?</a
+      >
+    </p>
+  </section>
+</BaseLayout>

@@ -23,8 +23,15 @@ const footerLinks = [
     <div>
       <p class="footer-title">Read-only, small, and slightly overbuilt.</p>
       <p class="footer-copy">
-        Notes arrive when the shape is clearer than the log.
+        <span data-key-hint>Press <kbd>/</kbd> to search.</span>
+        <a href="/map/">Browse the workshop map</a> or <a href="/showcases/"
+          >try a showcase</a
+        >.
       </p>
+      <button type="button" class="footer-motion" data-toggle-motion>
+        <span class="stop-motion">Pause background motion</span>
+        <span class="enable-motion">Enable background motion</span>
+      </button>
       <ul class="footer-links" aria-label="Contact and profiles">
         {
           contactLinks.map((link) => (

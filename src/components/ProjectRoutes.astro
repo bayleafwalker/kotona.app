@@ -1,0 +1,105 @@
+---
+import type { CollectionEntry } from "astro:content";
+import type { Showcase } from "../lib/showcases";
+import { projectGuide, projectName, projectNotesUrl } from "./project-guide";
+
+type Props = {
+  entry: CollectionEntry<"projects">;
+  notes: number;
+  showcases: Showcase[];
+  index?: boolean;
+};
+const { entry, notes, showcases, index = false } = Astro.props;
+const { action } = projectGuide(entry);
+const external = action.href.startsWith("http");
+const works = showcases.filter((show) => show.projectId === entry.id);
+---
+
+<nav
+  class="project-routes"
+  aria-label={`Explore work from ${projectName(entry)}`}
+>
+  <a class="first" href={action.href} rel={external ? "noreferrer" : undefined}>
+    {action.label}{" "}
+    <span aria-hidden="true">{external ? "↗" : "→"}</span>
+  </a>
+  {
+    notes > 0 && (
+      <a href={projectNotesUrl(entry.id)}>
+        {notes} {notes === 1 ? "note" : "notes"}
+      </a>
+    )
+  }
+  {
+    (works.length === 1 || (index && works.length > 0)) && (
+      <a href={`/showcases/#${works[0].id}`}>Showcase · {works[0].title}</a>
+    )
+  }
+  {
+    !index && works.length > 1 && (
+      <details>
+        <summary>{works.length} showcases</summary>
+        <ul>
+          {works.map((work) => (
+            <li>
+              <a href={`/showcases/#${work.id}`}>{work.title}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    )
+  }
+</nav>
+
+<style>
+  .project-routes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1.3rem;
+    margin: 0.7rem 0 0;
+    font: 500 0.9rem/1.5 var(--font-display);
+  }
+  a,
+  summary {
+    display: inline-block;
+    padding-block: 0.3rem;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  summary {
+    display: list-item;
+  }
+  a:hover,
+  summary:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .first {
+    color: var(--accent);
+    font-weight: 620;
+  }
+  details[open] {
+    flex: 1 1 100%;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0.6rem 0 0;
+    gap: 0.2rem 1.35rem;
+    margin: 0;
+  }
+  ul a {
+    color: var(--accent);
+  }
+  @media (max-width: 600px) {
+    .project-routes {
+      gap: 0.15rem 1.1rem;
+    }
+    a,
+    summary {
+      padding-block: 0.45rem;
+    }
+  }
+</style>

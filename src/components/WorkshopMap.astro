@@ -1,0 +1,223 @@
+---
+import { humanizeLabel } from "../lib/content-labels.js";
+import { workshopIslands, type WorkshopMapData } from "../lib/workshop-map";
+import WorkshopLake from "./WorkshopLake.astro";
+
+type Props = WorkshopMapData;
+const islands = workshopIslands(Astro.props);
+---
+
+<div id="workshop-map">
+  <WorkshopLake islands={islands} />
+  <div class="wk-guides">
+    {
+      islands.map((island) => (
+        <section
+          id={`place-${island.id}`}
+          aria-labelledby={`title-${island.id}`}
+          tabindex="-1"
+          data-guide={island.id}
+        >
+          <header>
+            <div>
+              <p class="eyebrow">{island.topic}</p>
+              <h2 id={`title-${island.id}`}>{island.name}</h2>
+            </div>
+            <a href="#workshop-map">Islands ↑</a>
+          </header>
+          {island.showcases.slice(0, 1).map((show) => (
+            <a class="wk-feature" data-showcase={show.id} href={show.href}>
+              {show.poster && (
+                <img
+                  src={show.poster}
+                  alt=""
+                  width="90"
+                  height="90"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+              <span>
+                <span class="wk-class">{humanizeLabel(show.kind)}</span>
+                <strong>
+                  {show.title}{" "}
+                  <svg
+                    aria-hidden="true"
+                    width="13"
+                    height="13"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  >
+                    <path d="M2 14 14 2M2 2h12v12" />
+                  </svg>
+                </strong>
+                <span>{show.summary}</span>
+              </span>
+            </a>
+          ))}
+          {island.showcases.length > 1 && (
+            <details>
+              <summary>More showcases ({island.showcases.length - 1})</summary>
+              <ul>
+                {island.showcases.slice(1).map((show) => (
+                  <li>
+                    <a href={show.href} data-showcase={show.id}>
+                      {show.title}
+                    </a>
+                    <span>{humanizeLabel(show.kind)}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {island.projects.length > 0 && (
+            <div class="wk-links">
+              <h3>{island.projects.length === 1 ? "Project" : "Projects"}</h3>
+              <ul>
+                {island.projects.map((project) => (
+                  <li>
+                    <a href={project.href} data-work={project.id}>
+                      {project.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {island.notes.length > 0 && (
+            <div class="wk-links">
+              <h3>Notes</h3>
+              <ul>
+                {island.notes.slice(0, 2).map((note) => (
+                  <li>
+                    <a href={note.href} data-work={note.id}>
+                      {note.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {island.notes.length > 2 && (
+            <details>
+              <summary>More notes ({island.notes.length - 2})</summary>
+              <ul>
+                {island.notes.slice(2).map((note) => (
+                  <li>
+                    <a href={note.href} data-work={note.id}>
+                      {note.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {island.history.length > 0 && (
+            <details data-work-history>
+              <summary>Earlier work ({island.history.length})</summary>
+              <ul>
+                {island.history.map((item) => (
+                  <li>
+                    <a href={item.href} data-work={item.id}>
+                      {item.title}
+                    </a>
+                    <span>{humanizeLabel(item.lifecycle)}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {island.routes.length > 0 && (
+            <details>
+              <summary>Crossings to other islands</summary>
+              <ul class="wk-crossings">
+                {island.routes.map((route) => (
+                  <li>
+                    <a href={`#place-${route.id}`}>{route.name} →</a>
+                    <p>
+                      <a href={route.from.href}>{route.from.title}</a>
+                      {" and "}
+                      <a href={route.to.href}>{route.to.title}</a>
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {island.systems.length > 0 && (
+            <details>
+              <summary>In the systems atlas ({island.systems.length})</summary>
+              <ul>
+                {island.systems.map((system) => (
+                  <li>
+                    <a href={`#node-${system.id}`}>{system.title}</a>
+                    <span>
+                      {system.basis.kind === "proposal"
+                        ? "Proposal"
+                        : humanizeLabel(system.maturity)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </section>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  const workshop = document.getElementById("workshop-map");
+  if (workshop) {
+    const guides = Array.from(
+      workshop.querySelectorAll<HTMLElement>("[data-guide]"),
+    );
+    const islands =
+      workshop.querySelectorAll<HTMLAnchorElement>("[data-island]");
+    const routes = workshop.querySelectorAll<SVGGElement>("[data-crossings]");
+
+    function select(guide: HTMLElement) {
+      for (const panel of guides) panel.hidden = panel !== guide;
+      for (const link of islands) {
+        if (link.dataset.island === guide.dataset.guide)
+          link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+      for (const group of routes)
+        group.dataset.active = String(
+          group.dataset.crossings === guide.dataset.guide,
+        );
+    }
+
+    // Ordinary fragment links work across documents, without JS, and with
+    // browser history. Reveal a destination before the browser scrolls to it.
+    const fromHash = () =>
+      guides.find((guide) => "#" + guide.id === location.hash);
+    select(fromHash() ?? guides[0]);
+    workshop.addEventListener("click", (event) => {
+      if (
+        !(event.target instanceof Element) ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.metaKey ||
+        event.button !== 0
+      )
+        return;
+      const link = event.target.closest<HTMLAnchorElement>("a");
+      const guide = guides.find((item) => "#" + item.id === link?.hash);
+      if (guide) select(guide);
+    });
+    window.addEventListener("hashchange", () => {
+      const guide = fromHash();
+      if (guide?.hidden) {
+        select(guide);
+        guide.focus({ preventScroll: true });
+        guide.scrollIntoView({ behavior: "instant" });
+      } else if (!location.hash) select(guides[0]);
+    });
+  }
+</script>

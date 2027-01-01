@@ -42,8 +42,8 @@ test("static asset headers match the non-CSP middleware policy", async () => {
     "utf8",
   );
   const blocks = source.trimEnd().split("\n\n");
-  assert.equal(blocks.length, 7);
-  const [global, painting, brush, rain, fire, talk, guide] = blocks;
+  assert.equal(blocks.length, 8);
+  const [global, painting, brush, rain, fire, talk, guide, lake] = blocks;
   const [rule, ...lines] = global.split("\n");
   assert.deepEqual(painting.split("\n"), [
     "/paintings/river-hours/",
@@ -75,6 +75,10 @@ test("static asset headers match the non-CSP middleware policy", async () => {
     "/how-phasepaint-works/*",
     painting.split("\n")[1],
     "  Cache-Control: public, max-age=0, must-revalidate",
+  ]);
+  assert.deepEqual(lake.split("\n"), [
+    "/lakeside/lake-worker.mjs",
+    "  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'",
   ]);
   assert.equal(rule, "/*");
   const staticHeaders = new globalThis.Headers(

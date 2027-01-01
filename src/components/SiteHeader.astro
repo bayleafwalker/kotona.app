@@ -16,7 +16,10 @@ const isCurrentPage = (href: string) => currentPath === href;
 <header class="site-header">
   <div class="container site-header-inner">
     <a class="site-title" href="/">
-      <span class="site-mark" aria-hidden="true"></span>{siteConfig.title}
+      <span class="site-mark" aria-hidden="true"></span><span
+        >{siteConfig.title.split(".")[0]}<span class="site-domain">.app</span
+        ></span
+      >
     </a>
 
     <nav class="site-primary" aria-label="Primary">
@@ -47,6 +50,61 @@ const isCurrentPage = (href: string) => currentPath === href;
       </ul>
     </nav>
 
+    <div class="site-tools">
+      <a
+        class="header-tool"
+        href="/explore/"
+        data-open-search
+        aria-label="Search and explore"
+        title="Search (/)"
+      >
+        <svg
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <circle cx="10.5" cy="10.5" r="7"></circle><path d="m16 16 6 6"
+          ></path>
+        </svg>
+      </a>
+      <button
+        class="header-tool"
+        data-theme-toggle
+        title="Switch between night and paper"
+        aria-label="Switch between night and paper"
+      >
+        <svg
+          class="sun"
+          width="21"
+          height="21"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle><path
+            d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"
+          ></path>
+        </svg>
+        <svg
+          class="moon"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"></path>
+        </svg>
+      </button>
+    </div>
     <details class="site-elsewhere">
       <summary>Elsewhere <span aria-hidden="true">⌄</span></summary>
       <nav aria-label="Related sites">
