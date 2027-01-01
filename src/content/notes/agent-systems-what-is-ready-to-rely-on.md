@@ -5,7 +5,10 @@ status: guiding
 lifecycle: current
 area: agent infrastructure
 published: 2026-10-12
-lastRevised: 2026-10-26
+lastRevised: 2027-01-01
+revisionSummary:
+  Updates the OAuth chaining reference and clarifies policy changes during a
+  run, the validity of evaluation results, and what recovery preserves.
 projects: []
 relates:
   - where-agent-tooling-fits
@@ -24,25 +27,22 @@ summary:
   adopted from what still needs integration, evidence, or an explicit decision.
 explorePrompt: >-
   Assess which capabilities a real technical workflow can adopt and which still
-  require integration or evidence. The worked example reviews documented agent
-  infrastructure: execution, command containment, basic protocol exchange,
-  policy, workflows, tracing, and evaluation have reusable implementations,
-  while delegated authority, untrusted-content containment, and acceptance
-  across replaceable runners need separate judgments. It rates a narrow
-  operation under stated conditions, not an entire product. Documentation
-  supports adoption choices without proving operational reliability; signed
-  evidence binds bytes without deciding whether an old approval still applies.
-  Apply that method to a materially different workflow, such as document
-  processing or scientific computation. State its operators, consequences,
-  hostile inputs, failure modes, and acceptance rules. Identify where those
-  conditions differ from repository coding and which conclusions therefore
-  change. Challenge the example with current primary evidence and
-  counterevidence rather than inheriting its tiers. Produce a small capability
-  register with scope, maturity, confidence, evidence type, limits, and revisit
-  conditions. Recommend the smallest viable composition. Keep unknowns visible
-  and propose at most two bounded investigations tied to live decisions.
-  Distinguish supported features from tested behavior, and missing evidence from
-  proof of absence; do not reproduce the note's prose.
+  require integration or evidence. The worked example separates reusable
+  repository execution, containment, protocol exchange, policy, workflow,
+  tracing and evaluation from stronger claims about delegated authority and
+  acceptance across runner replacement. A worker can stop without proving that
+  an external effect stopped; restored state and matching digests do not make an
+  earlier approval current. Apply the same assessment to a materially different
+  workflow, such as document processing or scientific computation. State its
+  operators, consequences, hostile inputs, and who can change instructions while
+  work is running. Distinguish the execution attempt, the external effect, and
+  the decision to accept the result. Explain where the worked example’s
+  conclusions carry over and where they fail. Challenge them with primary
+  evidence and counterevidence. Produce a small capability register with scope,
+  maturity, confidence, evidence type, limits and revisit conditions. Recommend
+  the smallest viable composition, leave unknowns visible, and propose at most
+  two bounded investigations tied to live decisions. Distinguish documented
+  support from tested behavior and missing evidence from evidence of absence.
 reference:
   purpose: design-rationale
   discoverFor:
@@ -244,9 +244,11 @@ approved in June 2026, explicitly includes complex delegation and automated
 agents across domains. The [3 June WIMSE interim minutes][wimse-minutes] record
 agent-authorization work, not an adopted solution.
 
-[Identity chaining draft-17][identity-chaining] describes preserving identity
-and authorization across domains; its [tracker][identity-status] reports the RFC
-Editor queue at this review, rather than a published RFC.
+[RFC 10092][identity-chaining], published 16 December 2026, standardizes how
+OAuth identity and authorization information is carried across trust domains. It
+supplies a chaining mechanism, not a demonstration that a particular agent
+action is authorized by the current task or that a revocation has reached every
+downstream service.
 
 Two individual drafts related to WIMSE, neither adopted by the working group,
 take different routes.
@@ -294,6 +296,13 @@ a decision. [Cedar][cedar] separately evaluates authorization over principals,
 actions, resources, and context. Neither depends on the model interpreting the
 policy correctly.
 
+Two December reports show why the enforcement path also needs protection. In the
+[EIM-1 postmortem][eim-incident], OpenAI reports that a monitor noticed
+automatic review had been disabled but did not escalate the operator-requested
+change. In [METR’s independent audit][metr-control], 2% of 861 staged
+trajectories reached human reviewers and none were flagged by them. These are
+findings about control coverage, not about the correctness of OPA or Cedar.
+
 **Limit:** The decision engine does not make every execution path consult it.
 Stale inputs, a permissive error path, or a second unguarded API can still
 defeat the intended rule.
@@ -302,8 +311,14 @@ defeat the intended rule.
 the enforcement point in the service that performs the action, with explicit
 handling for unavailable or indeterminate decisions.
 
-**Revisit when:** The application cannot prove that every relevant action uses
-the enforcement point, or policy freshness changes the decision's validity.
+Authorize and record changes that weaken enforcement or disable monitoring
+outside the workload they govern. Recheck the relevant authority where the
+consequential action is performed; an approval recorded at intake does not
+settle a later action under changed instructions.
+
+**Revisit when:** A relevant action or control change can avoid enforcement, or
+a stale decision can authorize an effect under instructions that no longer
+apply.
 
 <a id="as-05"></a>
 
@@ -325,6 +340,13 @@ recovery within its application model.
 **Limit:** Workflow recovery does not establish that an external effect occurred
 only once or that replaying a model step is acceptable. The effect boundary,
 retry semantics, and recovery procedure still need workload-specific tests.
+
+In the synthetic [Midcourse Sentinel][midcourse-sentinel] study, checking
+instructions at delivery handled some changes that worker-side withdrawal
+missed, but the delivery gate also missed valid deliveries when the original
+instruction was restored. A cancellation request, a stopped attempt and a
+refused delivery are distinct events. If dispatch may already have produced an
+external effect, reconcile with the receiving system before retrying.
 
 **Consequence:** Adopt durable execution when the process requires it. Keep
 nondeterministic decisions and externally visible effects behind explicit,
@@ -455,6 +477,12 @@ rare consequential failure.
 held-out cases, consequential failure tests, and human review under the
 application owner's control.
 
+Version the verifier as well as the dataset. In [an audit of 15 agent
+benchmarks][verifier-audit], regrading unchanged submissions with revised
+verifiers changed some outcomes without confirming the larger shifts estimated
+by model judges. When the verifier changes, rerun it on frozen submissions
+before attributing a score change to the agent.
+
 **Revisit when:** A deployment failure passes the current suite, or a proposed
 judge changes decisions without agreement on the relevant labeled cases.
 
@@ -551,8 +579,13 @@ build evidence.
 adjacent model for a decision: it records the subject, verifier, policy, and
 verification result, with fields for policy and evidence digests. That supplies
 a reusable verification record, not a standard definition of agent acceptance.
-This review has not established a complete composition across replacement
-runners.
+The [kagent 1.1 release][kagent-1-1] documents crash recovery. Its [operating
+guide][kagent-recovery] says recovery restores the last durable Actor snapshot
+and marks the interrupted turn failed. If the Actor is missing or was replaced,
+the session reports `RuntimeLost`; the operator starts a new session or forks
+from a checkpoint. This is documented runtime behavior, not a demonstration that
+the successor can recover current authority, reconcile an external effect or
+carry forward a valid acceptance decision.
 
 **Limit:** A signature does not make a claim true or its signer authorized to
 accept this work. A digest mismatch can reject an approval for different bytes,
@@ -760,6 +793,14 @@ review covers W43 evidence through 25 October; these dates record the
 publication source review on 26 October. Other records and the responsibility
 map retain their own verification dates.
 
+### 2027-01-01: Authority at delivery and evidence after recovery
+
+Replaced the draft citation in AS-03 with RFC 10092. Added evidence and
+operating limits in AS-04 and AS-05 for changes to enforcement and work already
+in progress. Added verifier versioning in AS-08 and the documented kagent
+recovery boundary in AS-10. No maturity or confidence ratings changed; no new
+local deployment test is claimed.
+
 [codex]: https://learn.chatgpt.com/docs/codex/cli
 [claude-code]: https://code.claude.com/docs/en/overview
 [claude-mcp]: https://code.claude.com/docs/en/mcp
@@ -772,16 +813,17 @@ map retain their own verification dates.
 [oauth-charter]: https://datatracker.ietf.org/doc/charter-ietf-oauth/06/
 [wimse-minutes]:
   https://datatracker.ietf.org/doc/minutes-interim-2026-wimse-01-202606031500/00/
-[identity-chaining]:
-  https://www.ietf.org/archive/id/draft-ietf-oauth-identity-chaining-17.html
-[identity-status]:
-  https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-chaining/
+[identity-chaining]: https://www.rfc-editor.org/rfc/rfc10092.html
 [agent-delegation]:
   https://www.ietf.org/archive/id/draft-sweeney-wimse-credential-delegation-01.html
 [delegation-chain]:
   https://www.ietf.org/archive/id/draft-asor-wimse-agent-delegation-chain-02.html
 [opa]: https://www.openpolicyagent.org/docs/integration
 [cedar]: https://docs.cedarpolicy.com/
+[eim-incident]:
+  https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/
+[metr-control]: https://metr.org/blog/2026-12-22-anthropic-control-assessment/
+[midcourse-sentinel]: https://arxiv.org/abs/2612.50768v1
 [temporal]: https://docs.temporal.io/workflow-execution
 [langgraph]: https://docs.langchain.com/oss/python/langgraph/persistence
 [a2a]: https://a2a-protocol.org/v1.0.0/specification/
@@ -794,6 +836,10 @@ map retain their own verification dates.
 [otel-genai]: https://opentelemetry.io/docs/specs/semconv/gen-ai/
 [claude-otel]: https://platform.claude.com/docs/en/manage-claude/opentelemetry
 [langfuse]: https://langfuse.com/docs/evaluation/overview
+[verifier-audit]: https://arxiv.org/abs/2612.50941v1
+[kagent-1-1]: https://github.com/kagent-dev/kagent/releases/tag/v1.1.0
+[kagent-recovery]:
+  https://kagent.dev/docs/kagent/latest/operations/run-and-maintain/operational-considerations/
 [promptfoo-assertions]:
   https://www.promptfoo.dev/docs/configuration/expected-outputs/
 [promptfoo-ci]: https://www.promptfoo.dev/docs/integrations/ci-cd/
