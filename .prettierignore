@@ -3,3 +3,5 @@
 public/evidence/acceptance-lab/2026-11-20-campaign-provenance/
 # Byte-exact upstream publication. Checked by tests/phasepaint-edition.test.mjs.
 public/phasepaint/
+# Generated guide assets. The release manifest binds every file to its digest.
+public/how-phasepaint-works/

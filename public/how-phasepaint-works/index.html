@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1725">
+<title>How Phasepaint works · Kotona</title>
+<meta name="description" content="Take a windmill apart in nine animated slides. See how Phasepaint stores a scene, how Lifeblood chooses poses and how Phaseblood draws them.">
+<link rel="canonical" href="https://kotona.app/how-phasepaint-works/">
+<link rel="icon" href="/favicon.svg">
+<meta property="og:title" content="How Phasepaint works">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kotona.app/how-phasepaint-works/">
+<meta property="og:description" content="Stop the sails while the water keeps moving. A 2 minute 15 second guide drawn in Phasepaint.">
+<meta property="og:image" content="https://kotona.app/how-phasepaint-works/cover.png">
+<meta property="og:image:alt" content="A windmill turns above a sunlit bay in The Tidal Mill.">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" id="symbols">
+<defs>
+<symbol id="ico-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="ico-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="ico-play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="ico-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="ico-clocks" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="ico-stay" viewBox="0 0 24 24"><path d="M8 3h8l-1 7 4 4H5l4-4zM12 14v7"/></symbol>
+<symbol id="ico-tour" viewBox="0 0 24 24"><path d="M4 4l11 8-11 8ZM19 5v14"/></symbol>
+<symbol id="ico-reset" viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 1 1 1 8M4 3v6h6"/></symbol>
+<symbol id="ico-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h2M12 7.5h.01"/></symbol>
+<symbol id="ico-full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="ico-exit" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/></symbol>
+<symbol id="ico-index" viewBox="0 0 24 24"><path d="M3 4h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zm12 0h6v6h-6z"/></symbol>
+<symbol id="ico-close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+</defs>
+</svg>
+<main id="deck">
+  <div class="artwork">
+    <img id="poster" width="1280" height="720" src="cover.png" alt="Phasepaint, an illustrated guide">
+    <canvas id="stage" width="1280" height="720" role="img" aria-labelledby="slideTitle" aria-describedby="slideBody" hidden></canvas>
+  </div>
+  <div class="caption">
+    <h1 id="slideTitle">Phasepaint</h1><p id="slideBody"></p>
+  </div>
+  <p id="message" role="alert" hidden></p>
+  <section id="fallback" aria-label="Reading view">
+    <button id="retry" hidden>Retry slide</button>
+    <a href="/projects/phasepaint/">Phasepaint on Kotona</a>
+    <details><summary>Read the slides</summary><h3>1. Phasepaint</h3><p>Phasepaint lets you make a picture whose parts can still be controlled after publication. This mill has an eight-second turn and a three-second ripple. Hold either clock and the other keeps going.</p><h3>2. What moves together?</h3><p>The shore is a still layer. The four sails share one phase, so the rotor turns as a unit. The highlights on the water use a second phase. The player draws the layers in order.</p><h3>3. From pixels to a presentation</h3><p>Rillpaint edits indexed pixels, masks and colours. Phasepaint Studio directs motion and composition. Phasepaint Present gives a reader or speaker control over an explanation. The tools have distinct source formats and workflows.</p><h3>4. What goes into a scene file?</h3><p>A compiler groups neighbouring pixels of the same ink into horizontal runs. A pose points to its runs. A layer identifies the ink and the clock that selects its pose. The LFB1 program also carries the drawing order and clock schedules.</p><h3>5. Inside Phaseblood</h3><p>The host supplies time or an input for each clock. Phaseblood is the engine written in Blood. Its Lifeblood timing core selects poses and active events from clock positions. The engine paints in layer order and can report active events. The host displays the pixels.</p><h3>6. How Lifeblood chooses a pose</h3><p>A phase is a fraction of a turn. The pose index is the whole part of phase × pose count, starting at zero. At sample 288, two seconds at 144 samples per second, the sails use pose 16 of 64. The water uses pose 8 of 12.</p><h3>7. Who controls the sails?</h3><p>The host can supply a phase directly. This eight-second example advances the sails, holds them, then reverses them. It leaves the three-second water clock alone. Here the host converts a point on the plotted path into a phase for the sails.</p><h3>8. One scene, several hosts</h3><p>The Phasepaint SDK lets a web article use the same scene as a talk. Phasepaint Player can open that LFB1 program on Wayland. The host chooses the clock inputs, controls and display size. The artwork carries the poses.</p><h3>9. The deck is a set of paintings</h3><p>Each of the nine slides is a 1280 × 720 Phasepaint program. A single WebAssembly module paints the letters, diagrams and moving parts. The HTML host controls navigation and time. Stay on this slide, then hold the sails while the water runs.</p></details>
+  </section>
+  <div id="bar" hidden>
+    <nav id="progress" aria-label="Slide progress"></nav>
+    <div id="toolbar" role="group" aria-label="Presentation controls">
+      <div id="navigation" class="cluster">
+        <button id="previous" class="square" title="Previous slide (←)" aria-label="Previous slide"><svg aria-hidden="true"><use href="#ico-back"/></svg></button>
+        <button id="slideIndex" aria-haspopup="dialog" title="All slides (I)" aria-label="All slides"><svg aria-hidden="true"><use href="#ico-index"/></svg><span id="number"></span></button>
+        <button id="next" class="square" title="Next slide (→)" aria-label="Next slide"><svg aria-hidden="true"><use href="#ico-next"/></svg></button>
+      </div>
+      <div id="playback" class="cluster">
+        <button id="stay" title="Toggle automatic advance (S)"></button>
+        <button id="pause" title="Toggle motion (Space)"></button>
+      </div>
+      <div id="extras" class="cluster">
+        <button id="clockToggle" aria-expanded="false" aria-controls="clockPanel" title="Control individual clocks (C)"><svg aria-hidden="true"><use href="#ico-clocks"/></svg>Clocks</button>
+        <button id="about" class="square" title="Inspect this frame (?)" aria-label="Inspect this frame" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#ico-info"/></svg></button>
+        <button id="full" class="square" title="Full screen (F)" aria-label="Full screen"><svg aria-hidden="true"><use href="#ico-full"/></svg></button>
+      </div>
+    </div>
+    <section id="clockPanel" aria-label="Individual clocks" hidden>
+      <div class="drawerTop"><span id="drawerTip">Drag to hold a clock. Select its name to play it.</span><button id="reset" title="Reset clocks" aria-label="Reset clocks"><svg aria-hidden="true"><use href="#ico-reset"/></svg>Reset clocks</button></div>
+      <div id="tracks"></div>
+    </section>
+  </div>
+</main>
+<dialog id="index" aria-labelledby="indexTitle">
+  <div class="dialogTop"><h2 id="indexTitle">Slides</h2><button class="square" id="closeIndex" aria-label="Close"><svg aria-hidden="true"><use href="#ico-close"/></svg></button></div>
+  <div id="indexItems"></div>
+  <button id="restart"><svg aria-hidden="true"><use href="#ico-reset"/></svg>Restart tour</button>
+</dialog>
+<dialog id="detail" aria-labelledby="infoTitle">
+  <div class="dialogTop"><h2 id="infoTitle">Inspect this frame</h2><button class="square" id="closeAbout" aria-label="Close"><svg aria-hidden="true"><use href="#ico-close"/></svg></button></div>
+  <p><a id="link" href="#slide-1">Link to this slide</a> · <a href="/projects/phasepaint/">Phasepaint on Kotona</a></p>
+  <h3 id="nowTitle">This frame</h3>
+  <p id="frameSummary"></p>
+  <pre id="inspect"></pre>
+  
+  <p>These are the positions used to draw the current frame. The first pose is zero. On slide 6 the second quarter starts at a quarter turn and ends just before a half turn. On slide 7 the input curve drives a separate sail phase.</p>
+  <h3>How the deck works</h3>
+  <p>The host supplies clock positions. Lifeblood chooses poses and active events. Phaseblood draws the layers, including the lettering and diagram labels. The HTML page handles navigation and shows the controls.</p>
+  <p>Choose <strong>Stay on slide</strong> to keep the picture moving. Open <strong>Clocks</strong> to hold or scrub a single input. <strong>Reset clocks</strong> restores the opening positions. Use <strong>Resume tour</strong> to turn automatic slide changes back on.</p>
+  <p>9 slides · 135 seconds · 1280 × 720 pixels. The scene programs occupy 6,067,767 compressed bytes. The shared WebAssembly module is 11,970 bytes. The page, preview and controls add to the download.</p>
+  <details><summary>Read the slides</summary><h3>1. Phasepaint</h3><p>Phasepaint lets you make a picture whose parts can still be controlled after publication. This mill has an eight-second turn and a three-second ripple. Hold either clock and the other keeps going.</p><h3>2. What moves together?</h3><p>The shore is a still layer. The four sails share one phase, so the rotor turns as a unit. The highlights on the water use a second phase. The player draws the layers in order.</p><h3>3. From pixels to a presentation</h3><p>Rillpaint edits indexed pixels, masks and colours. Phasepaint Studio directs motion and composition. Phasepaint Present gives a reader or speaker control over an explanation. The tools have distinct source formats and workflows.</p><h3>4. What goes into a scene file?</h3><p>A compiler groups neighbouring pixels of the same ink into horizontal runs. A pose points to its runs. A layer identifies the ink and the clock that selects its pose. The LFB1 program also carries the drawing order and clock schedules.</p><h3>5. Inside Phaseblood</h3><p>The host supplies time or an input for each clock. Phaseblood is the engine written in Blood. Its Lifeblood timing core selects poses and active events from clock positions. The engine paints in layer order and can report active events. The host displays the pixels.</p><h3>6. How Lifeblood chooses a pose</h3><p>A phase is a fraction of a turn. The pose index is the whole part of phase × pose count, starting at zero. At sample 288, two seconds at 144 samples per second, the sails use pose 16 of 64. The water uses pose 8 of 12.</p><h3>7. Who controls the sails?</h3><p>The host can supply a phase directly. This eight-second example advances the sails, holds them, then reverses them. It leaves the three-second water clock alone. Here the host converts a point on the plotted path into a phase for the sails.</p><h3>8. One scene, several hosts</h3><p>The Phasepaint SDK lets a web article use the same scene as a talk. Phasepaint Player can open that LFB1 program on Wayland. The host chooses the clock inputs, controls and display size. The artwork carries the poses.</p><h3>9. The deck is a set of paintings</h3><p>Each of the nine slides is a 1280 × 720 Phasepaint program. A single WebAssembly module paints the letters, diagrams and moving parts. The HTML host controls navigation and time. Stay on this slide, then hold the sails while the water runs.</p></details>
+  <details><summary>Sources and licences</summary>
+  <p><i>The Tidal Mill</i> and the diagrams were drawn for this deck. A build script writes the lettering and art as LFB1 ink spans. This is a custom presentation host using the Phasepaint reader. Rillpaint, Studio and Present are the tools described in the talk.</p>
+  <ul>
+    <li><a href="https://github.com/bayleafwalker/phasepaint/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener">Phasepaint architecture</a></li>
+    <li><a href="https://github.com/bayleafwalker/phasepaint/tree/e077ffdc238c5c982cfc8ab575257f6add61b0d9/experiments/living/lifeblood" target="_blank" rel="noopener">Clock evaluator and JavaScript reader</a></li>
+    <li><a href="https://github.com/bayleafwalker/phasepaint/tree/main/blood-native/life" target="_blank" rel="noopener">LFB1 and the Blood compiler</a></li>
+    <li><a href="https://github.com/bayleafwalker/rillpaint" target="_blank" rel="noopener">Rillpaint</a></li>
+    <li><a href="/projects/phasepaint/" target="_blank" rel="noopener">The Kotona project page</a></li>
+  </ul><pre>MIT License
+
+Copyright (c) 2026 bayleafwalker
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+MIT License
+
+Copyright (c) 2026 Anomaly
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+</pre></details>
+  <details><summary>Keyboard controls</summary>
+    <p>Use ← and → to move between slides. Press S to stay on a slide, Space to pause motion, C to adjust clocks, I to choose a slide, F for full screen and Escape to close.</p>
+  </details>
+</dialog>
+<script type="module" src="deck.js"></script>
+</body>
+</html>
