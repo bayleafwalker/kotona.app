@@ -131,3 +131,22 @@ test("night and paper apply across the catalogue and the new guide is listed", a
   ).toHaveAttribute("href", "/how-phasepaint-works/");
   await expect(page.locator("#last-crossing")).toBeVisible();
 });
+
+test("the lake and technical identifiers stay inside narrow screens", async ({
+  page,
+}) => {
+  for (const [width, path] of [
+    [768, "/showcases/blue-hour/"],
+    [320, "/notes/the-node-remembers-what-git-does-not/"],
+    [320, "/notes/the-queue-was-never-the-hard-part/"],
+    [320, "/notes/agent-systems-what-is-ready-to-rely-on/"],
+  ]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      path,
+    ).toBeLessThanOrEqual(width);
+  }
+});

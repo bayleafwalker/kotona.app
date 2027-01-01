@@ -1886,6 +1886,7 @@ main {
 }
 
 .prose code {
+  overflow-wrap: anywhere;
   padding: 0.08rem 0.3rem;
   border-radius: 2px;
   background: color-mix(in srgb, var(--text) 8%, transparent);
@@ -1907,6 +1908,7 @@ main {
    banded every line and its padding pushed the first line of each diagram
    out of alignment with the rest. */
 .prose pre code {
+  overflow-wrap: normal;
   padding: 0;
   background: none;
   font-size: inherit;
