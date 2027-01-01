@@ -7,6 +7,7 @@ const post = work === "station";
 const painting = edition.works.find((w) => w.id === work)!;
 const track = painting.tracks[0];
 const cue = post ? "post" : "ferry";
+const showcase = post ? "last-collection" : "last-ferry";
 const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
 ---
 
@@ -15,6 +16,7 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
   data-worker={"/phasepaint/" + edition.worker}
   data-book={sheet}
   data-cue={cue}
+  data-showcase={showcase}
 >
   <figure>
     <a
@@ -65,6 +67,9 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
     </div>
     <figcaption>
       <em>{painting.title}</em>
+      <a class="gallery-link" href={"/showcases/#" + showcase}
+        >View in Showcases</a
+      >
       <a class="visit" href={"/phasepaint/#" + cue}
         >{post ? "Open this slide" : "Play the seven-slide talk"}
         <span aria-hidden="true">→</span></a
@@ -77,6 +82,8 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
 </phasepaint-figure>
 
 <script>
+  import { parseShowcaseView } from "../lib/showcase-view";
+
   class PhasepaintFigure extends HTMLElement {
     cleanup?: () => void;
     disconnectedCallback() {
@@ -96,12 +103,28 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
       const slider = this.querySelector("input"),
         reading = this.querySelector<HTMLElement>(".reading");
       const book = JSON.parse(this.dataset.book!);
-      const track = book.works[0].tracks[0];
+      const work = book.works[0];
+      const track = work.tracks[0];
+      const viewFromGallery = parseShowcaseView(
+        new URLSearchParams(location.search).get("view"),
+        work.tracks,
+        Boolean(work.ink),
+      );
+      if (viewFromGallery) {
+        work.start = {
+          vector: viewFromGallery.vector,
+          ink: viewFromGallery.ink,
+        };
+      }
+      const gallery = this.querySelector<HTMLAnchorElement>(".gallery-link")!;
       const media = matchMedia("(prefers-reduced-motion: reduce)");
+      const still = () =>
+        document.documentElement.dataset.motion === "still" ||
+        (!document.documentElement.dataset.motion && media.matches);
       const stop = new AbortController();
       const options = { signal: stop.signal };
       let visible = false,
-        paused = media.matches,
+        paused = still() || !!viewFromGallery?.paused,
         running = true,
         busy = false,
         frame = 0;
@@ -115,9 +138,14 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
         base + (start === undefined ? 0 : performance.now() - start);
       const updateLink = () => {
         if (!view) return;
-        const url =
-          "/phasepaint/#" + this.dataset.cue + "/" + (paused ? "p" : "") + view;
-        for (const link of this.querySelectorAll("a")) link.href = url;
+        const state = (paused ? "p" : "") + view;
+        const url = "/phasepaint/#" + this.dataset.cue + "/" + state;
+        for (const link of this.querySelectorAll<HTMLAnchorElement>(
+          ".picture, .visit",
+        ))
+          link.href = url;
+        gallery.href =
+          "/showcases/?view=" + state + "#" + this.dataset.showcase;
       };
       const fail = () => {
         worker?.terminate();
@@ -203,6 +231,12 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
       motion.addEventListener(
         "click",
         () => {
+          if (paused && still()) {
+            document.dispatchEvent(
+              new CustomEvent("kotona-motion", { detail: "play" }),
+            );
+            return;
+          }
           paused = !paused;
           sync();
         },
@@ -212,6 +246,12 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
         "click",
         () => {
           command = { play: !running };
+          if (!running && still()) {
+            document.dispatchEvent(
+              new CustomEvent("kotona-motion", { detail: "play" }),
+            );
+            return;
+          }
           if (!running) paused = false;
           sync();
         },
@@ -233,6 +273,14 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
             paused = true;
             sync();
           }
+        },
+        options,
+      );
+      document.addEventListener(
+        "kotona-motion",
+        () => {
+          paused = still();
+          sync();
         },
         options,
       );
@@ -338,7 +386,8 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
     font: 1rem/1.45 var(--font-body);
     color: var(--muted);
   }
-  .visit {
+  .visit,
+  .gallery-link {
     font: 600 0.94rem/1.5 var(--font-display);
     color: var(--accent);
   }

@@ -2,45 +2,74 @@
 import { getCollection } from "astro:content";
 
 import SystemsAtlas from "../components/SystemsAtlas.astro";
+import WorkshopMap from "../components/WorkshopMap.astro";
+import { knowledgeClusters } from "../data/knowledge-clusters";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { buildKnowledgeGraph } from "../lib/knowledge-map";
+import { getShowcases } from "../lib/showcases";
 import { buildSystemsAtlas } from "../lib/systems-atlas";
 import "../styles/systems-atlas.css";
+import "../styles/workshop-map.css";
 
 export const prerender = true;
 
-const atlas = buildSystemsAtlas([
-  ...(await getCollection("notes")),
-  ...(await getCollection("projects")),
+const [notes, projects] = await Promise.all([
+  getCollection("notes"),
+  getCollection("projects"),
 ]);
+const entries = [...notes, ...projects];
+const atlas = buildSystemsAtlas(entries);
+const graph = buildKnowledgeGraph(entries, knowledgeClusters);
+const showcases = getShowcases(notes);
+const projectCount = graph.nodes.filter(
+  (node) => node.type === "project",
+).length;
 ---
 
 <BaseLayout
-  title="Systems atlas"
-  description="Explore the projects, services, tools, and ideas behind Kotona. Follow their interfaces, operating foundations, and working notes."
+  title="Map of the workshop"
+  description="Explore Kotona’s paintings, experiments, projects and notes by island. The systems atlas traces their architecture and working history."
   breadcrumbs={[
     { name: "Home", path: "/" },
-    { name: "Explore", path: "/explore/" },
-    { name: "Systems atlas", path: "/map/" },
+    { name: "Map of the workshop", path: "/map/" },
   ]}
 >
-  <section class="page-intro atlas-intro">
+  <section class="page-intro atlas-intro workshop-intro">
     <div>
-      <p class="eyebrow"><a href="/explore/">Explore</a> / Systems</p>
-      <h1 class="page-title">The systems atlas.</h1>
+      <p class="eyebrow">
+        <a href="/showcases/">{showcases.length} showcases</a> ·
+        <a href="/projects/">{projectCount} projects</a> ·
+        <a href="/notes/">{graph.nodes.length - projectCount} notes</a>
+      </p>
+      <h1 class="page-title">Map of the workshop</h1>
       <p class="page-copy">
-        What gets built, what keeps it running, and the ideas that connect it.
-        Follow a project into its interfaces, foundations, and working notes.
+        Pick an island to see what I’ve made there. Dotted lines connect related
+        notes and projects.
       </p>
     </div>
     <div class="atlas-intro-side">
-      <p>
-        A public architectural account.<br />Source, proposals, and history stay
-        distinct.
-      </p>
-      <a href="/explore/">Explore the notes →</a>
+      <a href="#systems">Skip to the systems atlas ↓</a>
     </div>
   </section>
-  <section class="page-section atlas-page-section" aria-label="Systems atlas">
+  <section
+    class="page-section atlas-page-section"
+    aria-label="Workshop islands"
+  >
+    <WorkshopMap graph={graph} showcases={showcases} atlas={atlas} />
+  </section>
+  <section
+    id="systems"
+    class="page-section atlas-page-section"
+    aria-label="Systems atlas"
+  >
+    <header class="workshop-atlas-heading">
+      <h2>Systems atlas</h2>
+      <p class="page-copy">
+        Follow a project into its tools, interfaces and working notes. Each
+        connection shows what’s documented, proposed or historical.
+      </p>
+      <a href="#workshop-map">Back to the islands ↑</a>
+    </header>
     <SystemsAtlas atlas={atlas} />
   </section>
 </BaseLayout>

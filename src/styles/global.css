@@ -3,7 +3,7 @@
    the sans stack stays on controls, the knowledge map, and exhibits. The
    serif and mono are self-hosted by BaseLayout; the sans is the system's. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #f3f1ea;
   --bg-strong: #fbfaf5;
   --bg-sunken: #e9e6db;
@@ -35,26 +35,49 @@
     "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1412;
-    --bg-strong: #171e1b;
-    --bg-sunken: #0a0e0c;
-    --line: rgb(232 229 218 / 0.14);
-    --line-strong: rgb(232 229 218 / 0.34);
-    --text: #e8e5da;
-    --muted: #9da8a1;
-    --accent: #8ccfb4;
-    --warm: #ee9d7e;
-    --panel: #1b2b26;
-    --panel-text: #f0ede2;
-    --panel-muted: #a9bab2;
-    --panel-accent: #8ccfb4;
-    --panel-line: rgb(240 237 226 / 0.18);
-    --shadow: rgb(0 0 0 / 0.5);
-  }
+:root:not([data-theme="paper"]) {
+  color-scheme: dark;
+  --bg: #0d1523;
+  --bg-strong: #131f32;
+  --bg-sunken: #08101d;
+  --line: #ffffff24;
+  --line-strong: #c4cfe64d;
+  --text: #f7f5ee;
+  --muted: #b2bfd2;
+  --accent: #ffcb83;
+  --warm: #f6a183;
+  --panel: #14223a;
+  --panel-text: #f9f6ec;
+  --panel-muted: #c6d3e6;
+  --panel-accent: #ffcc84;
+  --panel-line: #e2edff36;
+  --shadow: #030a1899;
 }
 
+:root[data-theme="paper"] {
+  --accent: #8a461a;
+  --bg: #faf7ef;
+  --bg-strong: #fffcf6;
+  --bg-sunken: #efe9dd;
+  --text: #182331;
+  --muted: #4e5864;
+  --panel: #15233a;
+  --panel-accent: #ffcb83;
+  --panel-text: #f9f6ec;
+  --panel-muted: #c6d3e6;
+}
+[hidden] {
+  display: none !important;
+}
+:root[data-motion="still"] {
+  scroll-behavior: auto;
+}
+:root[data-motion="still"] *,
+:root[data-motion="still"] *::before,
+:root[data-motion="still"] *::after {
+  transition-duration: 0s !important;
+  animation-play-state: paused !important;
+}
 * {
   box-sizing: border-box;
 }
@@ -111,7 +134,7 @@ main {
 .page-intro,
 .page-section,
 .content-shell {
-  width: min(calc(100% - 2rem), var(--content-width));
+  width: min(calc(100% - clamp(2rem, 10vw, 9rem)), var(--content-width));
   margin: 0 auto;
 }
 
@@ -145,10 +168,10 @@ main {
 
 .site-header-inner {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
   gap: 1.5rem;
-  min-height: 3.75rem;
+  min-height: 4.65rem;
 }
 
 .site-primary {
@@ -160,10 +183,8 @@ main {
   align-items: center;
   gap: 0.6rem;
   min-height: 2.75rem;
-  font-family: var(--font-mono);
-  font-size: 0.88rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font: 700 1.28rem var(--font-display);
+  letter-spacing: -0.043em;
   text-decoration: none;
 }
 
@@ -174,15 +195,15 @@ main {
 /* The mark is the favicon's own drawing, so the tab and the page agree. */
 .site-mark {
   flex: 0 0 auto;
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 1.9rem;
+  height: 1.9rem;
   background: url("/favicon.svg") center / contain no-repeat;
 }
 
 .site-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
+  gap: 0.25rem clamp(1.2rem, 2.7vw, 2.75rem);
   list-style: none;
   padding: 0;
   margin: 0;
@@ -199,8 +220,44 @@ main {
   text-decoration: none;
 }
 
-.site-nav-label-short {
+.site-nav-label-full,
+.moon,
+:root[data-theme="paper"] .sun,
+:root:not([data-theme]) [data-theme-toggle] {
   display: none;
+}
+:root[data-theme="paper"] .moon {
+  display: block;
+}
+.site-domain {
+  color: var(--accent);
+}
+.site-tools,
+.header-tool {
+  display: flex;
+  align-items: center;
+}
+.header-tool {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--text);
+  min-height: 44px;
+  width: 42px;
+  padding: 0;
+  justify-content: center;
+}
+.header-tool:hover {
+  color: var(--accent);
+}
+.site-nav a {
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--text);
+}
+.site-nav a.is-active,
+.site-nav a:hover {
+  color: var(--accent);
 }
 
 .site-nav a:hover,
@@ -1829,6 +1886,7 @@ main {
 }
 
 .prose code {
+  overflow-wrap: anywhere;
   padding: 0.08rem 0.3rem;
   border-radius: 2px;
   background: color-mix(in srgb, var(--text) 8%, transparent);
@@ -1850,6 +1908,7 @@ main {
    banded every line and its padding pushed the first line of each diagram
    out of alignment with the rest. */
 .prose pre code {
+  overflow-wrap: normal;
   padding: 0;
   background: none;
   font-size: inherit;
@@ -2336,14 +2395,14 @@ main {
   }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 960px) {
   .site-header {
     position: static;
   }
 
   .site-header-inner {
-    grid-template-columns: 1fr auto;
-    gap: 0 1rem;
+    grid-template-columns: 1fr auto auto;
+    gap: 0 0.45rem;
     padding-block: 0.2rem;
   }
 
@@ -2450,9 +2509,32 @@ main {
   }
 }
 
-/* The compact label keeps all six destinations on one row at 320px. The
-   accessible name stays "About this site", and every target stays 44px tall
-   and wide; only the space between targets becomes smaller. */
+@media (max-width: 500px) {
+  .site-title {
+    font-size: 1.04rem;
+    gap: 0.32rem;
+  }
+  .site-mark {
+    width: 1.45rem;
+    height: 1.45rem;
+  }
+  .site-elsewhere summary {
+    font-size: 0.76rem;
+    gap: 0.2rem;
+  }
+  .header-tool {
+    width: 2.22rem;
+  }
+}
+@media (max-width: 360px) {
+  .site-header-inner {
+    gap: 0 0.2rem;
+  }
+  .site-nav a {
+    font-size: 0.74rem;
+  }
+}
+
 @media (max-width: 360px) {
   .site-nav {
     gap: 0.125rem;
@@ -2461,14 +2543,6 @@ main {
   .site-nav a {
     min-width: 2.75rem;
     justify-content: center;
-  }
-
-  .site-nav-label-full {
-    display: none;
-  }
-
-  .site-nav-label-short {
-    display: inline;
   }
 }
 
@@ -2607,4 +2681,33 @@ main {
   background: #0c1c1f;
   cursor: crosshair;
   image-rendering: pixelated;
+}
+
+#search,
+#paths,
+.knowledge-search {
+  scroll-margin-top: 6rem;
+}
+input::placeholder {
+  color: var(--muted);
+  opacity: 0.88;
+}
+
+.footer-motion {
+  font: 500 0.84rem var(--font-display);
+  background: none;
+  cursor: pointer;
+  color: var(--accent);
+  border: 1px solid var(--line-strong);
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.5rem;
+  min-height: 44px;
+}
+.footer-motion:hover {
+  border-color: var(--accent);
+}
+:root:not([data-motion]) :is(.footer-motion, [data-key-hint]),
+:root[data-motion="play"] .enable-motion,
+:root[data-motion="still"] .stop-motion {
+  display: none;
 }

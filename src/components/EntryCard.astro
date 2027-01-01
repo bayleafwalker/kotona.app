@@ -22,6 +22,7 @@ type Props = {
   terms?: Term[];
   role?: string;
   lifecycle?: string;
+  filter?: { area: string; projects: string; interactive: boolean };
 };
 
 const {
@@ -38,6 +39,7 @@ const {
   terms = [],
   role,
   lifecycle,
+  filter,
 } = Astro.props;
 const formattedDate = showDate && date ? formatDate(date) : null;
 const notCurrent = Boolean(lifecycle) && lifecycle !== "current";
@@ -45,7 +47,14 @@ const showMeta = draft || notCurrent || Boolean(formattedDate);
 const Heading = `h${headingLevel}` as "h2" | "h3";
 ---
 
-<article class="entry-card" data-role={role} data-lifecycle={lifecycle}>
+<article
+  class="entry-card"
+  data-role={role}
+  data-lifecycle={lifecycle}
+  data-area={filter?.area}
+  data-projects={filter?.projects}
+  data-interactive={filter?.interactive ? "" : undefined}
+>
   {
     showMeta ? (
       <div class="entry-meta">
@@ -82,5 +91,6 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
     ) : null
   }
 
+  <slot />
   <TagList tags={tags} />
 </article>

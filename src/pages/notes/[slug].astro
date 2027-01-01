@@ -6,6 +6,9 @@ import AtlasContext from "../../components/AtlasContext.astro";
 import ContentToc from "../../components/ContentToc.astro";
 import ExplorePrompt from "../../components/ExplorePrompt.astro";
 import ExhibitEvidence from "../../components/ExhibitEvidence.astro";
+import HarbourClocks from "../../components/HarbourClocks.astro";
+import LakeScene from "../../components/LakeScene.astro";
+import MillStudy from "../../components/MillStudy.astro";
 import ReferenceActions from "../../components/ReferenceActions.astro";
 import RevisionSummary from "../../components/RevisionSummary.astro";
 import TagList from "../../components/TagList.astro";
@@ -106,6 +109,14 @@ const canonicalNoteUrl = new URL(
   `/notes/${entry.id}/`,
   siteConfig.siteUrl,
 ).toString();
+
+// Keep the illustrations out of withdrawn and historical readings. The
+// original exhibits, declarations and evidence remain part of the text.
+const current = entry.data.lifecycle === "current" && !entry.data.draft;
+const lake = current && id === "how-long-is-a-painting";
+const mill = current && id === "size-the-spa-to-the-river";
+const station = current && id === "what-keeps-moving-when-the-slide-changes";
+const Hero = mill ? "details" : "div";
 ---
 
 <BaseLayout
@@ -128,13 +139,41 @@ const canonicalNoteUrl = new URL(
     { name: entry.data.title, path: `/notes/${entry.id}/` },
   ]}
 >
+  {
+    lake && (
+      <LakeScene compact>
+        <a class="content-back-link" href="/notes/">
+          Back to notes
+        </a>
+        <p class="eyebrow">{noteKind}</p>
+        <h1 id="lake-note-heading" class="content-title lake-title">
+          {entry.data.title}
+        </h1>
+      </LakeScene>
+    )
+  }
   <section class="content-shell">
-    <article class="content-panel">
-      <a class="content-back-link" href="/notes/">Back to notes</a>
+    <article
+      class="content-panel"
+      aria-labelledby={lake ? "lake-note-heading" : undefined}
+    >
+      {
+        !lake && (
+          <a class="content-back-link" href="/notes/">
+            Back to notes
+          </a>
+        )
+      }
 
       <header class="content-header">
-        <p class="eyebrow">{noteKind}</p>
-        <h1 class="content-title">{entry.data.title}</h1>
+        {
+          !lake && (
+            <>
+              <p class="eyebrow">{noteKind}</p>
+              <h1 class="content-title">{entry.data.title}</h1>
+            </>
+          )
+        }
         {
           entry.data.summary ? (
             <p class="content-summary">
@@ -208,11 +247,22 @@ const canonicalNoteUrl = new URL(
         <AtlasContext collection="notes" id={entry.id} />
 
         {
-          entry.data.exhibit ? (
+          entry.data.exhibit || lake ? (
             <p class="exhibit-jump">
-              <a href="#exhibit">
-                Go to the interactive example <span aria-hidden="true">↓</span>
-              </a>
+              {mill && <a href="#mill-study">A day at the mill ↓</a>}
+              {lake && <a href="#harbour-clocks">Try the three clocks ↓</a>}
+              {station && (
+                <a href="#sorting-office">Run the sorting office ↓</a>
+              )}
+              {entry.data.exhibit && (
+                <a href="#exhibit">
+                  Go to the interactive example{" "}
+                  <span aria-hidden="true">↓</span>
+                </a>
+              )}
+              {(mill || lake || station) && (
+                <a href="/showcases/">All showcases →</a>
+              )}
             </p>
           ) : null
         }
@@ -262,22 +312,28 @@ const canonicalNoteUrl = new URL(
         }
       </header>
 
+      {mill && <MillStudy />}
+      {lake && <HarbourClocks />}
+
       {
         entry.data.hero ? (
-          <figure class="content-hero">
-            <img
-              src={entry.data.hero.src}
-              alt={entry.data.hero.alt}
-              width={entry.data.hero.width}
-              height={entry.data.hero.height}
-              loading="eager"
-              decoding="async"
-              fetchpriority="high"
-            />
-            {entry.data.hero.caption ? (
-              <figcaption>{entry.data.hero.caption}</figcaption>
-            ) : null}
-          </figure>
+          <Hero class:list={["content-hero", { concept: mill }]}>
+            {mill && <summary>Winter concept image</summary>}
+            <figure>
+              <img
+                src={entry.data.hero.src}
+                alt={entry.data.hero.alt}
+                width={entry.data.hero.width}
+                height={entry.data.hero.height}
+                loading={mill ? "lazy" : "eager"}
+                decoding="async"
+                fetchpriority={mill ? "auto" : "high"}
+              />
+              {entry.data.hero.caption ? (
+                <figcaption>{entry.data.hero.caption}</figcaption>
+              ) : null}
+            </figure>
+          </Hero>
         ) : null
       }
 
@@ -381,3 +437,25 @@ const canonicalNoteUrl = new URL(
     </article>
   </section>
 </BaseLayout>
+
+<style is:global>
+  .lake-title {
+    max-width: 13ch;
+  }
+  .exhibit-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.4rem;
+  }
+  .content-hero figure {
+    margin: 0;
+  }
+  .content-hero.concept summary {
+    cursor: pointer;
+    color: var(--accent);
+    font: 500 0.85rem/1.5 var(--font-mono);
+  }
+  .content-hero.concept[open] summary {
+    margin-bottom: 1rem;
+  }
+</style>

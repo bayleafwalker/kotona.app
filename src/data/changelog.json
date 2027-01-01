@@ -1,5 +1,11 @@
 [
   {
+    "date": "2027-01-01",
+    "entry": "A map of the workshop",
+    "href": "/map/",
+    "summary": "Six islands collect the published notes, projects and showcases. The systems atlas still traces their dependencies. The front page runs a painting, and the river spa and harbour notes now let you change the time."
+  },
+  {
     "date": "2026-09-28",
     "entry": "Code and text diagrams render as written under the production content policy, which had blocked their highlighting styles and the reference and prompt Copy buttons. Aligned table columns and an exploration's working model are marked as such, lifecycle pills stand out when a note is no longer current, and the home page lists only current notes."
   },

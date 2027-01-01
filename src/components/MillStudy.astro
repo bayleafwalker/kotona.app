@@ -1,0 +1,524 @@
+---
+import profile from "../data/exhibits/spa-week.json";
+import { balanceWeek, energyMwh } from "../lib/exhibits/spa-week.js";
+
+const net = balanceWeek(profile);
+const hourly = balanceWeek(profile, "hourly");
+const hours = profile.periods.flatMap((period) =>
+  Array.from({ length: period.hours }, () => period),
+);
+const selected = 16;
+const initial = hours[selected];
+const difference = initial.loadKw - initial.hydroKw;
+---
+
+<mill-study id="mill-study" data-periods={JSON.stringify(profile.periods)}>
+  <figure aria-labelledby="mill-title">
+    <figcaption>
+      <h2 id="mill-title">A day at the mill</h2>
+      The river runs at the same rate all day. Watch the arrows on the power line
+      when the baths open.
+    </figcaption>
+    <div class="scene">
+      <img
+        src="/lakeside/mill.png"
+        alt="Snowy mill, low dam and steaming baths at dusk. Arrows point from the grid towards the baths."
+        width="384"
+        height="138"
+      />
+      <canvas
+        hidden
+        width="384"
+        height="138"
+        role="img"
+        aria-label="The mill and baths at dusk"></canvas>
+      <div class="pad">
+        <div class="time">
+          <button type="button" class="play" hidden>Play day</button>
+          <input
+            hidden
+            type="range"
+            min="0"
+            max="23"
+            step="1"
+            value={selected}
+            id="mill-hour"
+            aria-label="Hour of the day"
+          />
+          <output for="mill-hour" aria-live="off">{selected}:00</output>
+        </div>
+        <div
+          hidden
+          class="periods"
+          role="group"
+          aria-label="Jump to the beginning of a shift"
+        >
+          {
+            profile.periods.map((p) => (
+              <button type="button" value={hours.indexOf(p)}>
+                <span>{String(hours.indexOf(p)).padStart(2, "0")}:00</span>
+                {p.label}
+              </button>
+            ))
+          }
+        </div>
+        <dl>
+          <div><dt>Hydro</dt><dd class="river">{initial.hydroKw} kW</dd></div>
+          <div><dt>Spa load</dt><dd class="load">{initial.loadKw} kW</dd></div>
+          <div>
+            <dt class="direction">
+              {difference < 0 ? "Grid export" : "Grid import"}
+            </dt><dd class="delta">{Math.abs(difference)} kW</dd>
+          </div>
+        </dl>
+        <p>
+          Across seven identical days, weekly netting shows <strong
+            >{energyMwh(net.gridImportKwh)}</strong
+          > of imports. Count each hour and the spa buys <strong
+            >{energyMwh(hourly.gridImportKwh)}</strong
+          > and sells <strong>{energyMwh(hourly.gridExportKwh)}</strong> back at night.
+        </p>
+        <div class="caption">
+          <small
+            >Synthetic winter week · Illustrative shift times · No storage</small
+          >
+          <button
+            type="button"
+            class="motion"
+            title="Control motion across Kotona"
+            hidden>Pause scene</button
+          >
+        </div>
+      </div>
+    </div>
+  </figure>
+</mill-study>
+
+<script>
+  import type profile from "../data/exhibits/spa-week.json";
+
+  class MillStudy extends HTMLElement {
+    cleanup?: () => void;
+
+    disconnectedCallback() {
+      this.cleanup?.();
+      this.cleanup = undefined;
+    }
+
+    async connectedCallback() {
+      if (this.cleanup) return;
+      const canvas = this.querySelector("canvas")!;
+      const surface = canvas.getContext("2d", { alpha: false });
+      const base = document.createElement("canvas");
+      base.width = canvas.width;
+      base.height = canvas.height;
+      const landscape = base.getContext("2d", { alpha: false });
+      if (!surface || !landscape) return;
+      const painters = await import("../lib/mill-painting.js").catch(
+        () => null,
+      );
+      if (!painters || !this.isConnected || this.cleanup) return;
+      const periods: typeof profile.periods = JSON.parse(this.dataset.periods!);
+      const hours = periods.flatMap((period) =>
+        Array.from({ length: period.hours }, () => period),
+      );
+      const scene = this.querySelector<HTMLElement>(".scene")!;
+      const select = this.querySelector<HTMLElement>(".periods")!;
+      const jumps = select.querySelectorAll("button");
+      const play = this.querySelector<HTMLButtonElement>(".play")!;
+      const motion = this.querySelector<HTMLButtonElement>(".motion")!;
+      const slider = this.querySelector("input")!;
+      const time = this.querySelector("output")!;
+      const stop = new AbortController();
+      const options = { signal: stop.signal };
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      const still = () =>
+        document.documentElement.dataset.motion === "still" ||
+        (!document.documentElement.dataset.motion && reduced.matches);
+
+      let hour = slider.valueAsNumber,
+        visible = false,
+        playing = false;
+      let seconds = 0,
+        next = 0,
+        timer = 0,
+        previous = 0;
+      const paint = () => {
+        surface.drawImage(base, 0, 0);
+        painters.animateScene(surface, seconds, hours[hour]);
+      };
+      const refresh = (value: number) => {
+        hour = value;
+        const shift = hours[hour];
+        const delta = shift.loadKw - shift.hydroKw;
+        const direction =
+          delta < 0 ? "Grid export" : delta > 0 ? "Grid import" : "Balanced";
+        const flow = Math.abs(delta) + " kW";
+        const txt = String(hour).padStart(2, "0") + ":00";
+        slider.value = String(hour);
+        slider.setAttribute(
+          "aria-valuetext",
+          txt +
+            " · " +
+            shift.label +
+            " · " +
+            shift.loadKw +
+            " kW load · " +
+            direction +
+            " " +
+            flow,
+        );
+        time.value = txt;
+        scene.querySelector(".river")!.textContent = shift.hydroKw + " kW";
+        scene.querySelector(".load")!.textContent = shift.loadKw + " kW";
+        scene.querySelector(".direction")!.textContent = direction;
+        scene.querySelector(".delta")!.textContent = flow;
+        scene.toggleAttribute("data-export", delta < 0);
+        canvas.setAttribute(
+          "aria-label",
+          "A winter mill, low dam and riverside baths at " +
+            txt +
+            ". " +
+            direction +
+            " " +
+            flow +
+            ".",
+        );
+        for (const button of jumps)
+          button.setAttribute(
+            "aria-pressed",
+            String(hours[Number(button.value)] === shift),
+          );
+        painters.buildScene(landscape, hour, shift);
+        paint();
+      };
+      const tick = () => {
+        const now = performance.now();
+        seconds += Math.min(0.2, (now - previous) / 1000);
+        previous = now;
+        if (playing && seconds >= next) {
+          next = seconds + 0.8;
+          refresh((hour + 1) % 24);
+        } else paint();
+      };
+      const sync = () => {
+        clearInterval(timer);
+        play.hidden = still();
+        motion.textContent = still() ? "Play scene" : "Pause scene";
+        if (still()) playing = false;
+        play.textContent = playing ? "Pause day" : "Play day";
+        if (visible && !document.hidden && !still()) {
+          previous = performance.now();
+          timer = window.setInterval(tick, 1000 / 12);
+        }
+      };
+      const seek = (value: number) => {
+        playing = false;
+        refresh(value);
+        sync();
+      };
+      slider.addEventListener(
+        "input",
+        () => seek(slider.valueAsNumber),
+        options,
+      );
+      for (const button of jumps)
+        button.addEventListener(
+          "click",
+          () => seek(Number(button.value)),
+          options,
+        );
+      play.addEventListener(
+        "click",
+        () => {
+          playing = !playing;
+          next = seconds + 0.8;
+          sync();
+        },
+        options,
+      );
+      motion.addEventListener(
+        "click",
+        () => {
+          document.dispatchEvent(
+            new CustomEvent("kotona-motion", {
+              detail: still() ? "play" : "still",
+            }),
+          );
+        },
+        options,
+      );
+      reduced.addEventListener("change", sync, options);
+      document.addEventListener("kotona-motion", sync, options);
+      document.addEventListener("visibilitychange", sync, options);
+
+      refresh(hour);
+      this.querySelector("img")!.hidden = true;
+      canvas.hidden = select.hidden = slider.hidden = motion.hidden = false;
+      sync();
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      });
+      // On short screens the controls can stay in view after the painting
+      // scrolls above them. The hourly readout still needs to advance.
+      observer.observe(scene);
+      this.cleanup = () => {
+        stop.abort();
+        clearInterval(timer);
+        observer.disconnect();
+      };
+    }
+  }
+  if (!customElements.get("mill-study"))
+    customElements.define("mill-study", MillStudy);
+</script>
+<style>
+  mill-study {
+    scroll-margin-top: 6rem;
+    max-width: 54rem;
+    margin-bottom: 1.3rem;
+    display: block;
+    color-scheme: dark;
+    container-type: inline-size;
+    font: 400 1rem/1.5 var(--font-display);
+    color: #faf8f2;
+    text-align: left;
+    --gold: #ffca78;
+    --line: #334358;
+    --sub: #c0ccdc;
+    --mono: var(--font-mono);
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  figure {
+    margin: 0;
+  }
+  figcaption {
+    font: 400 1.06rem/1.45 var(--font-body);
+    color: var(--muted);
+    margin: 0 0 0.85rem;
+  }
+  h2 {
+    color: var(--text);
+    font: 500 1.65rem/1.1 var(--font-title);
+    margin: 0 0 0.4rem;
+  }
+  .scene {
+    background: #101a2b;
+    overflow: hidden;
+    border-radius: 0.45rem;
+  }
+  canvas,
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+  }
+  .pad {
+    padding: 1rem clamp(0.8rem, 3cqw, 1.5rem) 1.1rem;
+  }
+  .time {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  output {
+    font: 500 1rem var(--mono);
+    letter-spacing: 0.015em;
+    font-variant-numeric: tabular-nums;
+    color: #fff4d8;
+  }
+  button {
+    font: inherit;
+    line-height: 1.3;
+    letter-spacing: inherit;
+    cursor: pointer;
+    background: transparent;
+    color: inherit;
+    touch-action: manipulation;
+  }
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+  button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .play {
+    min-width: 6.7em;
+    min-height: 2.6rem;
+    display: flex;
+    gap: 0.55rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    background: #27364c;
+    border-radius: 0.42rem;
+    border: 1px solid #4d5e75;
+    color: #fff3dc;
+  }
+  .play:not(:disabled):hover {
+    background: #37465c;
+  }
+
+  input {
+    width: 0;
+    min-width: 2rem;
+    flex: 1;
+    margin: 0;
+    height: 2.6rem;
+    accent-color: var(--gold);
+    cursor: ew-resize;
+  }
+  .periods {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0.65rem 0 1.05rem;
+    border: 1px solid var(--line);
+    border-radius: 0.45rem;
+    overflow: hidden;
+  }
+  .periods button {
+    padding: 0.52rem 0.2rem;
+    min-height: 2.65rem;
+    font-size: 0.88rem;
+    border: 0;
+    color: var(--sub);
+  }
+  .periods button + button {
+    border-left: 1px solid var(--line);
+  }
+  .periods button:hover {
+    background: #1b2c44;
+    color: white;
+  }
+  .periods button[aria-pressed="true"] {
+    color: var(--gold);
+    background: #293443;
+    box-shadow: inset 0 -2px var(--gold);
+  }
+  .periods button:focus-visible {
+    outline-offset: -3px;
+  }
+  .periods span {
+    font: 0.81rem var(--mono);
+    padding-right: 0.4rem;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0 0 0.92rem;
+  }
+  dl div {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+  }
+  dl div + div {
+    border-left: 1px solid var(--line);
+  }
+  dt {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    color: var(--sub);
+  }
+  dd {
+    margin: 0.28rem 0 0;
+    font: 500 clamp(1.02rem, 3.8cqw, 1.35rem) var(--mono);
+    letter-spacing: -0.03em;
+  }
+  .delta {
+    color: var(--gold);
+  }
+  .scene[data-export] .delta {
+    color: #92eadc;
+  }
+  p {
+    margin: 0;
+    border-top: 1px solid var(--line);
+    padding: 0.9rem 0 0;
+    letter-spacing: 0;
+    font: 400 1rem/1.55 var(--font-display);
+    color: var(--sub);
+    text-wrap: pretty;
+  }
+  strong {
+    color: #fcf1d4;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+  .caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-top: 0.7rem;
+  }
+  .motion {
+    min-height: 2.5rem;
+    padding: 0.3rem 0.6rem;
+    color: var(--gold);
+    border: 1px solid #4d5e75;
+    border-radius: 0.4rem;
+    font-size: 0.84rem;
+  }
+  .motion:hover {
+    background: #27364c;
+  }
+  small {
+    font: 400 0.8rem/1.4 var(--font-display);
+    color: #adbbcf;
+  }
+  @container (max-width:29rem) {
+    .time {
+      gap: 0.65rem;
+    }
+    .periods span {
+      display: block;
+      padding: 0 0 0.2rem;
+    }
+    .play {
+      padding: 0.3rem;
+      min-width: 5.1rem;
+      font-size: 0.81rem;
+    }
+
+    dt {
+      font-size: 0.82rem;
+    }
+    dl div:first-child {
+      align-items: flex-start;
+    }
+    dl div:last-child {
+      align-items: flex-end;
+    }
+    dl div + div {
+      border: 0;
+    }
+    p {
+      font-size: 0.95rem;
+    }
+  }
+  [hidden] {
+    display: none !important;
+  }
+  @media print {
+    .motion,
+    .play,
+    .periods,
+    input {
+      display: none;
+    }
+  }
+</style>

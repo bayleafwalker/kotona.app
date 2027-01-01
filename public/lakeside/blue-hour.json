@@ -1,0 +1,30 @@
+{
+  "id": "lake",
+  "width": 720,
+  "height": 240,
+  "hz": 12,
+  "tracks": [
+    {
+      "max": 35,
+      "rate": 12
+    },
+    {
+      "max": 77,
+      "rate": 12
+    },
+    {
+      "max": 99,
+      "rate": 12
+    },
+    {
+      "max": 15,
+      "rate": 12
+    }
+  ],
+  "program": {
+    "path": "blue-hour.qfp.gz",
+    "size": 39420,
+    "sha": "2f3ffda2be6856fa78cbec7da867dda2306e59c609d234b690d39add531d474f",
+    "raw": 60660
+  }
+}

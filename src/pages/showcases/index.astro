@@ -1,0 +1,367 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import WorkshopLake from "../../components/WorkshopLake.astro";
+import edition from "../../data/phasepaint.json";
+import { getShowcases, snapshotStops } from "../../lib/showcases";
+import "../../styles/showcases.css";
+
+export const prerender = true;
+const showcases = getShowcases(await getCollection("notes"));
+const pictures = showcases.filter((work) => work.poster);
+const experiments = showcases.filter(
+  (work) => work.kind === "experiment" && !work.poster,
+);
+const tours = showcases.filter(
+  (work) => work.kind === "tour" && work.id !== "snapshot",
+);
+const tools = showcases.filter((work) => work.kind === "tool");
+const snapshot = showcases.find((work) => work.id === "snapshot");
+const filters = [
+  ["all", "All"],
+  ["painting", "Paintings"],
+  ["experiment", "Experiments"],
+  ["talk", "Talks"],
+  ["tour", "Tours"],
+  ["tool", "Tools"],
+].filter(
+  ([key]) => key === "all" || showcases.some(({ kind }) => kind === key),
+);
+const description =
+  "Paintings you can interrupt, systems you can break and talks that keep running between slides.";
+---
+
+<BaseLayout
+  title="Showcases"
+  description={description}
+  breadcrumbs={[
+    { name: "Home", path: "/" },
+    { name: "Showcases", path: "/showcases/" },
+  ]}
+>
+  <div class="container showcases">
+    <header class="showcase-head">
+      <div>
+        <h1 class="page-title">Showcases</h1>
+        <p>{description}</p>
+      </div>
+      <a href="/map/">Map of the workshop <span aria-hidden="true">↗</span></a>
+    </header>
+    <div
+      class="showcase-filters"
+      role="group"
+      aria-label="Filter showcases"
+      hidden
+    >
+      {
+        filters.map(([key, label]) => (
+          <button type="button" data-filter={key} aria-pressed={key === "all"}>
+            {label}
+          </button>
+        ))
+      }
+    </div>
+    <div class="showcase-grid">
+      {
+        pictures.map((work, index) => {
+          const { id, title, summary, href, kind, preview } = work;
+          const painting = edition.works.find(({ id }) => id === preview);
+          const station = preview === "station";
+          const context = work.noteId
+            ? "/notes/" + work.noteId + "/"
+            : work.projectId
+              ? "/projects/" + work.projectId + "/"
+              : null;
+          const contextHash = station
+            ? "#sorting-office"
+            : preview
+              ? "#last-ferry"
+              : "";
+          return (
+            <article
+              id={id}
+              class="showcase-card"
+              data-kind={kind}
+              data-preview={preview}
+              aria-labelledby={id + "-title"}
+            >
+              <a class="showcase-open" href={href}>
+                <span
+                  class:list={[
+                    "showcase-art",
+                    {
+                      "showcase-pixels":
+                        preview ||
+                        [
+                          "day-at-the-mill",
+                          "last-crossing",
+                          "river-hours",
+                        ].includes(id),
+                    },
+                  ]}
+                >
+                  <img
+                    src={work.poster!}
+                    width={painting?.width ?? 640}
+                    height={painting?.height ?? 320}
+                    alt={painting?.alt ?? ""}
+                    loading={index < 3 ? "eager" : "lazy"}
+                    decoding="async"
+                  />
+                  {painting && (
+                    <canvas
+                      width={painting.width}
+                      height={painting.height}
+                      role="img"
+                      aria-label={painting.alt}
+                      hidden
+                    />
+                  )}
+                  <span class="showcase-expand" aria-hidden="true">
+                    <svg
+                      width="17"
+                      height="17"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M5 19 19 5M6 5h13v13" />
+                    </svg>
+                  </span>
+                </span>
+                <h2 id={id + "-title"}>{title}</h2>
+              </a>
+              {painting && (
+                <button
+                  type="button"
+                  class="showcase-toggle"
+                  aria-label={"Preview " + title}
+                  hidden
+                >
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path class="showcase-play" d="M6 3.5v17l15-8.5z" />
+                    <path
+                      class="showcase-pause"
+                      d="M5 4h5v16H5zM14 4h5v16h-5z"
+                    />
+                  </svg>
+                </button>
+              )}
+              <p>{summary}</p>
+              {painting && (
+                <>
+                  <div class="showcase-controls" hidden>
+                    {station ? (
+                      <>
+                        <input
+                          type="range"
+                          min="0"
+                          max={painting.tracks[0].max}
+                          value="100"
+                          step="1"
+                          aria-label="Recorded queue sample"
+                        />
+                        <span class="showcase-reading" aria-live="polite">
+                          10.0 s · 57 waiting
+                        </span>
+                        <button type="button" data-step>
+                          Step 0.1 s
+                        </button>
+                      </>
+                    ) : (
+                      <button type="button" data-hold>
+                        Hold ferry
+                      </button>
+                    )}
+                    <button type="button" data-copy>
+                      Copy view
+                    </button>
+                  </div>
+                  <p class="showcase-feedback" role="status" hidden />
+                </>
+              )}
+              <div class="showcase-links">
+                <span>{kind}</span>
+                {context && context !== work.href && (
+                  <a class="showcase-context" href={context + contextHash}>
+                    {work.noteId ? "Read note" : "Project"}
+                  </a>
+                )}
+                {id === "passing-light" && (
+                  <a href="https://bayleafwalker.github.io/phasepaint/web/?long&gpu">
+                    Seven clocks
+                  </a>
+                )}
+                {id === "last-crossing" && (
+                  <a href="/phasepaint/#split">Follow letter 357</a>
+                )}
+                {painting && (
+                  <a
+                    class="showcase-slide"
+                    href={"/phasepaint/#" + (station ? "post" : "ferry")}
+                  >
+                    Open slide
+                  </a>
+                )}
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+    {
+      experiments.length > 0 && (
+        <section class="showcase-list" data-kind="experiment">
+          <header>
+            <h2>Checked experiments</h2>
+            <p>
+              Each opens inside its note, alongside the assumptions and test
+              cases.
+            </p>
+          </header>
+          <div>
+            {experiments.map(({ id, title, summary, href }) => (
+              <a id={id} href={href}>
+                <span>
+                  <strong>{title}</strong>
+                  {summary}
+                </span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+    {
+      snapshot && (
+        <section
+          id={snapshot.id}
+          class="showcase-list showcase-trail"
+          data-kind="tour"
+        >
+          <header>
+            <span>Reading tour</span>
+            <h2>{snapshot.title}</h2>
+            <p>{snapshot.summary}</p>
+          </header>
+          <div>
+            {snapshotStops.map(([id, prompt], index) => {
+              const stop = experiments.find((item) => item.id === id)!;
+              return (
+                <a href={stop.href}>
+                  <span aria-hidden="true">0{index + 1}</span>
+                  <span>
+                    <strong>{stop.title}</strong>
+                    {prompt}
+                  </span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )
+    }
+    {
+      [
+        { items: tours, heading: "Tours" },
+        { items: tools, heading: "Tools" },
+      ].map(
+        ({ items, heading }) =>
+          items.length > 0 && (
+            <section class="showcase-list" data-kind={items[0].kind}>
+              <header>
+                <h2>{heading}</h2>
+              </header>
+              <div>
+                {items.map(
+                  ({ id, title, summary, href, noteId, projectId }) => (
+                    <div class="showcase-destination">
+                      <a id={id} href={href}>
+                        <span>
+                          <strong>{title}</strong>
+                          {summary}
+                        </span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                      {noteId ? (
+                        <a
+                          class="showcase-related"
+                          href={"/notes/" + noteId + "/"}
+                        >
+                          Read the note →
+                        </a>
+                      ) : (
+                        projectId && (
+                          <a
+                            class="showcase-related"
+                            href={"/projects/" + projectId + "/"}
+                          >
+                            Project record →
+                          </a>
+                        )
+                      )}
+                    </div>
+                  ),
+                )}
+              </div>
+            </section>
+          ),
+      )
+    }
+    <section class="showcase-overview" aria-labelledby="gallery-map">
+      <header>
+        <h2 id="gallery-map">Map of the workshop</h2>
+        <p>
+          Pick an island to find the projects and notes behind these works.
+          Start at the mill for the river spa or visit the studio for the
+          paintings.
+        </p>
+        <a href="/map/"
+          >Explore all the work <span aria-hidden="true">→</span></a
+        >
+      </header>
+      <WorkshopLake />
+    </section>
+    <details class="showcase-credits">
+      <summary>Artwork and licences</summary>
+      <p>
+        <a href="/phasepaint/license.txt">Phasepaint Stage</a> and <a
+          href="/images/phasepaint/license.txt">The Passing Light</a
+        > · bayleafwalker, MIT.
+      </p>
+      <p>
+        After the Rain adapts <a href="/paintings/after-the-rain/CREDIT.txt"
+          >footage by Allen Yan</a
+        >. The Cobalt Hour adapts <a
+          href="/paintings/the-cobalt-hour/CREDIT.txt"
+          >Fastily’s fireplace, CC BY-SA 4.0</a
+        >.
+      </p>
+      <p>
+        River hours adapts <a
+          href="https://commons.wikimedia.org/wiki/File:Tiny_Water_Fall-HD.ogv"
+          >Tiny Water Fall-HD</a
+        > by leeroy LIFEOFVIDS (<a
+          href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a
+        >) with a smaller palette, five currents and changing daylight.
+      </p>
+    </details>
+  </div>
+</BaseLayout>
+
+<script>
+  import { mountShowcases } from "../../lib/showcase-gallery";
+  const gallery = document.querySelector<HTMLElement>(".showcases");
+  if (gallery) mountShowcases(gallery);
+</script>

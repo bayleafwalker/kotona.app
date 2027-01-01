@@ -6,10 +6,7 @@ import AtlasTeaser from "../components/AtlasTeaser.astro";
 import { knowledgeClusters } from "../data/knowledge-clusters";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { buildKnowledgeGraph } from "../lib/knowledge-map";
-import { buildReferenceIndex } from "../lib/reference-index";
-import { buildSearchTerms } from "../lib/search-terms";
-import { buildRevision } from "../build";
-import { siteConfig } from "../site";
+import { searchProjection } from "../lib/search-projection";
 
 export const prerender = true;
 
@@ -18,32 +15,7 @@ const entries = [
   ...(await getCollection("projects")),
 ];
 const graph = buildKnowledgeGraph(entries, knowledgeClusters);
-// The in-page ranker scores the same fields the public catalog publishes, from
-// the same projection, plus each document's distinctive body terms. Whole
-// bodies stay out of the page -- a machine client retrieves those from the
-// `.md` resources, and shipping the corpus to every reader would cost far more
-// than the ranking it buys -- but a term a document is *about* has to be
-// rankable even when no metadata field happens to name it.
-const searchTerms = buildSearchTerms(entries);
-const searchDocuments = buildReferenceIndex(entries, {
-  baseUrl: Astro.site ?? new URL(siteConfig.siteUrl),
-  revision: buildRevision,
-}).documents.map((document) => ({
-  id: document.id,
-  type: document.type,
-  path: new URL(document.url).pathname,
-  title: document.title,
-  summary: document.summary,
-  area: document.classification.area,
-  role: document.classification.role,
-  claimPosture: document.classification.claimPosture,
-  lifecycle: document.classification.lifecycle,
-  tags: document.classification.tags,
-  supersededBy: document.supersededBy?.map((successor) => successor.id),
-  discoverFor: document.reference?.discoverFor,
-  establishes: document.reference?.establishes,
-  terms: searchTerms.get(new URL(document.url).pathname),
-}));
+const searchDocuments = searchProjection(entries);
 ---
 
 <BaseLayout
@@ -52,18 +24,25 @@ const searchDocuments = buildReferenceIndex(entries, {
 >
   <section class="page-intro explore-intro">
     <p class="eyebrow">Explore</p>
-    <h1 class="page-title">Topics and relationships.</h1>
+    <h1 class="page-title">Search the notebook</h1>
     <p class="page-copy">
-      A curated atlas of published notes and projects. Clusters organize the
-      corpus; lines show only relationships explicitly declared in the content.
+      Ask a question or look for a word. The graph follows links the notes and
+      projects make to each other. You can also browse <a href="#paths"
+        >reading paths</a
+      > or the <a href="/map/">map of the workshop</a>.
     </p>
   </section>
+  <section class="page-section" id="search">
+    <KnowledgeMap graph={graph} searchDocuments={searchDocuments} />
+  </section>
   <section class="page-section">
-    <AtlasTeaser compact />
-    <h2>Reading paths</h2>
+    <h2 id="paths">Reading paths</h2>
     <p class="page-copy">
-      The map shows relationships; these are short, ordered routes for a reader
-      arriving with a question.
+      <strong>What did the snapshot miss?</strong>{" "}
+      <a href="/showcases/#snapshot"
+        >Follow a payment, a queue, a river and a corrected purchase through
+        four experiments.</a
+      >
     </p>
     <p class="page-copy">
       <strong>Why did a release fail after passing its checks?</strong>{" "}
@@ -91,7 +70,5 @@ const searchDocuments = buildReferenceIndex(entries, {
       > → <a href="/notes/log-as-system/">Log as system</a>
     </p>
   </section>
-  <section class="page-section">
-    <KnowledgeMap graph={graph} searchDocuments={searchDocuments} />
-  </section>
+  <section class="page-section"><AtlasTeaser compact /></section>
 </BaseLayout>

@@ -1,4 +1,5 @@
 ---
+import QuickSearch from "../components/QuickSearch.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import { siteConfig } from "../site";
@@ -138,17 +139,63 @@ const cspNonce = Astro.locals.cspNonce;
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
-    <meta
-      name="theme-color"
-      content="#f3f1ea"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#0f1412"
-      media="(prefers-color-scheme: dark)"
-    />
+    <meta name="theme-color" content="#0d1523" />
     {canonical ? <link rel="canonical" href={canonicalUrl} /> : null}
+    <script is:inline nonce={cspNonce}>
+      (() => {
+        const root = document.documentElement;
+        const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const saveData = navigator.connection?.saveData;
+        function read(key) {
+          try {
+            return localStorage.getItem("kotona." + key);
+          } catch {
+            return null;
+          }
+        }
+        function save(key, value) {
+          try {
+            localStorage.setItem("kotona." + key, value);
+          } catch {
+            /* Session only */
+          }
+        }
+        function setTheme(theme) {
+          root.dataset.theme = theme;
+          document.querySelector("meta[name=theme-color]").content =
+            theme === "paper" ? "#faf7ef" : "#0d1523";
+        }
+        setTheme(read("theme") === "paper" ? "paper" : "night");
+        root.dataset.motion =
+          motion.matches || saveData || read("motion") === "still"
+            ? "still"
+            : "play";
+        document.addEventListener("kotona-motion", (event) => {
+          if (!["play", "still"].includes(event.detail)) return;
+          root.dataset.motion = event.detail;
+          save("motion", event.detail);
+        });
+        motion.addEventListener("change", () => {
+          if (motion.matches)
+            document.dispatchEvent(
+              new CustomEvent("kotona-motion", { detail: "still" }),
+            );
+        });
+        document.addEventListener("click", (event) => {
+          if (event.target.closest("[data-toggle-motion]")) {
+            document.dispatchEvent(
+              new CustomEvent("kotona-motion", {
+                detail: root.dataset.motion === "still" ? "play" : "still",
+              }),
+            );
+            return;
+          }
+          if (!event.target.closest("[data-theme-toggle]")) return;
+          setTheme(root.dataset.theme === "paper" ? "night" : "paper");
+          save("theme", root.dataset.theme);
+        });
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {
       [serifFontUrl, monoFontUrl].map((href) => (
@@ -221,6 +268,7 @@ const cspNonce = Astro.locals.cspNonce;
     </main>
 
     <SiteFooter />
+    <QuickSearch />
 
     {
       /*

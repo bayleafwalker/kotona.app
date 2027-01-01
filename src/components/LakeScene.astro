@@ -1,0 +1,477 @@
+---
+type Props = { compact?: boolean; study?: boolean };
+const { compact = false, study = false } = Astro.props;
+const tracks = ["Water", "Stars & smoke", "Fireflies", "Rain"];
+---
+
+<div class:list={["lake-scene", { compact, study }]} data-lake>
+  <div class="lake-art" aria-hidden={!study}>
+    <div class="lake-plate">
+      <img
+        src="/lakeside/blue-hour.webp"
+        alt={study
+          ? "A lit wooden cottage among the pines at dusk, reflected in a quiet lake."
+          : ""}
+        fetchpriority="high"
+        width="2172"
+        height="724"
+      />
+      <canvas width="720" height="240" hidden></canvas>
+    </div>
+  </div>
+  <div class="container lake-inner">
+    <div class="lake-copy"><slot /></div>
+    <div class="lake-tools">
+      <button type="button" class="lake-run" hidden aria-label="Pause scene">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z"></path><path
+            class="play"
+            d="M3 1l11 7-11 7z"></path>
+        </svg>
+      </button>
+      <details hidden open={study}>
+        <summary>Scene <span aria-hidden="true">⌃</span></summary>
+        <div class="lake-panel">
+          <p>Let these parts move</p>
+          {
+            tracks.map((label, i) => (
+              <label>
+                <input type="checkbox" checked={i !== 3} />
+                {label}
+              </label>
+            ))
+          }
+          <small>Pausing also stops other Kotona scenes.</small>
+        </div>
+      </details>
+      {
+        !study && (
+          <a
+            href="/showcases/blue-hour/"
+            aria-label="Open Blue hour"
+            title="Open Blue hour"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              stroke="currentColor"
+              stroke-width="1.6"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path d="M1 6V1h5m4 0h5v5M1 10v5h5m4 0h5v-5" />
+            </svg>
+          </a>
+        )
+      }
+      <span class="lake-status" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  function mount(el: HTMLElement) {
+    const canvas = el.querySelector("canvas")!;
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const run = el.querySelector<HTMLButtonElement>(".lake-run")!;
+    const panel = el.querySelector("details")!;
+    const toggles = Array.from(panel.querySelectorAll("input"));
+    const status = el.querySelector<HTMLElement>(".lake-status")!;
+    const isPlaying = () => document.documentElement.dataset.motion === "play";
+    if (!ctx || !window.Worker || !window.IntersectionObserver) return;
+    let active = false,
+      busy = false,
+      failed = false,
+      refresh = false,
+      at = 0;
+    let timer: number, worker: Worker | undefined;
+    const times = [0, 0, 0, 0];
+    const fail = () => {
+      failed = true;
+      worker?.terminate();
+      canvas.hidden = run.hidden = panel.hidden = true;
+      status.textContent = "Still image";
+    };
+    function draw() {
+      clearTimeout(timer);
+      if (failed || !active || document.hidden) return;
+      if (busy) {
+        refresh = true;
+        return;
+      }
+      if (!worker && !isPlaying()) return;
+      try {
+        if (!worker) {
+          worker = new Worker("/lakeside/lake-worker.mjs", { type: "module" });
+          worker.onerror = fail;
+          worker.onmessage = ({ data }) => {
+            if (data.error) return fail();
+            ctx!.putImageData(new ImageData(data.pixels, 720, 240), 0, 0);
+            canvas.hidden = false;
+            busy = false;
+            if (refresh) {
+              refresh = false;
+              draw();
+            } else if (
+              isPlaying() &&
+              toggles.some((box) => box.checked) &&
+              active &&
+              !document.hidden
+            )
+              timer = window.setTimeout(
+                draw,
+                Math.max(1, 84 - (performance.now() - at)),
+              );
+          };
+        }
+        const now = performance.now(),
+          delta = at ? Math.max(0, now - at) : 0;
+        at = now;
+        if (isPlaying())
+          toggles.forEach((box, i) => {
+            if (box.checked) times[i] += delta;
+          });
+        busy = true;
+        worker.postMessage({
+          ticks: times.map((t) => Math.floor((12 * t) / 1000)),
+          rain: toggles[3].checked,
+        });
+      } catch {
+        fail();
+      }
+    }
+    function update() {
+      at = 0;
+      run.setAttribute(
+        "aria-label",
+        isPlaying() ? "Pause scene" : "Play scene",
+      );
+      draw();
+    }
+    run.hidden = panel.hidden = false;
+    run.onclick = () =>
+      document.dispatchEvent(
+        new CustomEvent("kotona-motion", {
+          detail: isPlaying() ? "still" : "play",
+        }),
+      );
+    panel.addEventListener("change", update);
+    document.addEventListener("kotona-motion", update);
+    document.addEventListener("visibilitychange", update);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && panel.open) {
+        panel.open = false;
+        panel.querySelector("summary")?.focus();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (
+        !el.classList.contains("study") &&
+        !el.querySelector(".lake-tools")?.contains(event.target as Node)
+      )
+        panel.open = false;
+    });
+    new IntersectionObserver(([entry]) => {
+      active = entry.isIntersecting;
+      update();
+    }).observe(el);
+    update();
+  }
+  document.querySelectorAll<HTMLElement>("[data-lake]").forEach(mount);
+</script>
+
+<style>
+  .lake-scene {
+    position: relative;
+    isolation: isolate;
+    color: #f6f7fb;
+    --accent: #ffcb83;
+    --text: #fffcf4;
+    --muted: #d2dcee;
+    --line: #3a465b;
+    background: #081324;
+    border-bottom: 1px solid #2e3b51;
+  }
+  .lake-art {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    overflow: hidden;
+    z-index: -1;
+    container-type: size;
+  }
+  .lake-plate {
+    position: absolute;
+    width: max(100%, 300cqh);
+    aspect-ratio: 3;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+  }
+  .lake-plate img,
+  .lake-plate canvas {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+  .lake-plate canvas {
+    mix-blend-mode: screen;
+    image-rendering: pixelated;
+  }
+  .lake-art:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        90deg,
+        rgba(5, 14, 30, 0.97),
+        rgba(7, 15, 34, 0.87) 20%,
+        rgba(6, 14, 33, 0.52) 38%,
+        transparent 61%
+      ),
+      linear-gradient(0deg, #060e2180, transparent 16%);
+  }
+  .lake-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: clamp(435px, 35.8vw, 625px);
+    padding: 3rem 0 3.25rem;
+  }
+  .lake-copy {
+    max-width: 49%;
+  }
+  .compact .lake-inner {
+    min-height: clamp(340px, 28vw, 540px);
+  }
+  .lake-tools {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    right: 0;
+    bottom: 1.15rem;
+    z-index: 2;
+    background: #081124eb;
+    border: 1px solid #ffffff44;
+    border-radius: 8px;
+    color: #fff;
+    box-shadow: 0 3px 12px #02061b44;
+    font: 500 0.85rem/1.35 var(--font-display);
+  }
+  .lake-tools button,
+  .lake-tools summary,
+  .lake-tools a {
+    font: inherit;
+    cursor: pointer;
+    color: inherit;
+    background: transparent;
+    border: none;
+    min-height: 44px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    list-style: none;
+    padding: 0;
+  }
+  .lake-tools summary::-webkit-details-marker {
+    display: none;
+  }
+  .lake-tools summary {
+    padding: 0 0.65rem;
+    gap: 0.45rem;
+    box-shadow:
+      inset 1px 0 #ffffff30,
+      inset -1px 0 #ffffff30;
+  }
+  .lake-tools :is(button, summary, a):hover {
+    color: var(--accent);
+  }
+  .lake-tools [hidden],
+  .play,
+  :global(html[data-motion="still"]) .pause {
+    display: none;
+  }
+  :global(html[data-motion="still"]) .play {
+    display: block;
+  }
+  .lake-tools [open] summary span {
+    transform: rotate(180deg);
+  }
+  .lake-panel {
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    right: 0;
+    background: #081124f5;
+    border: 1px solid #ffffff44;
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    width: 14rem;
+    box-shadow: 0 4px 18px #0005;
+  }
+  .lake-panel p {
+    margin: 0 0 0.45rem;
+    font-weight: 650;
+  }
+  .lake-panel label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 38px;
+    cursor: pointer;
+  }
+  .lake-panel input {
+    accent-color: var(--accent);
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .lake-panel small {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--muted);
+  }
+  .lake-status:not(:empty) {
+    padding: 0.55rem;
+  }
+  .study .lake-art {
+    width: 100%;
+    position: relative;
+    aspect-ratio: 3;
+  }
+  .study .lake-art:after,
+  .study .lake-copy {
+    display: none;
+  }
+  .study .lake-inner {
+    min-height: 0;
+    padding: 0;
+  }
+  .study .lake-tools {
+    left: 0;
+    right: auto;
+  }
+  .study .lake-panel {
+    right: auto;
+    left: 0;
+  }
+  @media (min-width: 1900px) {
+    .lake-art:not(.study .lake-art):after {
+      background: linear-gradient(
+        90deg,
+        #050e20ee 20%,
+        #071229ba 40%,
+        transparent 63%
+      );
+    }
+  }
+  @media (max-width: 980px) {
+    .lake-art:after {
+      background: linear-gradient(
+        90deg,
+        #050e20f8 14%,
+        #07132bca 46%,
+        transparent 79%
+      );
+    }
+    .lake-copy {
+      max-width: 58%;
+    }
+  }
+  @media (min-width: 741px) and (max-width: 1080px) {
+    .study .lake-art {
+      min-height: 360px;
+    }
+  }
+  @media (max-width: 740px) {
+    .lake-scene {
+      background: #071432;
+    }
+    .lake-inner,
+    .compact .lake-inner {
+      padding: 1.9rem 0 clamp(184px, 52vw, 308px);
+      min-height: 0;
+    }
+    .lake-copy {
+      max-width: 100%;
+    }
+    .lake-art {
+      top: auto;
+      height: clamp(224px, 64vw, 385px);
+    }
+    .lake-plate {
+      right: -9%;
+      width: 300cqh;
+    }
+    .lake-art:after {
+      background: linear-gradient(
+        180deg,
+        #071432 0%,
+        #071432ce 10%,
+        transparent 34%,
+        transparent 78%,
+        #08112599 100%
+      );
+    }
+    .lake-tools {
+      right: auto;
+      left: 0;
+      bottom: 0.6rem;
+    }
+    .lake-panel {
+      right: auto;
+      left: 0;
+    }
+    .study .lake-art {
+      height: auto;
+      aspect-ratio: 3/2;
+    }
+    .study .lake-plate {
+      right: -8%;
+    }
+    .study .lake-inner {
+      padding: 0 0 3.8rem;
+    }
+    .study .lake-tools {
+      top: 0.5rem;
+      bottom: auto;
+    }
+    .study .lake-panel {
+      position: static;
+      box-shadow: none;
+      padding: 0.25rem 0.5rem;
+      width: auto;
+      border: 0;
+    }
+    .study .lake-tools:has([open]) {
+      position: relative;
+      align-items: flex-start;
+      top: 0;
+      width: 100%;
+    }
+    .study .lake-inner:has([open]) {
+      padding-bottom: 0.5rem;
+    }
+    .study .lake-panel label {
+      display: inline-flex;
+      margin-right: 0.65rem;
+    }
+  }
+  @media (max-width: 360px) {
+    .lake-inner,
+    .compact .lake-inner {
+      padding: 1.25rem 0 148px;
+    }
+    .lake-art {
+      height: 184px;
+    }
+  }
+</style>
