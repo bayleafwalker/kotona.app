@@ -11,6 +11,8 @@ export default [
       "node_modules",
       "temp/**",
       "worker-configuration.d.ts",
+      // Hashed, minified Phasepaint distribution. The edition test checks every asset.
+      "public/phasepaint/assets/*.js",
     ],
   },
   js.configs.recommended,

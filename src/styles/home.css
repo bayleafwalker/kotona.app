@@ -305,6 +305,25 @@ main:has(> .home) {
   text-decoration-color: currentColor;
 }
 
+.home-painting {
+  display: block;
+  margin-top: 1.15rem;
+  color: var(--panel-accent);
+  font: 600 0.78rem/1.5 var(--font-mono);
+}
+
+.home-painting img {
+  display: block;
+  margin-bottom: 0.6rem;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.home-painting:hover {
+  text-decoration-color: currentColor;
+}
+
 .home-recent-list {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);

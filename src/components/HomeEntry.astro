@@ -2,6 +2,7 @@
 import { formatDate } from "../lib/content";
 import { noteContextLabel } from "../lib/content-labels.js";
 import type { HomepageChange } from "../lib/homepage";
+import phasepaint from "../data/phasepaint.json";
 
 type Props = {
   change: HomepageChange;
@@ -11,6 +12,15 @@ type Props = {
 const { change, variant = "compact" } = Astro.props;
 const { entry, date, dateLabel, href } = change;
 const summary = change.revisionSummary ?? entry.data.summary;
+const preview =
+  variant !== "lead"
+    ? undefined
+    : entry.id === "what-keeps-moving-when-the-slide-changes"
+      ? "station"
+      : entry.id === "phasepaint"
+        ? "ferry"
+        : undefined;
+const painting = phasepaint.works.find((work) => work.id === preview);
 const isExhibit = change.kind === "note" && Boolean(change.entry.data.exhibit);
 const context =
   change.kind === "project"
@@ -54,6 +64,22 @@ const action =
           <span class="home-change-label">Changed</span>
         )}
         {summary}
+        {painting && (
+          <a
+            class="home-painting"
+            href={preview === "station" ? "/phasepaint/#post" : "/phasepaint/"}
+          >
+            <img
+              src={"/phasepaint/" + painting.poster}
+              width={painting.width}
+              height={painting.height}
+              alt={painting.alt}
+            />
+            <span>
+              Try the animated slide <span aria-hidden="true">→</span>
+            </span>
+          </a>
+        )}
       </p>
     )
   }

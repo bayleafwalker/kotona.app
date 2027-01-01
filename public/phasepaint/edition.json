@@ -1,0 +1,459 @@
+{
+  "version": 1,
+  "engine": {
+    "path": "assets/life-b5edf1ea6727109d.wasm",
+    "size": 11970,
+    "sha": "b5edf1ea6727109d742f1483c7891cdecf383373302d6b1e1e2f62bad01da98b"
+  },
+  "works": [
+    {
+      "id": "ferry",
+      "title": "Last Ferry",
+      "alt": "A red-coated traveller on a pier faces a lit ferry. A full moon throws a path across the water.",
+      "tracks": [
+        {
+          "name": "Ferry",
+          "max": 1151,
+          "rate": 144
+        },
+        {
+          "name": "Water",
+          "max": 239,
+          "rate": 144
+        },
+        {
+          "name": "Wind",
+          "max": 431,
+          "rate": 144
+        }
+      ],
+      "ink": {
+        "name": "Cabin lights",
+        "on": "Turn the lights out",
+        "off": "Light the cabin",
+        "changes": {
+          "40": 4283512609,
+          "41": 4285879595
+        }
+      },
+      "program": {
+        "path": "assets/ferry-157a0e918a826a13.qfp.gz",
+        "size": 20673,
+        "sha": "157a0e918a826a13c1d91e9f5523f0ab65ab6244aa1e4c16d07731bda9daca56",
+        "raw": 69048
+      },
+      "width": 160,
+      "height": 80,
+      "hz": 144,
+      "poster": "assets/ferry-75002c5596aad446.png"
+    },
+    {
+      "id": "station",
+      "title": "The Last Collection",
+      "alt": "A wooden rack with six rows of ten mail slots beside a window overlooking a striped lighthouse at sunset.",
+      "tracks": [
+        {
+          "name": "Queue",
+          "rate": 10,
+          "max": 110,
+          "finite": true,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            11,
+            11,
+            12,
+            13,
+            14,
+            14,
+            15,
+            15,
+            16,
+            16,
+            17,
+            18,
+            19,
+            19,
+            19,
+            20,
+            21,
+            22,
+            23,
+            23,
+            23,
+            24,
+            25,
+            26,
+            26,
+            27,
+            27,
+            28,
+            29,
+            29,
+            30,
+            31,
+            32,
+            31,
+            32,
+            33,
+            34,
+            35,
+            35,
+            35,
+            36,
+            37,
+            38,
+            38,
+            39,
+            40,
+            40,
+            41,
+            41,
+            42,
+            43,
+            44,
+            44,
+            44,
+            45,
+            46,
+            47,
+            48,
+            48,
+            48,
+            49,
+            50,
+            51,
+            51,
+            52,
+            52,
+            53,
+            54,
+            54,
+            55,
+            56,
+            57,
+            57,
+            57,
+            57,
+            49,
+            41,
+            32,
+            23,
+            15,
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          "denominator": 61,
+          "unit": "waiting"
+        },
+        {
+          "name": "Lamp",
+          "max": 575,
+          "rate": 144
+        },
+        {
+          "name": "Water",
+          "max": 287,
+          "rate": 144
+        }
+      ],
+      "start": {
+        "vector": [
+          [
+            100,
+            false
+          ]
+        ]
+      },
+      "program": {
+        "path": "assets/station-d9d1c6cd1b9c5742.qfp.gz",
+        "size": 25477,
+        "sha": "d9d1c6cd1b9c5742dc7a0e73315497e30e919d24c56828a04d664ce6daf637c2",
+        "raw": 73728
+      },
+      "width": 256,
+      "height": 128,
+      "hz": 144,
+      "poster": "assets/station-92c7da1ff6666ed9.png"
+    },
+    {
+      "id": "sorter",
+      "title": "Night Shift",
+      "alt": "A conveyor takes a letter to a fork. The upper chute leads to a green check. The lower one leads to a red cross.",
+      "tracks": [
+        {
+          "name": "Recovery at 19,820",
+          "rate": 4,
+          "max": 31,
+          "denominator": 32,
+          "finite": true,
+          "marks": [
+            [
+              0,
+              "Arrives · tick 14,240"
+            ],
+            [
+              4,
+              "Sorting · tick 14,240"
+            ],
+            [
+              5,
+              "Retry · tick 14,420"
+            ],
+            [
+              7,
+              "Returns · tick 16,220"
+            ],
+            [
+              12,
+              "Sorting · tick 16,220"
+            ],
+            [
+              13,
+              "Retry · tick 16,400"
+            ],
+            [
+              15,
+              "Returns · tick 18,200"
+            ],
+            [
+              19,
+              "Sorting · tick 19,640"
+            ],
+            [
+              21,
+              "Tick 19,820 · event 1,591"
+            ]
+          ],
+          "result": "Delivered",
+          "event": "ack"
+        },
+        {
+          "name": "Recovery at 19,821",
+          "rate": 4,
+          "max": 31,
+          "denominator": 32,
+          "finite": true,
+          "marks": [
+            [
+              0,
+              "Arrives · tick 14,240"
+            ],
+            [
+              4,
+              "Sorting · tick 14,240"
+            ],
+            [
+              5,
+              "Retry · tick 14,420"
+            ],
+            [
+              7,
+              "Returns · tick 16,220"
+            ],
+            [
+              12,
+              "Sorting · tick 16,220"
+            ],
+            [
+              13,
+              "Retry · tick 16,400"
+            ],
+            [
+              15,
+              "Returns · tick 18,200"
+            ],
+            [
+              19,
+              "Sorting · tick 19,640"
+            ],
+            [
+              21,
+              "Tick 19,820 · event 1,591"
+            ]
+          ],
+          "result": "Set aside",
+          "event": "dead"
+        }
+      ],
+      "program": {
+        "path": "assets/sorter-f2066ad2590965fd.qfp.gz",
+        "size": 14517,
+        "sha": "f2066ad2590965fd39212290fd0bd3694dc5a27b4608a7df85ba72f479ef6ec5",
+        "raw": 55180
+      },
+      "width": 160,
+      "height": 80,
+      "hz": 144,
+      "poster": "assets/sorter-9f0279d188cbeaa6.png"
+    }
+  ],
+  "poster": "assets/ferry-75002c5596aad446.png",
+  "entry": {
+    "stage": "assets/stage-XPK3L3TC.js",
+    "painting": "assets/painting-7UGZWMGX.js",
+    "figure": "assets/figure-M2W25CAP.js",
+    "publish": "assets/part-W4OXQIN5.js",
+    "handout": "assets/part-TZRBAEDN.js",
+    "compose": "assets/part-MOFU6XLB.js"
+  },
+  "files": {
+    "assets/life-b5edf1ea6727109d.wasm": {
+      "bytes": 11970,
+      "gzip": 5242,
+      "sha256": "b5edf1ea6727109d742f1483c7891cdecf383373302d6b1e1e2f62bad01da98b"
+    },
+    "assets/ferry-157a0e918a826a13.qfp.gz": {
+      "bytes": 20673,
+      "gzip": 20608,
+      "sha256": "157a0e918a826a13c1d91e9f5523f0ab65ab6244aa1e4c16d07731bda9daca56"
+    },
+    "assets/ferry-75002c5596aad446.png": {
+      "bytes": 2099,
+      "gzip": 2122,
+      "sha256": "75002c5596aad4466d89d67baecdd5c648eed80eca252235197eb16d01835305"
+    },
+    "assets/station-d9d1c6cd1b9c5742.qfp.gz": {
+      "bytes": 25477,
+      "gzip": 25273,
+      "sha256": "d9d1c6cd1b9c5742dc7a0e73315497e30e919d24c56828a04d664ce6daf637c2"
+    },
+    "assets/station-92c7da1ff6666ed9.png": {
+      "bytes": 2661,
+      "gzip": 2672,
+      "sha256": "92c7da1ff6666ed979db0477e3cba8b0b25d5640603bf854efa20753a6ec098f"
+    },
+    "assets/sorter-f2066ad2590965fd.qfp.gz": {
+      "bytes": 14517,
+      "gzip": 14359,
+      "sha256": "f2066ad2590965fd39212290fd0bd3694dc5a27b4608a7df85ba72f479ef6ec5"
+    },
+    "assets/sorter-9f0279d188cbeaa6.png": {
+      "bytes": 1737,
+      "gzip": 1760,
+      "sha256": "9f0279d188cbeaa61db3af997183e993e713671fc03c2b6353347f3123416bd0"
+    },
+    "assets/retries-e05e675da17b703b.queue.json": {
+      "bytes": 3621,
+      "gzip": 1670,
+      "sha256": "e05e675da17b703b09e4c0f85389b0f4abe9497e5c5d81b9f1bb63a2e9401e19"
+    },
+    "assets/once-e1663d865d4135e7.queue.json": {
+      "bytes": 2357,
+      "gzip": 1145,
+      "sha256": "e1663d865d4135e7feac5221dfc2b2e506afe33a245a494a3ad784439259d0f4"
+    },
+    "assets/stage-XPK3L3TC.js": {
+      "bytes": 6656,
+      "gzip": 3145,
+      "sha256": "903b8a37461ce343711657d8a81f59de20b907fb1d62bbbf60f1e5c8d87c8498"
+    },
+    "assets/painting-7UGZWMGX.js": {
+      "bytes": 1107,
+      "gzip": 641,
+      "sha256": "1678afd1a5c05e091599723574e3d5d292c3ca84c754d6bba4e3c156247e643e"
+    },
+    "assets/part-3NG5B7Z3.js": {
+      "bytes": 1852,
+      "gzip": 1012,
+      "sha256": "548d5e97910b9ad4e5fb6b416b60067fec59483fb17406010a4be4e249d32899"
+    },
+    "assets/figure-M2W25CAP.js": {
+      "bytes": 607,
+      "gzip": 428,
+      "sha256": "91f90647ce0111691c3d1b9b4cb3ce5eca0014d0399f6141de042bf0a1b61ccc"
+    },
+    "assets/part-W4OXQIN5.js": {
+      "bytes": 133,
+      "gzip": 130,
+      "sha256": "4ed6256fe448add24946630d29ba6dcfa3ae8c3268eb0dcd158df6963deb4b00"
+    },
+    "assets/part-TZRBAEDN.js": {
+      "bytes": 1282,
+      "gzip": 731,
+      "sha256": "7a4d98f6e0e28b0bd09ee9b572ebe067378c2390f08eaf0737f56e52ad650a4e"
+    },
+    "assets/part-MOFU6XLB.js": {
+      "bytes": 10236,
+      "gzip": 4776,
+      "sha256": "bde4728482ede205af850853071daa2702b4a159b15a3f919ced508e99fafccf"
+    },
+    "assets/part-OF7I6GVT.js": {
+      "bytes": 7551,
+      "gzip": 3557,
+      "sha256": "9b5d1611d8fec4dcfdb55f12c0c038427717fd01cdb7f1afd3d3ce09ab59bf8d"
+    },
+    "assets/part-YJO3P3JT.js": {
+      "bytes": 2648,
+      "gzip": 1245,
+      "sha256": "45713251208a0bbe8b52033a67f0362a74be8a5461e2574088d1e100edd5db34"
+    },
+    "assets/part-YH73CN5H.js": {
+      "bytes": 1715,
+      "gzip": 1006,
+      "sha256": "17effa0cd211512c7d272792a07006e85621ca5ea71ea709a555a83b688c4f86"
+    },
+    "assets/part-QWRCJNPJ.js": {
+      "bytes": 5096,
+      "gzip": 2424,
+      "sha256": "2d6b26e6f844a4e39a3a095f88662bfc8022fb96b55c3b7c0011f3a4692b596b"
+    },
+    "assets/stage-a4f0ae3a6bb753ef.css": {
+      "bytes": 11414,
+      "gzip": 3685,
+      "sha256": "a4f0ae3a6bb753eff586b05ee177ed5dcddc74c45cd2624310c5f7bc13ecf94a"
+    },
+    "license.txt": {
+      "bytes": 2135,
+      "gzip": 677,
+      "sha256": "0889c4f311fe80eae2adf63be3ee075bf8e54c3cc81d0c7c2aedd1eb1ec20a10"
+    },
+    "assets/portable-e872575f3ec1fb78.txt": {
+      "bytes": 17732,
+      "gzip": 7853,
+      "sha256": "e872575f3ec1fb78dad89706e743120d91b633d77e834920fd5f92f292b06ba8"
+    },
+    "assets/workshop-f153791de8ba69d7.txt": {
+      "bytes": 37074,
+      "gzip": 15693,
+      "sha256": "f153791de8ba69d77c1dd72e62000eb116b0550adf03180de72c4f781040e354"
+    },
+    "index.html": {
+      "bytes": 13100,
+      "gzip": 4300,
+      "sha256": "1b46428ccc76bf9291b49c0ff426e52c2dbba844ae1201c4e6e97a337dcab547"
+    },
+    "painting/index.html": {
+      "bytes": 8202,
+      "gzip": 2973,
+      "sha256": "2c1b3996feda9a7e7db24c1624363c091e229128bf418201d4ff209bb5b63df0"
+    }
+  }
+}

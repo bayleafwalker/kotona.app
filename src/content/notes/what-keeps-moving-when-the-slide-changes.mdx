@@ -6,7 +6,10 @@ status: prospective
 lifecycle: current
 area: creative tooling
 published: 2026-12-30
-lastRevised: 2026-12-30
+lastRevised: 2027-01-01
+revisionSummary: >-
+  The question from the floor now has a working slide. Hold 57 letters in their
+  pigeonholes while the lighthouse keeps turning.
 draft: false
 projects:
   - phasepaint
@@ -47,6 +50,7 @@ explorePrompt: >-
 ---
 
 import QueueStudy from "../../components/QueueStudy.astro";
+import PhasepaintFigure from "../../components/PhasepaintFigure.astro";
 import ReproduceExhibit from "../../components/ReproduceExhibit.astro";
 
 I gave a queue two more chances to process each bad message. At ten seconds I
@@ -277,5 +281,21 @@ machine.
 
 There should still be 57 messages waiting. I'd be quite disappointed if the
 lighthouse had spent the last five minutes waiting for me too.
+
+**1 January 2027.** There are sixty pigeonholes in the sorting office below.
+Count the empty ones. Now move the slider a tenth of a second to the right.
+
+<PhasepaintFigure work="station" />
+
+Eight more slots have opened up. The recording supplies one number to the
+painting every tenth of a second. The lamp and the water have clocks of their
+own. Open the slide and pass the link to somebody else. They can look in the
+same pigeonholes.
+
+I kept the editable simulation earlier in this note. The rack can tell us how
+many letters were waiting. It can't tell us **which** letter missed a delivery
+by a fraction of a millisecond. For that I needed the order of the events.
+[Follow letter 357](/phasepaint/#split) through two runs of the sorter. The belt
+takes its time. The ticks beside it are the ones in the record.
 
 <ReproduceExhibit id="queue-study" />

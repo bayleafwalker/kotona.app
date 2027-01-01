@@ -1,0 +1,369 @@
+---
+import edition from "../data/phasepaint.json";
+
+type Props = { work: "ferry" | "station" };
+const { work } = Astro.props;
+const post = work === "station";
+const painting = edition.works.find((w) => w.id === work)!;
+const track = painting.tracks[0];
+const cue = post ? "post" : "ferry";
+const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
+---
+
+<phasepaint-figure
+  id={post ? "sorting-office" : "last-ferry"}
+  data-worker={"/phasepaint/" + edition.worker}
+  data-book={sheet}
+  data-cue={cue}
+>
+  <figure>
+    <a
+      class="picture"
+      href={"/phasepaint/#" + cue}
+      aria-label={post
+        ? "See the sorting rack on slide four"
+        : "Play the Phasepaint presentation"}
+    >
+      <img
+        src={"/phasepaint/" + painting.poster}
+        width={painting.width}
+        height={painting.height}
+        alt={painting.alt}
+        loading="lazy"
+      />
+      <canvas
+        hidden
+        width={painting.width}
+        height={painting.height}
+        role="img"
+        aria-label={painting.alt}></canvas>
+    </a>
+    <div class="strip" hidden>
+      <button type="button" class="motion">Pause</button>
+      {
+        post && (
+          <>
+            <input
+              type="range"
+              min="0"
+              max={track.max}
+              step="1"
+              value="100"
+              aria-label="Recorded queue sample"
+            />
+            <span class="reading">10.0 s · 57 waiting</span>
+          </>
+        )
+      }
+      {
+        !post && (
+          <button type="button" class="hold">
+            Hold ferry
+          </button>
+        )
+      }
+    </div>
+    <figcaption>
+      <em>{painting.title}</em>
+      <a class="visit" href={"/phasepaint/#" + cue}
+        >{post ? "Open this slide" : "Play the seven-slide talk"}
+        <span aria-hidden="true">→</span></a
+      >
+    </figcaption>
+    <p class="problem" role="status" hidden>
+      The painting couldn’t start. You can still open the talk.
+    </p>
+  </figure>
+</phasepaint-figure>
+
+<script>
+  class PhasepaintFigure extends HTMLElement {
+    cleanup?: () => void;
+    disconnectedCallback() {
+      this.cleanup?.();
+      this.cleanup = undefined;
+    }
+    connectedCallback() {
+      if (this.cleanup) return;
+      const canvas = this.querySelector("canvas")!,
+        poster = this.querySelector("img")!;
+      const ctx = canvas.getContext("2d", { alpha: false });
+      if (!ctx) return;
+      const strip = this.querySelector<HTMLElement>(".strip")!,
+        error = this.querySelector<HTMLElement>(".problem")!;
+      const motion = this.querySelector<HTMLButtonElement>(".motion")!;
+      const hold = this.querySelector<HTMLButtonElement>(".hold");
+      const slider = this.querySelector("input"),
+        reading = this.querySelector<HTMLElement>(".reading");
+      const book = JSON.parse(this.dataset.book!);
+      const track = book.works[0].tracks[0];
+      const media = matchMedia("(prefers-reduced-motion: reduce)");
+      const stop = new AbortController();
+      const options = { signal: stop.signal };
+      let visible = false,
+        paused = media.matches,
+        running = true,
+        busy = false,
+        frame = 0;
+      let command: { position?: number; play?: boolean } = {};
+      let timer = 0,
+        base = 0,
+        start: number | undefined;
+      let worker: Worker | undefined;
+      let view = "";
+      const localTime = () =>
+        base + (start === undefined ? 0 : performance.now() - start);
+      const updateLink = () => {
+        if (!view) return;
+        const url =
+          "/phasepaint/#" + this.dataset.cue + "/" + (paused ? "p" : "") + view;
+        for (const link of this.querySelectorAll("a")) link.href = url;
+      };
+      const fail = () => {
+        worker?.terminate();
+        worker = undefined;
+        busy = false;
+        paused = true;
+        start = undefined;
+        strip.hidden = true;
+        error.hidden = false;
+        clearTimeout(timer);
+      };
+      const draw = () => {
+        clearTimeout(timer);
+        if (
+          !visible ||
+          document.hidden ||
+          busy ||
+          !this.isConnected ||
+          !error.hidden
+        )
+          return;
+        busy = true;
+        const at = localTime(),
+          revision = frame;
+        try {
+          const init = !worker;
+          if (!worker) {
+            worker = new Worker(this.dataset.worker!, { type: "module" });
+            worker.onerror = fail;
+          }
+          worker.onmessage = ({ data }) => {
+            busy = false;
+            if (data.error) return fail();
+            if (revision !== frame) return draw();
+            ctx.putImageData(
+              new ImageData(data.rgba, canvas.width, canvas.height),
+              0,
+              0,
+            );
+            poster.hidden = true;
+            canvas.hidden = strip.hidden = false;
+            view = data.view;
+            running = data.running;
+            updateLink();
+            if (hold) hold.textContent = running ? "Hold ferry" : "Run ferry";
+            if (slider && reading) {
+              slider.value = data.sample;
+              const text =
+                (data.sample / track.rate).toFixed(1) +
+                " s · " +
+                track.values[data.sample] +
+                " waiting";
+              reading.textContent = text;
+              slider.setAttribute("aria-valuetext", text);
+            }
+            if (start !== undefined && Number.isFinite(data.delay))
+              timer = window.setTimeout(
+                draw,
+                Math.max(1, Math.ceil(at + data.delay - localTime())),
+              );
+          };
+          worker.postMessage({ book: init ? book : undefined, at, ...command });
+          command = {};
+        } catch {
+          fail();
+        }
+      };
+      const sync = () => {
+        base = localTime();
+        start =
+          visible && !paused && !document.hidden
+            ? performance.now()
+            : undefined;
+        motion.textContent = paused ? "Play" : "Pause";
+        motion.setAttribute(
+          "aria-label",
+          paused ? "Play painting" : "Pause painting",
+        );
+        frame++;
+        updateLink();
+        draw();
+      };
+      motion.addEventListener(
+        "click",
+        () => {
+          paused = !paused;
+          sync();
+        },
+        options,
+      );
+      hold?.addEventListener(
+        "click",
+        () => {
+          command = { play: !running };
+          if (!running) paused = false;
+          sync();
+        },
+        options,
+      );
+      slider?.addEventListener(
+        "input",
+        () => {
+          command = { position: +slider.value };
+          frame++;
+          draw();
+        },
+        options,
+      );
+      media.addEventListener(
+        "change",
+        () => {
+          if (media.matches) {
+            paused = true;
+            sync();
+          }
+        },
+        options,
+      );
+      document.addEventListener("visibilitychange", sync, options);
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      });
+      observer.observe(this);
+      this.cleanup = () => {
+        stop.abort();
+        clearTimeout(timer);
+        observer.disconnect();
+        worker?.terminate();
+      };
+    }
+  }
+  if (!customElements.get("phasepaint-figure"))
+    customElements.define("phasepaint-figure", PhasepaintFigure);
+</script>
+
+<style>
+  phasepaint-figure {
+    display: block;
+    scroll-margin-top: 6rem;
+    margin: 1.75rem 0 2.5rem;
+  }
+  phasepaint-figure figure {
+    margin: 0;
+  }
+  .picture {
+    display: block;
+    background: #111831;
+  }
+  .picture img,
+  .picture canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    image-rendering: pixelated;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .strip {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: #111831;
+    color: #f5f5ee;
+    padding: 0.85rem 1rem;
+    font: 500 0.9rem/1.35 var(--font-display);
+  }
+  .strip button {
+    font: inherit;
+    color: inherit;
+    min-height: 2.55rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid #71819e;
+    border-radius: 0.35rem;
+    background: none;
+    cursor: pointer;
+  }
+  .strip button:hover,
+  .strip button:focus-visible {
+    border-color: #ffda8b;
+    color: #ffda8b;
+  }
+  .strip .hold {
+    background: #ffda8b;
+    color: #111831;
+    border: 0;
+    font-weight: 650;
+  }
+  .strip .hold:hover,
+  .strip .hold:focus-visible {
+    color: #111831;
+    background: #ffe8b5;
+  }
+  .strip input {
+    width: 100%;
+    min-width: 0;
+    accent-color: #ffda8b;
+    cursor: pointer;
+  }
+  .strip button:focus-visible,
+  .strip input:focus-visible {
+    outline: 3px solid #79d5ca;
+    outline-offset: 3px;
+  }
+  .reading {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  phasepaint-figure figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    justify-content: space-between;
+    margin: 0.65rem 0 0;
+    font: 1rem/1.45 var(--font-body);
+    color: var(--muted);
+  }
+  .visit {
+    font: 600 0.94rem/1.5 var(--font-display);
+    color: var(--accent);
+  }
+  .problem {
+    color: var(--muted);
+  }
+  [hidden] {
+    display: none !important;
+  }
+  @media (max-width: 440px) {
+    .strip {
+      padding: 0.6rem;
+      gap: 0.5rem;
+      font-size: 0.81rem;
+    }
+    .strip button {
+      padding: 0.45rem 0.6rem;
+    }
+    .strip input {
+      min-height: 2.25rem;
+    }
+  }
+  @media print {
+    .strip {
+      display: none;
+    }
+  }
+</style>

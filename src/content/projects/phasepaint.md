@@ -1,14 +1,15 @@
 ---
 title: Phasepaint
-seoTitle: Phasepaint, a pixel art player for the browser and Wayland
+seoTitle: Phasepaint, living paintings and animated slides in one player
 summary: >-
-  Follow a lighthouse beam across four panes of glass or change the light and
-  timing of five currents in a waterfall made from a short camera shot.
+  Stop the ferry while the water keeps moving. Open the same painting in a
+  slide, on its own or on a desktop. The player travels with the artwork.
 published: 2026-12-28
-lastRevised: 2026-12-29
-lastVerified: 2026-12-29
+lastRevised: 2027-01-01
+lastVerified: 2027-01-01
 revisionSummary: >-
-  Added two 4K paintings with independent rain, walking figures and firelight.
+  A seven-slide talk uses the same Blood player for a moonlit ferry, a
+  lighthouse and a letter that reaches two different destinations.
 draft: false
 project: phasepaint
 kind: engineering
@@ -28,9 +29,12 @@ reference:
     - checking that a single light keeps moving inside a larger animation
     - turning a short waterfall shot into an editable loop
     - playing a Rillpaint export in a browser
+    - publishing an animated presentation with its own small player
   establishes:
     - how to compare the native renderer with a reference player
     - which lantern samples distinguish a sweep from a frozen light
+    - how one compiled painting can travel between an article, slides and a wall
+      display
   doesNotEstablish:
     - physical display refresh rates or power consumption
     - a language performance ranking
@@ -40,6 +44,12 @@ evidence:
     The browser and native Wayland player read the same painting file on a 1,720
     × 720 grid. Both use Blood to choose the colours for each tick.
   proofLinks:
+    - label: Open the seven-slide Phasepaint talk
+      href: /phasepaint/
+    - label: Inspect the source of the hosted edition
+      href: https://github.com/bayleafwalker/phasepaint/tree/e077ffdc238c5c982cfc8ab575257f6add61b0d9/present/stage
+    - label: Watch Last Ferry on its own
+      href: /phasepaint/painting/
     - label: Play The Passing Light with surf and clouds
       href: https://bayleafwalker.github.io/phasepaint/
     - label: Watch the painting with seven independent clocks
@@ -54,6 +64,7 @@ evidence:
       href: https://github.com/bayleafwalker/phasepaint/blob/7a3011aad12cfbae953035b54e2be78705fc9f61/assurance/Review.md
   integrations:
     - Browser canvas
+    - Static HTML slides and article figures
     - Wayland on x86-64 Linux
   knownLimitation: >-
     The panoramic train scene uses a separate renderer. Paintings with ordered
@@ -62,6 +73,31 @@ evidence:
     Compare a painting with a short repeating video and a full hour of encoded
     footage, including the cost of changing one rhythm.
 ---
+
+## Give the boat its own clock
+
+[Open the talk](/phasepaint/). Stop the ferry on the first slide. The next slide
+takes a closer look at the cabin windows. Turn off the lights and look below the
+hull. The same change reaches the reflection.
+
+_Last Ferry_ travels in a 20,673-byte file. Lifeblood, the part of Phasepaint
+that picks poses and paints the layers, adds 11,970 bytes of WebAssembly. The
+captions, controls and browser code add to those figures. The next two works use
+the player you already have.
+
+On [slide four](/phasepaint/#post), one recording controls how many letters fill
+the sorting rack. Choose **Inside the talk → Make a copy**. Open **Queue
+recording**, try **One attempt** and add the result as the next slide. Step back
+and forth. Where did the 57 letters go?
+[What keeps moving when the slide changes?](/notes/what-keeps-moving-when-the-slide-changes/)
+lets you change the rules that produced those recordings.
+
+**Save project** keeps the editable slides. **Get offline editor** gives you the
+workshop in one file. Take both to another machine and choose **Open project**.
+You can print, edit and export without a connection.
+
+The website download includes the player. Unzip it on a static host and send a
+link. The visitor needs a browser with WebAssembly and gzip decompression.
 
 ## Two living paintings in 4K
 

@@ -14,6 +14,9 @@ system rules, and reference designs.
 - Minimal custom CSS
 - RSS and sitemap generation
 
+[Hosting a Phasepaint edition](docs/phasepaint.md) covers the static talk,
+article figures, verification and update procedure.
+
 ## Local development
 
 This repo targets Node 24 LTS.

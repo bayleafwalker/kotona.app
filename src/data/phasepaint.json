@@ -1,0 +1,100 @@
+{
+  "revision": "e077ffdc238c5c982cfc8ab575257f6add61b0d9",
+  "sha256": "8947c4fd02aae1f87795f3678486d95650b5766a89d19b5629ac30b49911f433",
+  "worker": "assets/figure-M2W25CAP.js",
+  "engine": {
+    "path": "assets/life-b5edf1ea6727109d.wasm",
+    "size": 11970,
+    "sha": "b5edf1ea6727109d742f1483c7891cdecf383373302d6b1e1e2f62bad01da98b"
+  },
+  "works": [
+    {
+      "id": "ferry",
+      "title": "Last Ferry",
+      "alt": "A red-coated traveller on a pier faces a lit ferry. A full moon throws a path across the water.",
+      "tracks": [
+        {
+          "name": "Ferry",
+          "max": 1151,
+          "rate": 144
+        },
+        {
+          "name": "Water",
+          "max": 239,
+          "rate": 144
+        },
+        {
+          "name": "Wind",
+          "max": 431,
+          "rate": 144
+        }
+      ],
+      "ink": {
+        "name": "Cabin lights",
+        "on": "Turn the lights out",
+        "off": "Light the cabin",
+        "changes": {
+          "40": 4283512609,
+          "41": 4285879595
+        }
+      },
+      "program": {
+        "path": "assets/ferry-157a0e918a826a13.qfp.gz",
+        "size": 20673,
+        "sha": "157a0e918a826a13c1d91e9f5523f0ab65ab6244aa1e4c16d07731bda9daca56",
+        "raw": 69048
+      },
+      "width": 160,
+      "height": 80,
+      "hz": 144,
+      "poster": "assets/ferry-75002c5596aad446.png"
+    },
+    {
+      "id": "station",
+      "title": "The Last Collection",
+      "alt": "A wooden rack with six rows of ten mail slots beside a window overlooking a striped lighthouse at sunset.",
+      "tracks": [
+        {
+          "name": "Queue",
+          "rate": 10,
+          "max": 110,
+          "finite": true,
+          "values": [
+            0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 3, 4, 5, 6, 7, 6, 7, 8,
+            9, 10, 11, 11, 11, 12, 13, 14, 14, 15, 15, 16, 16, 17, 18, 19, 19,
+            19, 20, 21, 22, 23, 23, 23, 24, 25, 26, 26, 27, 27, 28, 29, 29, 30,
+            31, 32, 31, 32, 33, 34, 35, 35, 35, 36, 37, 38, 38, 39, 40, 40, 41,
+            41, 42, 43, 44, 44, 44, 45, 46, 47, 48, 48, 48, 49, 50, 51, 51, 52,
+            52, 53, 54, 54, 55, 56, 57, 57, 57, 57, 49, 41, 32, 23, 15, 7, 0, 0,
+            0, 0
+          ],
+          "denominator": 61,
+          "unit": "waiting"
+        },
+        {
+          "name": "Lamp",
+          "max": 575,
+          "rate": 144
+        },
+        {
+          "name": "Water",
+          "max": 287,
+          "rate": 144
+        }
+      ],
+      "start": {
+        "vector": [[100, false]]
+      },
+      "program": {
+        "path": "assets/station-d9d1c6cd1b9c5742.qfp.gz",
+        "size": 25477,
+        "sha": "d9d1c6cd1b9c5742dc7a0e73315497e30e919d24c56828a04d664ce6daf637c2",
+        "raw": 73728
+      },
+      "width": 256,
+      "height": 128,
+      "hz": 144,
+      "poster": "assets/station-92c7da1ff6666ed9.png"
+    }
+  ]
+}

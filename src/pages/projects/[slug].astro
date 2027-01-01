@@ -2,6 +2,7 @@
 import { getCollection, getEntry, render } from "astro:content";
 
 import RiverControls from "../../components/RiverControls.astro";
+import PhasepaintFigure from "../../components/PhasepaintFigure.astro";
 import PassingLight from "../../components/PassingLight.astro";
 import ContentToc from "../../components/ContentToc.astro";
 import AtlasContext from "../../components/AtlasContext.astro";
@@ -139,10 +140,29 @@ const relatedLinks = [
       {
         entry.id === "phasepaint" && (
           <>
-            <>
-              <PassingLight />
-              <RiverControls />
-            </>
+            <div class="phasepaint-opener">
+              <PhasepaintFigure work="ferry" />
+              <nav
+                class="painting-views"
+                aria-label="More ways to see Phasepaint"
+              >
+                <h2>One player, three views</h2>
+                <a href="/phasepaint/painting/">
+                  <strong>On a wall</strong>
+                  Leave the ferry running in full screen.
+                </a>
+                <a href="/notes/what-keeps-moving-when-the-slide-changes/#sorting-office">
+                  <strong>In a story</strong>
+                  Count the letters still waiting at sunset.
+                </a>
+                <a href="/phasepaint/#split">
+                  <strong>In a diagram</strong>
+                  Follow one letter to two different endings.
+                </a>
+              </nav>
+            </div>
+            <PassingLight />
+            <RiverControls />
           </>
         )
       }
@@ -238,3 +258,46 @@ const relatedLinks = [
     </article>
   </section>
 </BaseLayout>
+
+<style>
+  .painting-views {
+    display: grid;
+    margin-bottom: 2rem;
+    align-content: center;
+  }
+  .painting-views h2 {
+    margin: 0 0 0.65rem;
+    font: 500 1.65rem/1.1 var(--font-title);
+    letter-spacing: -0.025em;
+  }
+  .painting-views a {
+    display: grid;
+    gap: 0.45rem;
+    padding-block: 0.9rem;
+    border-top: 1px solid var(--line-strong);
+    color: var(--text);
+    text-decoration: none;
+    font: 1.1rem/1.3 var(--font-body);
+  }
+  .painting-views strong {
+    color: var(--accent);
+    font: 600 0.8rem/1.35 var(--font-mono);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .painting-views a:hover strong {
+    color: var(--text);
+  }
+  @media (min-width: 961px) {
+    .project-panel:has(> :global(.toc-panel)) > .phasepaint-opener {
+      display: grid;
+      grid-template-columns: minmax(0, 46rem) minmax(12rem, 17rem);
+      column-gap: 3rem;
+      justify-content: space-between;
+      grid-column: 1 / -1;
+    }
+    .painting-views {
+      margin-block: 1.75rem 2.5rem;
+    }
+  }
+</style>

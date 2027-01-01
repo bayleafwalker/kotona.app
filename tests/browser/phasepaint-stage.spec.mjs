@@ -1,0 +1,184 @@
+import { test, expect } from "@playwright/test";
+
+const project = "/projects/phasepaint/";
+const note = "/notes/what-keeps-moving-when-the-slide-changes/";
+const talk = "/phasepaint/";
+const picture = (canvas) => canvas.evaluate((c) => c.toDataURL());
+const count = (canvas) =>
+  canvas.evaluate((c) => {
+    const ctx = c.getContext("2d");
+    let full = 0;
+    for (let n = 0; n < 60; n++) {
+      const [r, g, b] = ctx.getImageData(
+        19 + 9 * (n % 10),
+        38 + 9 * Math.floor(n / 10),
+        1,
+        1,
+      ).data;
+      if (r === 255 && g === 239 && b === 182) full++;
+    }
+    return full;
+  });
+
+test("the article, slide and standalone painting open the same recorded frame", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(note);
+  const study = page.locator("phasepaint-figure");
+  const frame = study.locator("canvas");
+  await study.scrollIntoViewIfNeeded();
+  await expect(frame).toBeVisible();
+  expect(await count(frame)).toEqual(57);
+  await study.getByRole("slider").fill("101");
+  await expect(study.locator(".reading")).toHaveText("10.1 s · 49 waiting");
+  expect(await count(frame)).toEqual(49);
+  const here = await picture(frame);
+  await expect(study.locator(".visit")).toHaveAttribute(
+    "href",
+    talk + "#post/p0.101h.0.0",
+  );
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+  await study.locator(".visit").click();
+  const canvas = page.locator('canvas[data-work="station"]');
+  await expect(canvas).toBeVisible();
+  expect(await picture(canvas)).toEqual(here);
+  await expect(page.locator(".reading")).toHaveText("10.1 s · 49 waiting");
+  await page.locator("#painting").click();
+  await expect(page).toHaveURL(
+    /\/phasepaint\/painting\/#station\/p0\.101h\.0\.0\/post$/,
+  );
+  await expect(canvas).toBeVisible();
+  expect(await picture(canvas)).toEqual(here);
+  await page.locator("#return").click();
+  await expect(page.locator("#count")).toHaveText("4 / 7");
+  expect(await picture(canvas)).toEqual(here);
+});
+
+test("the project can hold the ferry and pass the remaining motion to the talk", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(project);
+  const study = page.locator("phasepaint-figure");
+  await study.scrollIntoViewIfNeeded();
+  const frame = study.locator("canvas");
+  await expect(frame).toBeVisible();
+  await study.getByRole("button", { name: "Hold ferry" }).click();
+  const link = study.locator(".visit");
+  await expect(link).toHaveAttribute("href", /#ferry\/0\.\d+h\.\d+\.\d+$/);
+  const position = (await link.getAttribute("href")).split(".")[1].slice(0, -1);
+  const before = await picture(frame);
+  await expect
+    .poll(async () => (await picture(frame)) === before)
+    .toEqual(false);
+  await link.click();
+  await expect(page.locator('canvas[data-work="ferry"]')).toBeVisible();
+  await expect(page.locator(".drive")).toHaveText("Run ferry");
+  await expect(page.getByRole("slider")).toHaveValue(position);
+  await page.locator("#next").click();
+  await expect(page.locator("h1")).toHaveText("Where does the light go?");
+  await expect(page.getByRole("slider")).toHaveValue(position);
+});
+
+test("direct links load one program, and visiting every slide reuses the same engine", async ({
+  page,
+}) => {
+  const binaries = [];
+  page.on("request", (r) => {
+    if (/\.(wasm|qfp\.gz)$/.test(r.url())) binaries.push(r.url());
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(talk + "#split");
+  await expect(page.locator('canvas[data-work="sorter"]')).toBeVisible();
+  expect(binaries).toHaveLength(2);
+  expect(binaries.some((b) => b.includes("/sorter-"))).toBe(true);
+  await page.getByRole("slider").fill("21");
+  await expect(page.locator(".reading")).toHaveText(
+    "Tick 19,820 · event 1,591",
+  );
+  await page.locator("#next").click();
+  await expect(page.locator(".reading")).toHaveText(["Delivered", "Set aside"]);
+  await page.getByRole("slider").last().fill("20");
+  // Pose 20 holds the final attempt before the split. The first lane has
+  // already delivered and the second still shows the start of sorting.
+  await expect(page.locator(".reading")).toHaveText([
+    "Delivered",
+    "Sorting · tick 19,640",
+  ]);
+  await page.locator("h1").click();
+  await page.keyboard.press("Home");
+  await expect(page.locator('canvas[data-work="ferry"]')).toBeVisible();
+  for (let i = 2; i <= 7; i++) {
+    await page.locator("#next").click();
+    await expect(page.locator("#count")).toHaveText(i + " / 7");
+  }
+  expect(binaries.filter((u) => u.endsWith(".wasm"))).toHaveLength(1);
+  expect(binaries.filter((u) => u.endsWith(".qfp.gz"))).toHaveLength(3);
+  await page.locator("#inside").click();
+  await page.getByRole("button", { name: "Handout", exact: true }).click();
+  await expect(page.locator("#handout article canvas")).toHaveCount(7);
+});
+
+test("a missing engine leaves the article readable and the static picture linked", async ({
+  page,
+}) => {
+  await page.route("**/phasepaint/assets/life-*.wasm", (route) =>
+    route.abort(),
+  );
+  await page.goto(project);
+  const study = page.locator("phasepaint-figure");
+  await study.scrollIntoViewIfNeeded();
+  await expect(study.locator(".problem")).toBeVisible();
+  await expect(study.locator("img")).toBeVisible();
+  await expect(study.locator(".strip")).toBeHidden();
+  await expect(study.locator(".visit")).toHaveAttribute(
+    "href",
+    talk + "#ferry",
+  );
+});
+
+test("the optional editor binds a second recording to the same rack", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const packs = [];
+  page.on("request", (r) => {
+    if (/\.(qfp\.gz|wasm|queue\.json)$/.test(r.url())) packs.push(r.url());
+  });
+  await page.goto(talk + "#post");
+  const canvas = page.locator('canvas[data-work="station"]');
+  await expect(canvas).toBeVisible();
+  expect(packs).toHaveLength(2);
+  await page.locator("#inside").click();
+  await page.getByRole("button", { name: "Make a copy" }).click();
+  await page.locator("summary").click();
+  await page.getByRole("button", { name: "Try one attempt" }).click();
+  await expect(page.locator("summary")).toHaveText(
+    "Queue recording · 0 at 10 s",
+  );
+  await page.getByRole("button", { name: "Add as next slide" }).click();
+  await expect(page.locator("#count")).toHaveText("5 / 8");
+  expect(await count(canvas)).toEqual(0);
+  await page.locator("#prev").click();
+  await expect(page.locator("#count")).toHaveText("4 / 8");
+  expect(await count(canvas)).toEqual(57);
+  expect(packs).toHaveLength(3);
+  expect(packs[2]).toMatch(/once-\w+\.queue\.json$/);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("the poster and transcript still work", async ({ page }) => {
+    await page.goto(note);
+    const study = page.locator("phasepaint-figure");
+    await expect(study.locator("img")).toBeVisible();
+    await expect(study.locator(".strip")).toBeHidden();
+    await study.locator(".visit").click();
+    await expect(page.locator(".mat img:visible")).toHaveCount(1);
+    await expect(page.locator("main h2")).toHaveCount(7);
+  });
+});
