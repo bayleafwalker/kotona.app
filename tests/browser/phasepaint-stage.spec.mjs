@@ -20,6 +20,71 @@ const count = (canvas) =>
     return full;
   });
 
+for (const width of [320, 980, 1440]) {
+  test(`the project offers five routes through Phasepaint at ${width}px`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(project);
+    await expect(page.locator("h1")).toHaveText("Phasepaint");
+    await expect(page.locator(".content-summary")).toHaveText(
+      "Pictures you can keep directing after they're drawn.",
+    );
+    const browse = page.getByRole("navigation", { name: "Explore Phasepaint" });
+    const labels = ["Experience", "Create", "Embed", "Understand", "Research"];
+    await expect(browse.locator("strong")).toHaveText(labels);
+    await expect(page.locator(".prose h2")).toHaveText(labels);
+    for (const title of labels) {
+      const id = title.toLowerCase();
+      await browse.locator('a[href="#' + id + '"]').click();
+      await expect(page.locator(".prose h2#" + id)).toBeInViewport();
+    }
+    const text = await page.locator(".prose").innerText();
+    for (const name of [
+      "Phasepaint Studio",
+      "Phasepaint Present",
+      "Phasepaint Player",
+      "Phasepaint SDK",
+      "Phaseblood",
+      "Lifeblood",
+    ])
+      expect(text).toContain(name);
+    await expect(
+      page
+        .locator('.prose a[href="https://github.com/bayleafwalker/rillpaint"]')
+        .first(),
+    ).toHaveText("Rillpaint");
+    await page.locator(".project-record summary").click();
+    await expect(page.locator(".project-record .link-row")).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  });
+}
+
+test("public controls and captions use the application names", async ({
+  page,
+}) => {
+  await page.goto(talk);
+  await expect(page).toHaveTitle(/Phasepaint Present/);
+  await page.locator("#inside").click();
+  await expect(page.locator("#panel")).toContainText("Phasepaint Player");
+  expect(await page.locator("#panel").innerText()).not.toMatch(
+    /\b(?:Blood|Lifeblood|Phaseblood)\b/i,
+  );
+  await page.locator(".snapshot summary").click();
+  await expect(page.locator(".snapshot")).toContainText("Lifeblood");
+  await expect(page.locator(".snapshot")).toContainText("Phaseblood");
+  const captions = await page
+    .locator("#book")
+    .evaluate((book) => JSON.parse(book.textContent).slides.map((s) => s.body));
+  for (const body of captions)
+    expect(body).not.toMatch(/\b(?:Blood|Lifeblood|Phaseblood)\b/i);
+  await page.goto(talk + "painting/");
+  await expect(page).toHaveTitle(/Phasepaint Player/);
+});
+
 test("the article, slide and standalone painting open the same recorded frame", async ({
   page,
 }) => {
@@ -138,6 +203,7 @@ test("the frame inspector follows the held ferry and the recorded queue", async 
   await expect(page.locator("canvas")).toBeVisible();
   await inspect();
   await expect(frame.locator("dd").first()).toHaveText("288 / 1152");
+  await expect(frame.locator("small").first()).toHaveText("Pose 8 of 32");
   await expect(frame).toContainText("east-turn");
   await expect(page.locator("#panelBody")).toContainText(
     "Phaseblood · WebAssembly",
@@ -149,6 +215,7 @@ test("the frame inspector follows the held ferry and the recorded queue", async 
   await page.getByRole("slider").fill("101");
   await inspect();
   await expect(frame.locator("dd").first()).toHaveText("49 / 61");
+  await expect(frame.locator("small").first()).toHaveText("Pose 49 of 61");
   await expect(frame).not.toContainText("east-turn");
 });
 

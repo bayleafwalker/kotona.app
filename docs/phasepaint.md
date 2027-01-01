@@ -39,10 +39,15 @@ publication layout. See the
    and transcript. On
    [the held ferry](https://kotona.app/phasepaint/#clocks/0.288h.0.0), choose
    **Inside the talk → Inspect this frame**. Check the first clock reads 288 /
-   1152 and the event list includes `east-turn`. The normal main-branch
-   deployment publishes the tested site.
+   1152, the ferry holds pose 8 of 32 and the event list includes `east-turn`.
+   Switch off the cabin lights on a paused slide and check those values stay put
+   while the reflection changes. The normal main-branch deployment publishes the
+   tested site.
 5. Compare the deployed `/phasepaint/edition.json` with the reviewed manifest.
-   From that same upstream checkout run
+   From that same upstream checkout, compare the response bodies with
+   `node present/stage/verify-site.mjs --folder /path/to/edition --url https://kotona.app/phasepaint/ --kotona-search`.
+   The site exception recognises the search metadata inserted into HTML by this
+   host. It cannot change an engine, script or painting. Then run
    `node present/stage/check.mjs --url https://kotona.app/phasepaint/ --out /path/to/proofs`.
    A rollback restores the entire previous directory with its matching
    descriptor, links and content.
@@ -61,6 +66,6 @@ binding, upload endpoint or server-side rendering of a frame.
 The workstation does not regenerate the upstream site during a Kotona build. Its
 minified modules and manifest are kept byte-exact. The
 [edition tests](../tests/phasepaint-edition.test.mjs) check every length and
-digest, reject unexpected files and compare the engine to the one shipped with
-River Hours. If Phasepaint intentionally changes that engine, review the
-compatibility claim and test together before updating.
+digest, reject unexpected files and a missing pose selector, and compare the
+engine to the one shipped with River Hours. If Phasepaint intentionally changes
+that engine, review the compatibility claim and test together before updating.

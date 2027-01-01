@@ -53,10 +53,16 @@ export async function inspect(revision, root = folder) {
     assert.equal(program.size, files[program.path].bytes);
   }
   const mod = new globalThis.WebAssembly.Module(contents.get(engine.path));
-  const functions = globalThis.WebAssembly.Module.exports(mod).map(
-    (x) => x.name,
-  );
-  for (const name of ["phase", "program_draw_phases", "program_events_phases"])
+  const functions = globalThis.WebAssembly.Module.exports(mod)
+    .filter((x) => x.kind === "function")
+    .map((x) => x.name);
+  for (const name of [
+    "phase",
+    "slot",
+    "program_index",
+    "program_draw_phases",
+    "program_events_phases",
+  ])
     assert.ok(functions.includes(name), name);
   assert.deepEqual(
     works.map((w) => w.id),

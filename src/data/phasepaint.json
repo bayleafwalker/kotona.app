@@ -1,7 +1,7 @@
 {
-  "revision": "489ae6f54d55cebc952cb8030d714cd895cb6cf1",
-  "sha256": "c673827cb0d155c77945a624c2a7b95bffcc12d65dfc90e1c813c85c0005d853",
-  "worker": "assets/figure-M2W25CAP.js",
+  "revision": "c966c3f519019bae1ee80baccdfb0337c915d2ea",
+  "sha256": "ae12a0fc9e05e19859aab9af426a48977c68775b729a12161ddb1245fcf0799c",
+  "worker": "assets/figure-M6HEAFWE.js",
   "engine": {
     "path": "assets/life-b5edf1ea6727109d.wasm",
     "size": 11970,

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -42,4 +43,25 @@ test("reject an old asset or a one-byte change to the shared player", async (t) 
   damaged[0] ^= 1;
   await writeFile(path, damaged);
   await assert.rejects(inspect(pin.revision, temp), /life-.*wasm/);
+});
+
+test("the frame inspector requires the engine's pose selector", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "phasepaint selector-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const temp = pathToFileURL(dir + "/");
+  await cp(root, temp, { recursive: true });
+  const path = new URL(pin.engine.path, temp);
+  const bytes = await readFile(path);
+  const offset = bytes.indexOf("slot");
+  assert.ok(offset > 0);
+  bytes.write("skip", offset);
+  await writeFile(path, bytes);
+  // Keep the manifest consistent so the check reaches the Wasm interface.
+  const manifest = new URL("edition.json", temp);
+  const data = JSON.parse(await readFile(manifest));
+  const sha = createHash("sha256").update(bytes).digest("hex");
+  data.engine.sha = sha;
+  data.files[pin.engine.path].sha256 = sha;
+  await writeFile(manifest, JSON.stringify(data));
+  await assert.rejects(inspect(pin.revision, temp), /slot/);
 });

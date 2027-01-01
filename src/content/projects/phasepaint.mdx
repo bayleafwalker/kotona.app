@@ -1,15 +1,13 @@
 ---
 title: Phasepaint
-seoTitle: Phasepaint, living paintings and animated slides in one player
-summary: >-
-  Stop the ferry while the water keeps moving. Open the same painting in a
-  slide, on its own or on a desktop. The player travels with the artwork.
+seoTitle: Phasepaint, living paintings, diagrams and presentations
+summary: Pictures you can keep directing after they're drawn.
 published: 2026-12-28
 lastRevised: 2027-01-01
 lastVerified: 2027-01-01
 revisionSummary: >-
-  Inspect a frame in the talk to see how Lifeblood selects poses and how
-  Phaseblood draws the result. The same player runs all three paintings.
+  Step from a living painting into a presentation, make a version of your own or
+  embed a diagram with the same player.
 draft: false
 project: phasepaint
 kind: engineering
@@ -29,7 +27,8 @@ reference:
     - checking that a single light keeps moving inside a larger animation
     - turning a short waterfall shot into an editable loop
     - playing a Rillpaint export in a browser
-    - publishing an animated presentation with its own small player
+    - publishing an animated presentation or embedding a living diagram with the
+      Phasepaint SDK
     - where Phaseblood and Lifeblood fit in Phasepaint
   establishes:
     - how to compare the native renderer with a reference player
@@ -37,25 +36,26 @@ reference:
     - how one compiled painting can travel between an article, slides and a wall
       display
   doesNotEstablish:
-    - physical display refresh rates or power consumption
+    - whole-device energy savings or optical display timing
     - a language performance ranking
     - general video compression efficiency
 evidence:
   capability: >-
-    Phasepaint Player opens the same 1,720 × 720 painting in a browser and on
-    Wayland. Both versions use Phaseblood to choose the colours for each tick.
+    The same compiled scene plays in an article, in Phasepaint Present and on
+    its own. A reader can carry all 49 letters and the exact position of the
+    lighthouse beam from one view to the next.
   proofLinks:
     - label: Open the seven-slide Phasepaint talk
       href: /phasepaint/
     - label: Inspect the source of the hosted edition
-      href: https://github.com/bayleafwalker/phasepaint/tree/489ae6f54d55cebc952cb8030d714cd895cb6cf1/present/stage
+      href: https://github.com/bayleafwalker/phasepaint/tree/c966c3f519019bae1ee80baccdfb0337c915d2ea/present/stage
     - label: Watch Last Ferry on its own
       href: /phasepaint/painting/
     - label: Play The Passing Light with surf and clouds
       href: https://bayleafwalker.github.io/phasepaint/
     - label: Watch the painting with seven independent clocks
       href: https://bayleafwalker.github.io/phasepaint/web/?long&gpu
-    - label: Open a painting in Phasepaint Player
+    - label: Open a QFP painting in Phasepaint Player
       href: https://bayleafwalker.github.io/phasepaint/web/
     - label: Compare native, WebAssembly and WebGL2 playback
       href: https://github.com/bayleafwalker/phasepaint/tree/74fb563163b0b5a1eab1657831431bac869c1e57/web
@@ -71,75 +71,27 @@ evidence:
     The panoramic train scene uses a separate renderer. Paintings with ordered
     sprites use the CPU in the browser.
   nextProof: >-
-    Compare a painting with a short repeating video and a full hour of encoded
-    footage, including the cost of changing one rhythm.
+    Ask an artist to revise a scene and its recording, then have another person
+    publish the revised presentation on a different device.
 ---
 
-## Give the boat its own clock
+import PassingLight from "../../components/PassingLight.astro";
+import RiverControls from "../../components/RiverControls.astro";
 
-[Open the talk](/phasepaint/). Stop the ferry on the first slide. The next slide
-takes a closer look at the cabin windows. Turn off the lights and look below the
-hull. The same change reaches the reflection.
+## Experience
 
-Phasepaint is a family of tools for making and showing living paintings. To
-change the ferry's route, I'd edit its path in the
-[scene editor in Phasepaint Studio](https://github.com/bayleafwalker/phasepaint/tree/main/experiments/living/).
-To give the audience a closer look at the windows, I can crop the second slide
-in **Phasepaint Present**. Open [the painting on its own](/phasepaint/painting/)
-in **Phasepaint Player** and the whole boat is still there.
+Watch the pier in [Last Ferry](/phasepaint/painting/), a living painting. A
+traveller stands at the water's edge as the ferry crosses the harbour. In the
+[presentation](/phasepaint/), stop the boat. Look at the traveller’s scarf, then
+move to the next slide and turn out the cabin lights. What happened to the light
+on the water?
 
-On [slide four](/phasepaint/#post), one recording controls how many letters fill
-the sorting rack. Choose **Inside the talk → Make a copy**. Open **Queue
-recording**, choose **Try one attempt** and add the result as the next slide.
-Step back and forth. Where did the 57 letters go?
-[What keeps moving when the slide changes?](/notes/what-keeps-moving-when-the-slide-changes/)
-lets you change the rules that produced those recordings.
+The [living diagram](/phasepaint/#split) follows one envelope through two
+possible histories. In one the sorting office recovers a fraction of a second
+earlier. Choose **Compare outcomes**, then run the two paths separately. A
+picture of the final counts would have missed the whole story.
 
-In Present, **Save project** keeps the editable slides in a `.phasepaint.json`
-file. **Get offline editor** gives you the editor and the paintings. Take both
-files to another machine and choose **Open project**. You can print, edit and
-export without a connection.
-
-The website download includes the player. Unzip it on a static host and send a
-link. The visitor needs a browser with WebAssembly and gzip decompression.
-
-## What holds the ferry still?
-
-The ferry takes eight seconds to make a round trip.
-[Here it is two seconds in](/phasepaint/#clocks/0.288h.0.0). I left the water
-and the wind running. If the talk opens paused, press **Resume**.
-
-Choose **Inside the talk → Inspect this frame**. On a phone, open the slide list
-first. Find the ferry, close the panel and open it again a second later. What
-changed?
-
-Present counts 144 ticks a second in this painting. Every time it asks for a
-picture it gives the engine the same position for the boat, 288 ticks out of
-1,152. After a second the water has gone through 144 of its 240 ticks and the
-wind through 144 of its 432. The boat is still a quarter of the way round.
-
-**Phaseblood** is the playback engine. Its timing core, **Lifeblood**, uses
-those exact fractions to choose a pose for each layer and check which events are
-active. At a quarter turn the boat has just entered the `east-turn` event.
-Phaseblood draws the layers in order. On
-[the previous slide](/phasepaint/#light), pause the whole scene. Inspect a
-frame, turn off the lights and inspect it again. The colours have changed while
-the clocks and events have stayed put. Both parts of the engine are written in
-**Blood**.
-
-_Last Ferry_ travels in a 20,673-byte file. The engine for this talk adds 11,970
-bytes of WebAssembly. The browser fetches it once for all three paintings. The
-captions, controls and browser code add to those figures.
-
-The
-[Phasepaint SDK](https://github.com/bayleafwalker/phasepaint/blob/main/ARCHITECTURE.md)
-gives another application the same choice of clocks. A music player could take
-the position of the boat from the playhead and let the water run while I pause
-the song. I tried
-[embedding a painting in two lines of HTML](/notes/who-pays-for-the-view-from-the-train/#two-tags-and-a-directory-of-files)
-with a local build.
-
-## Two living paintings in 4K
+### Two living paintings in 4K
 
 [After the Rain](/paintings/after-the-rain/) follows two lantern bearers along a
 flooded forest path. [The Cobalt Hour](/paintings/the-cobalt-hour/) gives four
@@ -150,31 +102,61 @@ from each recording. Compare the pixels that move with the area the browser
 updates. The fire changes nearly four times as many pixels as the rain, yet the
 rain makes the player redraw almost the whole forest.
 
-## A light that can fail in a moving picture
+### A train through the windows
 
-The sea is a terrible witness. I could stop the lantern altogether and still
-find changed pixels in every frame of the full painting. All I would have
-established is that the surf kept coming in.
+In
+[The Night Mail](https://bayleafwalker.github.io/phasepaint/experiments/giga/),
+the first thing I lose at a distance is the passengers.
+[Ride with the train](https://bayleafwalker.github.io/phasepaint/experiments/giga/?tour=train)
+and watch for a raised cup. Then
+[look into the houses](https://bayleafwalker.github.io/phasepaint/experiments/giga/?tour=town)
+and see who is still awake.
 
-The lantern has a more useful test. Follow the brightest pane at ticks 72, 78,
-84 and 0, crossing the end of the eight-second cycle. The brightest spot should
-travel from left to right. At tick 48 the light has turned away. The three dark
-bars should stay put throughout.
+At full detail the scene spans 68,800 × 28,800 pixels. The browser draws one
+3,440 × 1,440 window at a time. At the widest view it samples one point in each
+twenty-by-twenty patch. That makes a passenger disappear cheaply.
 
-The study above uses JavaScript to run just that part of
-[the original score](https://github.com/bayleafwalker/phasepaint/blob/7a3011aad12cfbae953035b54e2be78705fc9f61/scene.js).
-The full player also moves the clouds, foam and reflected sunlight. One complete
-loop of this scene takes 384 ticks. In a checkout, run `nix run .#review` to
-compare the native frames against a second renderer and inspect the six poses
-around the loop seam.
+## Create
 
-## Bring another painting
+[Rillpaint](https://github.com/bayleafwalker/rillpaint) is an independent pixel
+editor. Paint a landscape, change its palette or mask off a reflection.
+[Phasepaint Studio](https://bayleafwalker.github.io/phasepaint/experiments/living/?scene=last-ferry)
+lets you direct a scene. Pin **crossing**, let the water run and record a take.
+That performance keeps the inputs you chose, so you can play them back without
+recording a film.
 
-In [Rillpaint](https://github.com/bayleafwalker/rillpaint), a separate pixel
-painting editor for Wayland, open the example _Evening Sound_. In version 0.2.0
-each active track has a strip of colour on the timeline. Click the dot beside a
-track to mute it. Click a colour to jump to that moment. The editor can hold a
-sequence up to 72 hours long.
+[Phasepaint Present](/phasepaint/) lets an author arrange the views of a scene
+into an explanation. You can try it with the post office.
+
+### Give the boat its own clock
+
+On [slide three](/phasepaint/#clocks), stop the ferry halfway across. Leave the
+wind and water running. Choose **Inside the talk → Make a copy** and keep this
+view as a new slide. Give the audience a question to answer about the scene.
+
+### Change the recording
+
+On [slide four](/phasepaint/#post), one recording controls how many letters fill
+the sorting rack. Choose **Inside the talk → Make a copy**. Open **Queue
+recording**, choose **Try one attempt** and add the result as the next slide.
+Step back and forth. Where did the 57 letters go?
+[What keeps moving when the slide changes?](/notes/what-keeps-moving-when-the-slide-changes/)
+lets you change the rules that produced those recordings.
+
+**Save project** keeps the editable slides in a `.phasepaint.json` file. **Get
+offline editor** gives you the workshop in one file. Take both to another
+machine and choose **Open project**. You can print, edit and export without a
+connection.
+
+The **Website ZIP** includes the player. Unzip it on a static host and send a
+link. The visitor needs a browser with WebAssembly and gzip decompression.
+
+### Bring another painting
+
+In [Rillpaint](https://github.com/bayleafwalker/rillpaint), open the example
+_Evening Sound_. In version 0.2.0 each active track has a strip of colour on the
+timeline. Click the dot beside a track to mute it. Click a colour to jump to
+that moment. The editor can hold a sequence up to 72 hours long.
 
 To share the painting, choose **QFP**. The player gets the full cycles even if
 you marked a shorter interval. To send just that interval, use **Loop** for an
@@ -183,10 +165,78 @@ animated PNG of up to 30 minutes. Keep the `.rill` project to resume editing.
 cover the timeline, crash recovery and importing indexed LBM pictures. The
 pressure test used simulated pen strokes.
 
-In [Phasepaint Player](https://bayleafwalker.github.io/phasepaint/web/), choose
-**Open QFP** and select the compressed file. The CPU runs the Phaseblood
-renderer compiled to WebAssembly. On compatible paintings you can switch to
-WebGL2. The engine still works out the colours, and the GPU puts them in place.
+## Embed
+
+Open
+[the sorting office in the article](/notes/what-keeps-moving-when-the-slide-changes/#sorting-office).
+Leave the clock at ten seconds. The 57 letters stay put while the lighthouse
+turns. Move the slider forward one step and choose **Open this slide**, then
+**Open painting**. The same 49 letters travel with you.
+
+**Phasepaint Player** opens a work on its own, in a browser or inside another
+page. If you have a website, the
+[Phasepaint SDK examples](https://github.com/bayleafwalker/phasepaint/blob/main/EMBED.md)
+show how to put that rack in your own article. Serve the artwork and player
+beside the page. A small worker returns the pixels. You choose the controls and
+supply the words that explain what changed.
+
+Another application can supply its own clock. A music player could take the
+position of the boat from its playhead and let the water run while I pause the
+song. I tried
+[embedding a painting in two lines of HTML](/notes/who-pays-for-the-view-from-the-train/#two-tags-and-a-directory-of-files)
+with a local build.
+
+_Last Ferry_ takes 20,673 bytes. All three works in the presentation share one
+11,970-byte drawing engine. The captions, controls and code that runs the page
+add to the download. You can
+[inspect the measured transfers](https://github.com/bayleafwalker/phasepaint/blob/main/present/stage/FINDINGS.md).
+
+## Understand
+
+A **Phasepaint scene** describes the artwork, its layers and the inputs that can
+change them. A **performance** records inputs over time. An **edition** is what
+you give someone to play. A single HTML file can carry a whole talk. A website
+can share the player across several works.
+
+### What holds the ferry still?
+
+The ferry takes eight seconds to make a round trip.
+[Here it is two seconds in](/phasepaint/#clocks/0.288h.0.0). I left the water
+and the wind running. If the talk opens paused, press **Resume**.
+
+Choose **Inside the talk → Inspect this frame**. On a phone, open the slide list
+first. Find the ferry, close the panel and open it again a second later. What
+changed?
+
+Present counts 144 ticks a second in this painting. It keeps giving the engine
+the same position for the boat, 288 ticks out of 1,152. In one second the water
+advances by 144 ticks on a cycle of 240 and the wind by 144 on a cycle of 432.
+The boat stays a quarter of the way round.
+
+**Phaseblood** is the engine that checks and runs a compiled scene. Its timing
+core, **Lifeblood**, uses those fractions to choose a pose for each layer and
+check which events are active. Look for pose 8 of 32 on the ferry, counting from
+zero. The boat has just entered the `east-turn` event.
+
+Phaseblood draws the layers in order with the inks you choose. On
+[the previous slide](/phasepaint/#light), pause the whole scene. Inspect a
+frame, turn off the lights and inspect it again. The colours change while the
+clocks, poses and events stay put. Both parts of the engine are written in
+**Blood**.
+
+The
+[architecture](https://github.com/bayleafwalker/phasepaint/blob/main/ARCHITECTURE.md)
+shows what the engine and its hosts each do. A slide can hold a clock. An
+article can give it a reading. Neither has to know how to paint an envelope.
+
+### A palette painting in the browser
+
+Phasepaint Player opens the same 1,720 × 720 painting on Wayland and in a
+browser. In
+[the browser player](https://bayleafwalker.github.io/phasepaint/web/), choose
+**Open QFP** and select the compressed file. The CPU runs the renderer compiled
+to WebAssembly. On compatible paintings you can switch to WebGL2. The engine
+works out the colours and the GPU puts them in place.
 
 The time beside the picture measures how long the browser spends submitting the
 work. The GPU can carry on after that call returns. The
@@ -197,11 +247,11 @@ Passing Light_ with the native result.
 The browser player labels its canvas "Animated palette painting" and exposes
 **Play**, **Pause** and **Skip 1 hour** as named buttons. With reduced motion
 enabled, the long version opens paused. At 320 CSS pixels wide it had no
-horizontal overflow; **Skip 1 hour** measured 107 × 38 pixels. The canvas label
+horizontal overflow. **Skip 1 hour** measured 107 × 38 pixels. The canvas label
 names the picture but does not expose its current tick or lit pane, so a
 screen-reader user cannot follow the motion test from that label alone.
 
-## How long does it run?
+### How long does it run?
 
 Each palette track can take a different amount of time to go through its 384
 poses. The player aims for twelve ticks per second. A track lasting 96 ticks
@@ -220,7 +270,52 @@ takes 890,875 bytes whether you watch for a minute or leave it running
 overnight. At twelve ticks a second, **Skip 1 hour** advances that slowest clock
 by sixteen of its 384 poses, one twenty-fourth of its turn.
 
-## Can we get the clocks back from video?
+## Research
+
+One question is whether the same small engine can carry a painting, a diagram
+and a talk on an ordinary static host. This page is one of the trials. The other
+question is when a simpler image or a film would serve the reader better.
+
+On a
+[desktop display](https://github.com/bayleafwalker/phasepaint/blob/main/present/stage/device/RESULTS.md)
+the sorting rack held all 57 letters for ten minutes. The test checked 9,584
+canvas writes. The light and water changed in every minute. The graphics board
+also served the rest of the desktop. Its power readings cannot tell us how much
+energy this page alone used.
+
+### Would two pictures be smaller?
+
+Yes, for two short loops of the sorting rack. A lossless animated WebP at 57
+letters and another at 49 took 20,634 bytes together. The 25,477-byte scene lets
+a reader choose among 111 readings and pause the light separately.
+
+The ferry gave a different answer. A two-minute lossless WebP that kept each
+change took 548,606 bytes. The painting and the shared engine together took
+32,643 bytes before the page and controls.
+[Compare all five views](https://github.com/bayleafwalker/phasepaint/blob/main/present/stage/VIDEO.md),
+including what happened to the shortest pauses.
+
+### A light that can fail in a moving picture
+
+The sea is a terrible witness. I could stop the lantern altogether and still
+find changed pixels in every frame of the full painting. All I would have
+established is that the surf kept coming in.
+
+The lantern has a more useful test. Follow the brightest pane at ticks 72, 78,
+84 and 0, crossing the end of the eight-second cycle. The brightest spot should
+travel from left to right. At tick 48 the light has turned away. The three dark
+bars should stay put throughout.
+
+<PassingLight />
+
+The study above uses JavaScript to run just that part of
+[the original score](https://github.com/bayleafwalker/phasepaint/blob/7a3011aad12cfbae953035b54e2be78705fc9f61/scene.js).
+The full player also moves the clouds, foam and reflected sunlight. One complete
+loop of this scene takes 384 ticks. In a checkout, run `nix run .#review` to
+compare the native frames against a second renderer and inspect the six poses
+around the loop seam.
+
+### Can we get the clocks back from video?
 
 In a separate synthetic FFV1 study, the
 [compiler](https://github.com/bayleafwalker/phasepaint/blob/18b8672090b56354d2636ff60ecbe1dbd8ac346a/experiments/longform/README.md#recover-independent-rhythms-from-a-short-local-clip)
@@ -228,19 +323,19 @@ got twelve seconds (144 samples) of a sliding band, a blinking area and a
 changing light. It found periods of 13, 17 and 31 ticks without hints. The
 player matched seven withheld frames and four later computed poses. This was
 controlled periodic material, separate from the seven-clock lighthouse score
-above; it did not recover three of that scene's clocks. A slow fade first passed
+above. It did not recover three of that scene’s clocks. A slow fade first passed
 because neighbouring samples were similar. Requiring a folded template to
 explain at least 95% of the observed variation rejected it.
 
 We also
 [encoded the first 32 seconds of the light study](https://github.com/bayleafwalker/phasepaint/blob/18b8672090b56354d2636ff60ecbe1dbd8ac346a/experiments/longform/README.md#cost-of-identical-pixels)
-as lossless RGB H.264: 384 frames at twelve ticks per second. Across three fresh
-processes per method, the median process CPU time was 0.731 seconds for the
-painting and score and 2.095 seconds for software video decoding on one thread.
-Both wrote RGBA to a null device; the timings include loading, startup and
-output conversion. This compares the score with video of its first 32 seconds,
-not a short video played on repeat. It says nothing about hardware decoding,
-display or energy use.
+as lossless RGB H.264. That gave 384 frames at twelve ticks per second. Across
+three fresh processes per method, the median process CPU time was 0.731 seconds
+for the painting and score and 2.095 seconds for software video decoding on one
+thread. Both wrote RGBA to a null device. The timings include loading, startup
+and output conversion. This comparison covers the first 32 seconds. A shorter
+loop would be a different test. It says nothing about hardware decoding, display
+or energy use.
 
 [How long is a painting?](/notes/how-long-is-a-painting/) works through a
 harbour with three such clocks and the disappointing result of giving the
@@ -248,10 +343,18 @@ compiler a film of a waterfall.
 [Painting the forty-seventh minute](/notes/painting-the-forty-seventh-minute/)
 asks how an artist could place a single event among all those repetitions.
 
-## River hours
+### River hours
+
+<RiverControls />
 
 <phasepaint-river>
-  <img loading="lazy" src="/paintings/river-hours/first.png" width="320" height="180" alt="Five ribbons of white water spill over mossy rock beneath the trees." />
+  <img
+    loading="lazy"
+    src="/paintings/river-hours/first.png"
+    width="320"
+    height="180"
+    alt="Five ribbons of white water spill over mossy rock beneath the trees."
+  />
 </phasepaint-river>
 
 Watch the bright water near the middle. Choose **One current** to see how much
@@ -299,7 +402,7 @@ on a 0–255 scale. Compared with a separate 256-colour version of those frames,
 the error was 7.285. Once the currents diverge, comparing the picture with the
 camera at the same instant would penalise the intended change.
 
-### What should an image generator save?
+#### What should an image generator save?
 
 Imagine asking for an evening version of the waterfall. In this player the same
 water can take a different light. To give an artist that choice, a generator
@@ -322,7 +425,7 @@ of viewing needs no more footage than a minute. A short video on repeat shares
 that advantage. Here the reader can also change the relationship between the
 currents.
 
-### Would a short video be cheaper?
+#### Would a short video be cheaper?
 
 For one fixed loop, yes on file size. We took twelve seconds from the earlier
 941,236-byte edition, before correcting the joins, and encoded those same 144
@@ -340,26 +443,12 @@ Adapted from
 by leeroy LIFEOFVIDS under
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
-## A train through the windows
-
-In
-[The Night Mail](https://bayleafwalker.github.io/phasepaint/experiments/giga/),
-the first thing I lose at a distance is the passengers.
-[Ride with the train](https://bayleafwalker.github.io/phasepaint/experiments/giga/?tour=train)
-and watch for a raised cup. Then
-[look into the houses](https://bayleafwalker.github.io/phasepaint/experiments/giga/?tour=town)
-and see who is still awake.
-
-At full detail the scene spans 68,800 × 28,800 pixels. The browser draws one
-3,440 × 1,440 window at a time. At the widest view it samples one point in each
-twenty-by-twenty patch. That makes a passenger disappear cheaply.
-
-## Where Blood fits
+### Where Blood fits
 
 The [first experiment](/notes/blood-and-the-clock-that-could-stop/) put a small
 colour loop in WebAssembly and tested what happens when the viewer pauses or
 leaves. In the first three-job agent trial, Blood needed 3, 1 and 2 attempts to
-pass; Rust needed one per job. The compiler-guided retries fixed Blood type and
+pass. Rust needed one per job. The compiler-guided retries fixed Blood type and
 syntax mistakes, but no job tested repair of a forbidden host call. With
 examples for both languages, all six fresh submissions passed their code checks.
 One answer in each language arrived in a Markdown fence, which the harness

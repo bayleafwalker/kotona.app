@@ -1,9 +1,7 @@
 ---
 import { getCollection, getEntry, render } from "astro:content";
 
-import RiverControls from "../../components/RiverControls.astro";
 import PhasepaintFigure from "../../components/PhasepaintFigure.astro";
-import PassingLight from "../../components/PassingLight.astro";
 import ContentToc from "../../components/ContentToc.astro";
 import AtlasContext from "../../components/AtlasContext.astro";
 import ReferenceActions from "../../components/ReferenceActions.astro";
@@ -29,6 +27,8 @@ if (!entry || (import.meta.env.PROD && entry.data.draft)) {
 }
 
 const { Content, headings } = await render(entry);
+const phasepaint = entry.id === "phasepaint";
+const RecordContainer = phasepaint ? "details" : "div";
 const formattedPublishedDate = formatDate(entry.data.published);
 const formattedRevisedDate = formatDate(entry.data.lastRevised);
 const formattedVerifiedDate = formatDate(entry.data.lastVerified);
@@ -79,11 +79,17 @@ const relatedLinks = [
   ]}
 >
   <section class="content-shell project-shell">
-    <article class="content-panel project-panel">
+    <article class:list={["content-panel", "project-panel", { phasepaint }]}>
       <a class="content-back-link" href="/projects/">Back to projects</a>
 
       <header class="content-header">
-        <p class="eyebrow">Project / {entry.data.project}</p>
+        <p class="eyebrow">
+          {
+            phasepaint
+              ? "Interactive visual medium"
+              : `Project / ${entry.data.project}`
+          }
+        </p>
         <h1 class="content-title">{entry.data.title}</h1>
         <p class="content-summary">
           <AnnotatedText
@@ -93,38 +99,44 @@ const relatedLinks = [
           />
         </p>
 
-        <div class="entry-meta">
-          {entry.data.draft ? <span class="pill pill-muted">Draft</span> : null}
+        <RecordContainer class="project-record">
+          {phasepaint && <summary>Project details and source</summary>}
+          <div class="entry-meta">
+            {
+              entry.data.draft ? (
+                <span class="pill pill-muted">Draft</span>
+              ) : null
+            }
+            {
+              entry.data.status ? (
+                <span class="pill pill-accent">{entry.data.status}</span>
+              ) : null
+            }
+          </div>
+
+          <p class="content-context">
+            Published {formattedPublishedDate} / Revised {formattedRevisedDate} /
+            Checked{" "}
+            {formattedVerifiedDate}
+          </p>
+
+          <TagList tags={projectTags(entry.data)} />
+          <AtlasContext collection="projects" id={entry.id} />
+
           {
-            entry.data.status ? (
-              <span class="pill pill-accent">{entry.data.status}</span>
+            relatedLinks.length > 0 ? (
+              <ul class="link-row" aria-label="Related links">
+                {relatedLinks.map((link) => (
+                  <li>
+                    <a class="link-chip" href={link.href} rel="noreferrer">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             ) : null
           }
-        </div>
-
-        <p class="content-context">
-          Published {formattedPublishedDate} / Revised {formattedRevisedDate} / Checked{
-            " "
-          }
-          {formattedVerifiedDate}
-        </p>
-
-        <TagList tags={projectTags(entry.data)} />
-        <AtlasContext collection="projects" id={entry.id} />
-
-        {
-          relatedLinks.length > 0 ? (
-            <ul class="link-row" aria-label="Related links">
-              {relatedLinks.map((link) => (
-                <li>
-                  <a class="link-chip" href={link.href} rel="noreferrer">
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : null
-        }
+        </RecordContainer>
       </header>
 
       {
@@ -138,31 +150,36 @@ const relatedLinks = [
       }
 
       {
-        entry.id === "phasepaint" && (
+        phasepaint && (
           <>
             <div class="phasepaint-opener">
               <PhasepaintFigure work="ferry" />
-              <nav
-                class="painting-views"
-                aria-label="More ways to see Phasepaint"
-              >
-                <h2>One player, three views</h2>
-                <a href="/phasepaint/painting/">
-                  <strong>On a wall</strong>
-                  Leave the ferry running in full screen.
+              <nav class="painting-views" aria-label="Explore Phasepaint">
+                <a href="#experience">
+                  <strong>Experience</strong>A harbour, a train and a letter.
                 </a>
-                <a href="/notes/what-keeps-moving-when-the-slide-changes/#sorting-office">
-                  <strong>In a story</strong>
-                  Count the letters still waiting at sunset.
+                <a href="#create">
+                  <strong>Create</strong>
+                  Direct a scene and give a talk.
                 </a>
-                <a href="/phasepaint/#split">
-                  <strong>In a diagram</strong>
-                  Follow one letter to two different endings.
+                <a href="#embed">
+                  <strong>Embed</strong>
+                  Put a living diagram in an article.
+                </a>
+                <a href="#understand">
+                  <strong>Understand</strong>
+                  From a clock to a painted layer.
+                </a>
+                <a href="#research">
+                  <strong>Research</strong>
+                  What moves and what it costs.
                 </a>
               </nav>
             </div>
-            <PassingLight />
-            <RiverControls />
+            <ContentToc headings={headings} />
+            <div class="prose">
+              <Content />
+            </div>
           </>
         )
       }
@@ -230,11 +247,16 @@ const relatedLinks = [
         </ul>
       </section>
 
-      <ContentToc headings={headings} />
-
-      <div class="prose">
-        <Content />
-      </div>
+      {
+        !phasepaint && (
+          <>
+            <ContentToc headings={headings} />
+            <div class="prose">
+              <Content />
+            </div>
+          </>
+        )
+      }
 
       <ReferenceActions
         markdownUrl={`/projects/${entry.id}.md`}
@@ -260,33 +282,102 @@ const relatedLinks = [
 </BaseLayout>
 
 <style>
+  .phasepaint .content-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.6rem 1rem;
+    margin-bottom: 0.6rem;
+  }
+  .phasepaint .content-header > :is(.eyebrow, h1, .content-summary) {
+    grid-column: 1;
+    margin: 0;
+  }
+  .phasepaint .content-title {
+    font-size: clamp(3.2rem, 7.4vw, 6.2rem);
+    letter-spacing: -0.05em;
+  }
+  .phasepaint .content-summary {
+    font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+    line-height: 1.25;
+    max-width: none;
+  }
+  .phasepaint .project-record[open] {
+    grid-column: 1 / -1;
+  }
+  .phasepaint > :global(.toc-panel) {
+    max-height: calc(100svh - 8rem);
+    overflow-y: auto;
+  }
+  .phasepaint .project-record summary {
+    cursor: pointer;
+    color: var(--accent);
+    font: 500 0.8rem/1.5 var(--font-mono);
+  }
+  .phasepaint .prose :global(h2) {
+    font-size: clamp(2.5rem, 5vw, 3.8rem);
+    border-top: 1px solid var(--line-strong);
+    padding-top: 1.5rem;
+  }
   .painting-views {
     display: grid;
     margin-bottom: 2rem;
     align-content: center;
   }
-  .painting-views h2 {
-    margin: 0 0 0.65rem;
-    font: 500 1.65rem/1.1 var(--font-title);
-    letter-spacing: -0.025em;
-  }
   .painting-views a {
     display: grid;
-    gap: 0.45rem;
-    padding-block: 0.9rem;
+    gap: 0.2rem;
+    padding-block: 0.75rem;
     border-top: 1px solid var(--line-strong);
     color: var(--text);
     text-decoration: none;
-    font: 1.1rem/1.3 var(--font-body);
+    font: 1rem/1.3 var(--font-body);
   }
   .painting-views strong {
     color: var(--accent);
-    font: 600 0.8rem/1.35 var(--font-mono);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    display: flex;
+    justify-content: space-between;
+    font: 500 1.55rem/1.12 var(--font-title);
+    letter-spacing: -0.025em;
+  }
+  .painting-views strong::after {
+    content: "↓";
+    font: 1rem/1.4 var(--font-mono);
   }
   .painting-views a:hover strong {
     color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  @media (max-width: 960px) {
+    .phasepaint .content-back-link {
+      margin-bottom: 0.75rem;
+    }
+    .phasepaint .content-header {
+      padding-bottom: 1rem;
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+    }
+    .phasepaint .project-record {
+      margin-top: 0.5rem;
+    }
+    .phasepaint > :global(.toc-panel) {
+      display: none;
+    }
+    .painting-views a {
+      display: grid;
+      grid-template-columns: minmax(7rem, 0.8fr) 1.2fr;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+    .painting-views strong {
+      font-size: clamp(1.25rem, 4vw, 1.55rem);
+    }
+    .painting-views strong::after {
+      display: none;
+    }
   }
   @media (min-width: 961px) {
     .project-panel:has(> :global(.toc-panel)) > .phasepaint-opener {
