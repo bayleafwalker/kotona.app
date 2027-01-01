@@ -41,13 +41,9 @@ test("static asset headers match the non-CSP middleware policy", async () => {
     new URL("../public/_headers", import.meta.url),
     "utf8",
   );
-  const [global, painting, brush, rain, fire, talk] = source
-    .trimEnd()
-    .split("\n\n");
-  assert.equal(
-    source.trimEnd(),
-    [global, painting, brush, rain, fire, talk].join("\n\n"),
-  );
+  const blocks = source.trimEnd().split("\n\n");
+  assert.equal(blocks.length, 7);
+  const [global, painting, brush, rain, fire, talk, guide] = blocks;
   const [rule, ...lines] = global.split("\n");
   assert.deepEqual(painting.split("\n"), [
     "/paintings/river-hours/",
@@ -74,6 +70,11 @@ test("static asset headers match the non-CSP middleware policy", async () => {
     "  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
     "/phasepaint/assets/*",
     "  Cache-Control: public, max-age=31536000, immutable",
+  ]);
+  assert.deepEqual(guide.split("\n"), [
+    "/how-phasepaint-works/*",
+    painting.split("\n")[1],
+    "  Cache-Control: public, max-age=0, must-revalidate",
   ]);
   assert.equal(rule, "/*");
   const staticHeaders = new globalThis.Headers(
