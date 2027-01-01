@@ -317,12 +317,12 @@
   ],
   "poster": "assets/ferry-75002c5596aad446.png",
   "entry": {
-    "stage": "assets/stage-FFZL54BK.js",
+    "stage": "assets/stage-J2G54LYW.js",
     "painting": "assets/painting-N4W5C3MF.js",
     "figure": "assets/figure-M6HEAFWE.js",
-    "publish": "assets/part-Y2XJ7BLX.js",
-    "handout": "assets/part-GCHJDOCM.js",
-    "compose": "assets/part-ZOQSLQYK.js"
+    "publish": "assets/part-BXHU5SK3.js",
+    "handout": "assets/part-GOLIRDIX.js",
+    "compose": "assets/part-OXPKFXX6.js"
   },
   "files": {
     "assets/life-b5edf1ea6727109d.wasm": {
@@ -370,10 +370,10 @@
       "gzip": 1145,
       "sha256": "e1663d865d4135e7feac5221dfc2b2e506afe33a245a494a3ad784439259d0f4"
     },
-    "assets/stage-FFZL54BK.js": {
-      "bytes": 7720,
-      "gzip": 3634,
-      "sha256": "ac565882df793efd3e67d393c9c37c290dddde11cb8f4c8a67570b7d69123795"
+    "assets/stage-J2G54LYW.js": {
+      "bytes": 7737,
+      "gzip": 3644,
+      "sha256": "77efa093f98af7918a486b0ec75586b0490134675c9c9d18e6187d3a07a0226f"
     },
     "assets/painting-N4W5C3MF.js": {
       "bytes": 1114,
@@ -390,25 +390,25 @@
       "gzip": 428,
       "sha256": "a9c4c699f707fc04343179e5aacb4e272ef4fd8132702971523bfa1026ce8e5f"
     },
-    "assets/part-Y2XJ7BLX.js": {
+    "assets/part-BXHU5SK3.js": {
       "bytes": 133,
       "gzip": 130,
-      "sha256": "99b141077b8351c28bd2afbcecd6faf68ebc27b6896a2835020278af24054272"
+      "sha256": "df0a2fb8e8c0649185b0196eb2272599d57147b54681add017096876841c8d11"
     },
-    "assets/part-GCHJDOCM.js": {
-      "bytes": 1282,
-      "gzip": 730,
-      "sha256": "4ba32a9adcda3c7fc98ce493fbfe8c77304b0479a958332c070005e128365828"
+    "assets/part-GOLIRDIX.js": {
+      "bytes": 1414,
+      "gzip": 812,
+      "sha256": "dc0af13999b815bd0069abd007ea4b710feee3e5a290ec6bc7c6f17e25217c52"
     },
-    "assets/part-ZOQSLQYK.js": {
-      "bytes": 10236,
-      "gzip": 4775,
-      "sha256": "229ce8c83fc553b719a47a087ce06c4cd0c40cba1a7c1a7bcd1390f935d9a5f2"
+    "assets/part-OXPKFXX6.js": {
+      "bytes": 10255,
+      "gzip": 4791,
+      "sha256": "97ef1991088d7a0cb5146d1784641840a5c1bd56ba2db47895e0ddda34985545"
     },
-    "assets/part-YMZI2G3J.js": {
-      "bytes": 7707,
-      "gzip": 3620,
-      "sha256": "0ae8fa7c6b3a0869caf8677b7e7c52b32ce721714583d40f3d4f1e6d73f7ef6b"
+    "assets/part-7S4BMQUB.js": {
+      "bytes": 7751,
+      "gzip": 3633,
+      "sha256": "79c5c0291c74eac9988223087de60f1e5f6c7b00f6d063075420292599ef4058"
     },
     "assets/part-YJO3P3JT.js": {
       "bytes": 2648,
@@ -425,35 +425,35 @@
       "gzip": 2522,
       "sha256": "0d37e11f07f1b8f10881c7f90334ec98dd8635f2a3bc4c69ad2ca5d7bf6665d7"
     },
-    "assets/stage-7bb0ef2d893409ab.css": {
-      "bytes": 11756,
-      "gzip": 3760,
-      "sha256": "7bb0ef2d893409ab68fc081aa749809d5c44ace9f009d0146e36d503875b49e4"
+    "assets/stage-b6bc1ef963822e8d.css": {
+      "bytes": 11839,
+      "gzip": 3801,
+      "sha256": "b6bc1ef963822e8da7672a8b1e8c00c40c6fb734602f3fe494e51940240e3b9d"
     },
     "license.txt": {
       "bytes": 2135,
       "gzip": 677,
       "sha256": "0889c4f311fe80eae2adf63be3ee075bf8e54c3cc81d0c7c2aedd1eb1ec20a10"
     },
-    "assets/portable-f7fea39da873b881.txt": {
-      "bytes": 19023,
-      "gzip": 8414,
-      "sha256": "f7fea39da873b8817a7062fdc76b7ce0a8c7ca03e4e5ea203cf1a04b941b9b94"
+    "assets/portable-319e568206eb7c3b.txt": {
+      "bytes": 19172,
+      "gzip": 8505,
+      "sha256": "319e568206eb7c3b4597eeeaeb902d5fe2af4038ad65f338dad4dec4a90111ec"
     },
-    "assets/workshop-1b9ae649f867e71f.txt": {
-      "bytes": 38507,
-      "gzip": 16278,
-      "sha256": "1b9ae649f867e71f9aabebd84127893940b6c74ba22defd0988d83f2e8d1a8da"
+    "assets/workshop-1ba3e6284a154ee1.txt": {
+      "bytes": 38719,
+      "gzip": 16374,
+      "sha256": "1ba3e6284a154ee1f8df2c2613ec0520fd09a6d186cf6bd7e4fc2a56679b386f"
     },
     "index.html": {
-      "bytes": 13114,
-      "gzip": 4287,
-      "sha256": "1fcfed33f49d2f13b78a0d7d715dc210ce3d21aa3ed45cb27b890b82ade8c22b"
+      "bytes": 13290,
+      "gzip": 4305,
+      "sha256": "10542c8e9020ec7a643ff1a5afd3360f12117fd9d0fe29ef6beacf34c29f083b"
     },
     "painting/index.html": {
-      "bytes": 8174,
-      "gzip": 3002,
-      "sha256": "bf57e6ca45326ce604814af0eae2666841d1a90847e1b62f5313a02c0ea7ff51"
+      "bytes": 8328,
+      "gzip": 3018,
+      "sha256": "be3546965a768c085c95095687bfa53dcc8cf4faf57294c5a4e19cad73470a5b"
     }
   }
 }

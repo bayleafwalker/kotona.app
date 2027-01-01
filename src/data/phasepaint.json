@@ -1,6 +1,6 @@
 {
-  "revision": "c966c3f519019bae1ee80baccdfb0337c915d2ea",
-  "sha256": "ae12a0fc9e05e19859aab9af426a48977c68775b729a12161ddb1245fcf0799c",
+  "revision": "91b59151e034393b46784fa2d73382149e7c5a4f",
+  "sha256": "f4f7bdf0cd3b9ddfcedcfd44afe189846db1569151477675cb760c97fd9378a9",
   "worker": "assets/figure-M6HEAFWE.js",
   "engine": {
     "path": "assets/life-b5edf1ea6727109d.wasm",

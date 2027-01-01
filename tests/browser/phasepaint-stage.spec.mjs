@@ -55,6 +55,19 @@ for (const width of [320, 980, 1440]) {
         .locator('.prose a[href="https://github.com/bayleafwalker/rillpaint"]')
         .first(),
     ).toHaveText("Rillpaint");
+    const releases = "https://github.com/bayleafwalker/phasepaint/releases";
+    await expect(
+      page.getByRole("link", { name: /Download the talk and editor/ }),
+    ).toHaveAttribute(
+      "href",
+      releases + "/download/present-harbour-2027-01-01/Phasepaint-Present.zip",
+    );
+    await expect(
+      page.getByText("Harbour.phasepaint.json", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Drawing desk and laboratory" }),
+    ).toHaveAttribute("href", releases + "/tag/editions-2027-01-01");
     await page.locator(".project-record summary").click();
     await expect(page.locator(".project-record .link-row")).toBeVisible();
     expect(
