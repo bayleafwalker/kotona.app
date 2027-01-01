@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
+import { URL } from "node:url";
 import { gunzipSync } from "node:zlib";
 
 const root = new URL("../public/how-phasepaint-works/", import.meta.url);
