@@ -1,4 +1,4 @@
-/** The Phasepaint Stage view string encodes the ink and every track, in order. */
+/** A Phasepaint Present view encodes the ink and every track, in order. */
 export type ShowcaseView = {
   paused: boolean;
   ink: number;

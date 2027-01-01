@@ -1,33 +1,52 @@
 ---
 import edition from "../data/phasepaint.json";
+import evening from "../data/evening-post.json";
 
-type Props = { work: "ferry" | "station" };
+type Props = { work: "ferry" | "station" | "counter" };
 const { work } = Astro.props;
 const post = work === "station";
-const painting = edition.works.find((w) => w.id === work)!;
+const counter = work === "counter";
+const root = counter ? "/which-letter/" : "/phasepaint/";
+const painting = counter
+  ? {
+      ...evening.work,
+      poster: "/paintings/evening-post.png",
+      program: {
+        ...evening.work.program,
+        path: root + evening.work.program.path,
+      },
+    }
+  : edition.works.find((w) => w.id === work)!;
 const track = painting.tracks[0];
-const cue = post ? "post" : "ferry";
-const showcase = post ? "last-collection" : "last-ferry";
+const cue = counter ? "first" : post ? "post" : "ferry";
+const showcase = counter
+  ? "evening-post"
+  : post
+    ? "last-collection"
+    : "last-ferry";
 const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
 ---
 
 <phasepaint-figure
-  id={post ? "sorting-office" : "last-ferry"}
+  id={post ? "sorting-office" : showcase}
   data-worker={"/phasepaint/" + edition.worker}
   data-book={sheet}
   data-cue={cue}
+  data-talk={root}
   data-showcase={showcase}
 >
   <figure>
     <a
       class="picture"
-      href={"/phasepaint/#" + cue}
-      aria-label={post
-        ? "See the sorting rack on slide four"
-        : "Play the Phasepaint presentation"}
+      href={root + "#" + cue}
+      aria-label={counter
+        ? "Compare the first pickups in The evening post"
+        : post
+          ? "See the sorting rack on slide four"
+          : "Play the Phasepaint presentation"}
     >
       <img
-        src={"/phasepaint/" + painting.poster}
+        src={counter ? painting.poster : root + painting.poster}
         width={painting.width}
         height={painting.height}
         alt={painting.alt}
@@ -58,7 +77,22 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
         )
       }
       {
-        !post && (
+        counter && (
+          <>
+            <input
+              type="range"
+              min="0"
+              max={track.max}
+              step="1"
+              value={Number(evening.work.start.vector[0][0])}
+              aria-label="Upper belt position"
+            />
+            <span class="reading">Pick 1 of 8</span>
+          </>
+        )
+      }
+      {
+        work === "ferry" && (
           <button type="button" class="hold">
             Hold ferry
           </button>
@@ -70,8 +104,14 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
       <a class="gallery-link" href={"/showcases/#" + showcase}
         >View in Showcases</a
       >
-      <a class="visit" href={"/phasepaint/#" + cue}
-        >{post ? "Open this slide" : "Play the seven-slide talk"}
+      <a class="visit" href={root + "#" + cue}
+        >{
+          counter
+            ? "Open this view in the talk"
+            : post
+              ? "Open this slide"
+              : "Play the seven-slide talk"
+        }
         <span aria-hidden="true">→</span></a
       >
     </figcaption>
@@ -105,11 +145,14 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
       const book = JSON.parse(this.dataset.book!);
       const work = book.works[0];
       const track = work.tracks[0];
-      const viewFromGallery = parseShowcaseView(
-        new URLSearchParams(location.search).get("view"),
-        work.tracks,
-        Boolean(work.ink),
-      );
+      const counter = work.id === "counter";
+      const viewFromGallery =
+        !counter &&
+        parseShowcaseView(
+          new URLSearchParams(location.search).get("view"),
+          work.tracks,
+          Boolean(work.ink),
+        );
       if (viewFromGallery) {
         work.start = {
           vector: viewFromGallery.vector,
@@ -124,8 +167,8 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
       const stop = new AbortController();
       const options = { signal: stop.signal };
       let visible = false,
-        paused = still() || !!viewFromGallery?.paused,
-        running = true,
+        paused = still() || !!(viewFromGallery && viewFromGallery.paused),
+        running = !counter,
         busy = false,
         frame = 0;
       let command: { position?: number; play?: boolean } = {};
@@ -139,13 +182,27 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
       const updateLink = () => {
         if (!view) return;
         const state = (paused ? "p" : "") + view;
-        const url = "/phasepaint/#" + this.dataset.cue + "/" + state;
+        const url = this.dataset.talk + "#" + this.dataset.cue + "/" + state;
         for (const link of this.querySelectorAll<HTMLAnchorElement>(
           ".picture, .visit",
         ))
           link.href = url;
-        gallery.href =
-          "/showcases/?view=" + state + "#" + this.dataset.showcase;
+        if (!counter)
+          gallery.href =
+            "/showcases/?view=" + state + "#" + this.dataset.showcase;
+      };
+      const labelMotion = () => {
+        const playing = !paused && (!counter || running);
+        const replay =
+          counter && !running && slider?.valueAsNumber === track.max;
+        const label = playing ? "Pause" : replay ? "Replay" : "Play";
+        if (motion.textContent === label && motion.hasAttribute("aria-label"))
+          return;
+        motion.textContent = label;
+        motion.setAttribute(
+          "aria-label",
+          label + (counter ? " upper belt" : " painting"),
+        );
       };
       const fail = () => {
         worker?.terminate();
@@ -193,14 +250,18 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
             if (hold) hold.textContent = running ? "Hold ferry" : "Run ferry";
             if (slider && reading) {
               slider.value = data.sample;
-              const text =
-                (data.sample / track.rate).toFixed(1) +
-                " s · " +
-                track.values[data.sample] +
-                " waiting";
+              const text = counter
+                ? track.marks.findLast(
+                    ([at]: [number, string]) => at <= data.sample,
+                  )[1]
+                : (data.sample / track.rate).toFixed(1) +
+                  " s · " +
+                  track.values[data.sample] +
+                  " waiting";
               reading.textContent = text;
               slider.setAttribute("aria-valuetext", text);
             }
+            if (counter) labelMotion();
             if (start !== undefined && Number.isFinite(data.delay))
               timer = window.setTimeout(
                 draw,
@@ -219,11 +280,7 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
           visible && !paused && !document.hidden
             ? performance.now()
             : undefined;
-        motion.textContent = paused ? "Play" : "Pause";
-        motion.setAttribute(
-          "aria-label",
-          paused ? "Play painting" : "Pause painting",
-        );
+        labelMotion();
         frame++;
         updateLink();
         draw();
@@ -231,6 +288,14 @@ const sheet = JSON.stringify({ engine: edition.engine, works: [painting] });
       motion.addEventListener(
         "click",
         () => {
+          if (counter) {
+            // Both start held on the first pickup. A local play request
+            // runs the upper belt alone, including after an explicit seek.
+            command = { play: paused || !running };
+            paused = false;
+            sync();
+            return;
+          }
           if (paused && still()) {
             document.dispatchEvent(
               new CustomEvent("kotona-motion", { detail: "play" }),

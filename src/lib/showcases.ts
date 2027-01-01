@@ -73,6 +73,15 @@ const works: Showcase[] = [
     projectId: phasepaint,
   },
   {
+    id: "evening-post",
+    title: "Which letter went first?",
+    kind: "talk",
+    href: "/which-letter/",
+    summary: "Follow the orange letter. What did eight counters miss?",
+    poster: "/paintings/evening-post.png",
+    projectId: phasepaint,
+  },
+  {
     id: "last-crossing",
     title: "The Last Crossing",
     kind: "talk",
