@@ -8,6 +8,15 @@ The [edition record](../src/data/phasepaint.json) pins the public source commit
 and the SHA-256 digest of the upstream manifest. Each file in the directory is
 covered by that manifest or is the manifest itself.
 
+## What ships
+
+Phasepaint Present supplies the slides and clock inputs. Phasepaint Player opens
+a painting on its own. Both views and the article worker use the same Phaseblood
+module. It contains the Lifeblood timing and event functions as well as the
+program reader and renderer. The name `life-*.wasm` is part of the existing
+publication layout. See the
+[engine architecture](https://github.com/bayleafwalker/phasepaint/blob/main/ARCHITECTURE.md).
+
 ## Publish an update
 
 1. In a clean checkout of the intended **public** Phasepaint revision, install
@@ -27,7 +36,11 @@ covered by that manifest or is the manifest itself.
 4. Run `npm run format:write`, `npm run validate` and `npm run test:browser`.
    Confirm the inline queue reads 57 at 10 seconds, drops to 49 one step later
    and opens on the same image in both other views. Check the no-script poster
-   and transcript. The normal main-branch deployment publishes the tested site.
+   and transcript. On
+   [the held ferry](https://kotona.app/phasepaint/#clocks/0.288h.0.0), choose
+   **Inside the talk → Inspect this frame**. Check the first clock reads 288 /
+   1152 and the event list includes `east-turn`. The normal main-branch
+   deployment publishes the tested site.
 5. Compare the deployed `/phasepaint/edition.json` with the reviewed manifest.
    From that same upstream checkout run
    `node present/stage/check.mjs --url https://kotona.app/phasepaint/ --out /path/to/proofs`.

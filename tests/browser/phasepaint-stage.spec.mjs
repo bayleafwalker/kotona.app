@@ -123,6 +123,35 @@ test("direct links load one program, and visiting every slide reuses the same en
   await expect(page.locator("#handout article canvas")).toHaveCount(7);
 });
 
+test("the frame inspector follows the held ferry and the recorded queue", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(talk + "#clocks/0.288h.0.0");
+  const frame = page.locator(".snapshot");
+  const inspect = async () => {
+    await page.getByRole("button", { name: "Show slides" }).click();
+    await page.getByRole("button", { name: "Inside the talk" }).click();
+    await frame.locator("summary").click();
+  };
+  await expect(page.locator("canvas")).toBeVisible();
+  await inspect();
+  await expect(frame.locator("dd").first()).toHaveText("288 / 1152");
+  await expect(frame).toContainText("east-turn");
+  await expect(page.locator("#panelBody")).toContainText(
+    "Phaseblood · WebAssembly",
+  );
+  await page.keyboard.press("Escape");
+  await page.locator("#next").click();
+  await expect(page.locator('canvas[data-work="station"]')).toBeVisible();
+  await expect(page.locator(".reading")).toHaveText("10.0 s · 57 waiting");
+  await page.getByRole("slider").fill("101");
+  await inspect();
+  await expect(frame.locator("dd").first()).toHaveText("49 / 61");
+  await expect(frame).not.toContainText("east-turn");
+});
+
 test("a missing engine leaves the article readable and the static picture linked", async ({
   page,
 }) => {
