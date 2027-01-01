@@ -4,6 +4,7 @@ import trace from "../data/exhibits/decimal-iron-replay.json";
 
 type Props = {
   id:
+    | "porstua"
     | "three-clocks"
     | "decimal-iron-replay"
     | "spa-week"
@@ -13,6 +14,15 @@ type Props = {
 };
 const { id } = Astro.props;
 const recipes = {
+  porstua: {
+    note: "porstua-a-phone-for-the-kitchen",
+    mutation: "silence-clears",
+    expected:
+      "At 17:36 the receiver still shows the 17:16 closure with reception lost. Only the new message at 17:41 reopens the bridge.",
+    rejection:
+      "Treat the loss of reception as permission to erase the closure. The check must reject the missing bulletin at minute 36 with exit 1.",
+    browser: "porstua",
+  },
   "queue-study": {
     note: "what-keeps-moving-when-the-slide-changes",
     mutation: "skip-retries",

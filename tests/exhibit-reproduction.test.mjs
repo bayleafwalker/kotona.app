@@ -23,6 +23,12 @@ const run = (...args) =>
 
 for (const [id, mutation, result, failure] of [
   [
+    "porstua",
+    "silence-clears",
+    "minute 36: North bridge closed",
+    "minute 36: receiver state",
+  ],
+  [
     "queue-study",
     "skip-retries",
     "retries: 57 waiting, 1080 attempts, drained by 11.717 s",
