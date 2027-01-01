@@ -284,15 +284,36 @@ const description =
                 <h2>{heading}</h2>
               </header>
               <div>
-                {items.map(({ id, title, summary, href }) => (
-                  <a id={id} href={href}>
-                    <span>
-                      <strong>{title}</strong>
-                      {summary}
-                    </span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                ))}
+                {items.map(
+                  ({ id, title, summary, href, noteId, projectId }) => (
+                    <div class="showcase-destination">
+                      <a id={id} href={href}>
+                        <span>
+                          <strong>{title}</strong>
+                          {summary}
+                        </span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                      {noteId ? (
+                        <a
+                          class="showcase-related"
+                          href={"/notes/" + noteId + "/"}
+                        >
+                          Read the note →
+                        </a>
+                      ) : (
+                        projectId && (
+                          <a
+                            class="showcase-related"
+                            href={"/projects/" + projectId + "/"}
+                          >
+                            Project record →
+                          </a>
+                        )
+                      )}
+                    </div>
+                  ),
+                )}
               </div>
             </section>
           ),

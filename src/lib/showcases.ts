@@ -125,7 +125,8 @@ const works: Showcase[] = [
     title: "The Night Mail",
     kind: "tour",
     href: "https://bayleafwalker.github.io/phasepaint/experiments/giga/?tour=train",
-    summary: "Ride with the train, then step off and look into the houses.",
+    summary:
+      "Ride with the train, then step off and look into the houses. The tour needs WebGL2.",
     projectId: phasepaint,
     noteId: "who-pays-for-the-view-from-the-train",
   },

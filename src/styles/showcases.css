@@ -219,7 +219,22 @@
 .showcase-list a:last-child {
   padding-bottom: 0;
 }
-.showcase-list a + a {
+.showcase-destination + .showcase-destination {
+  margin-top: 1.15rem;
+  padding-top: 1.15rem;
+}
+.showcase-list .showcase-related {
+  display: inline-block;
+  padding: 0;
+  color: var(--accent);
+  font: var(--showcase-ui);
+  text-decoration: underline;
+}
+.showcase-destination > a:first-child {
+  padding-bottom: 0.5rem;
+}
+.showcase-destination + .showcase-destination,
+.showcase-list :not(.showcase-destination) > a + a {
   border-top: 1px solid var(--line);
 }
 .showcase-list strong {

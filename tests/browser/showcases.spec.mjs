@@ -33,6 +33,11 @@ test("filters preserve direct links, including every note-bound experiment", asy
   await expect(map.locator('a[href^="/map/#place-"]')).toHaveCount(6);
   await expect(map.locator('a[href="/map/"]')).toBeVisible();
   await expect(page.locator("#workshop")).toBeVisible();
+  await expect(page.locator("#night-mail")).toContainText("WebGL2");
+  await expect(page.locator("#night-mail + a")).toHaveAttribute(
+    "href",
+    "/notes/who-pays-for-the-view-from-the-train/",
+  );
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
