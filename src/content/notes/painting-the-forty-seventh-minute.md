@@ -88,7 +88,7 @@ In that first version the artist chooses how many turns each colour range makes
 in 32 seconds. The
 [export check](https://github.com/bayleafwalker/rillpaint/blob/e48f18c99f64a8c6bb0f67eadc8769409f74c2e1/UX.md)
 compares all 384 poses of the animated PNG with the painting exported for
-[Phasepaint](/projects/phasepaint/), the player. That covers one trip round the
+[Phasepaint Player](/projects/phasepaint/). That covers one trip round the
 clock.
 [Giving the water and the sky different periods](/notes/how-long-is-a-painting/)
 still leaves me with a small domestic scheduling problem upstairs.

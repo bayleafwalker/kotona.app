@@ -8,8 +8,8 @@ published: 2026-12-28
 lastRevised: 2027-01-01
 lastVerified: 2027-01-01
 revisionSummary: >-
-  A seven-slide talk uses the same Blood player for a moonlit ferry, a
-  lighthouse and a letter that reaches two different destinations.
+  Inspect a frame in the talk to see how Lifeblood selects poses and how
+  Phaseblood draws the result. The same player runs all three paintings.
 draft: false
 project: phasepaint
 kind: engineering
@@ -30,6 +30,7 @@ reference:
     - turning a short waterfall shot into an editable loop
     - playing a Rillpaint export in a browser
     - publishing an animated presentation with its own small player
+    - where Phaseblood and Lifeblood fit in Phasepaint
   establishes:
     - how to compare the native renderer with a reference player
     - which lantern samples distinguish a sweep from a frozen light
@@ -41,20 +42,20 @@ reference:
     - general video compression efficiency
 evidence:
   capability: >-
-    The browser and native Wayland player read the same painting file on a 1,720
-    × 720 grid. Both use Blood to choose the colours for each tick.
+    Phasepaint Player opens the same 1,720 × 720 painting in a browser and on
+    Wayland. Both versions use Phaseblood to choose the colours for each tick.
   proofLinks:
     - label: Open the seven-slide Phasepaint talk
       href: /phasepaint/
     - label: Inspect the source of the hosted edition
-      href: https://github.com/bayleafwalker/phasepaint/tree/e077ffdc238c5c982cfc8ab575257f6add61b0d9/present/stage
+      href: https://github.com/bayleafwalker/phasepaint/tree/489ae6f54d55cebc952cb8030d714cd895cb6cf1/present/stage
     - label: Watch Last Ferry on its own
       href: /phasepaint/painting/
     - label: Play The Passing Light with surf and clouds
       href: https://bayleafwalker.github.io/phasepaint/
     - label: Watch the painting with seven independent clocks
       href: https://bayleafwalker.github.io/phasepaint/web/?long&gpu
-    - label: Open a painting in the Blood player
+    - label: Open a painting in Phasepaint Player
       href: https://bayleafwalker.github.io/phasepaint/web/
     - label: Compare native, WebAssembly and WebGL2 playback
       href: https://github.com/bayleafwalker/phasepaint/tree/74fb563163b0b5a1eab1657831431bac869c1e57/web
@@ -80,24 +81,63 @@ evidence:
 takes a closer look at the cabin windows. Turn off the lights and look below the
 hull. The same change reaches the reflection.
 
-_Last Ferry_ travels in a 20,673-byte file. Lifeblood, the part of Phasepaint
-that picks poses and paints the layers, adds 11,970 bytes of WebAssembly. The
-captions, controls and browser code add to those figures. The next two works use
-the player you already have.
+Phasepaint is a family of tools for making and showing living paintings. To
+change the ferry's route, I'd edit its path in the
+[scene editor in Phasepaint Studio](https://github.com/bayleafwalker/phasepaint/tree/main/experiments/living/).
+To give the audience a closer look at the windows, I can crop the second slide
+in **Phasepaint Present**. Open [the painting on its own](/phasepaint/painting/)
+in **Phasepaint Player** and the whole boat is still there.
 
 On [slide four](/phasepaint/#post), one recording controls how many letters fill
 the sorting rack. Choose **Inside the talk → Make a copy**. Open **Queue
-recording**, try **One attempt** and add the result as the next slide. Step back
-and forth. Where did the 57 letters go?
+recording**, choose **Try one attempt** and add the result as the next slide.
+Step back and forth. Where did the 57 letters go?
 [What keeps moving when the slide changes?](/notes/what-keeps-moving-when-the-slide-changes/)
 lets you change the rules that produced those recordings.
 
-**Save project** keeps the editable slides. **Get offline editor** gives you the
-workshop in one file. Take both to another machine and choose **Open project**.
-You can print, edit and export without a connection.
+In Present, **Save project** keeps the editable slides in a `.phasepaint.json`
+file. **Get offline editor** gives you the editor and the paintings. Take both
+files to another machine and choose **Open project**. You can print, edit and
+export without a connection.
 
 The website download includes the player. Unzip it on a static host and send a
 link. The visitor needs a browser with WebAssembly and gzip decompression.
+
+## What holds the ferry still?
+
+The ferry takes eight seconds to make a round trip.
+[Here it is two seconds in](/phasepaint/#clocks/0.288h.0.0). I left the water
+and the wind running. If the talk opens paused, press **Resume**.
+
+Choose **Inside the talk → Inspect this frame**. On a phone, open the slide list
+first. Find the ferry, close the panel and open it again a second later. What
+changed?
+
+Present counts 144 ticks a second in this painting. Every time it asks for a
+picture it gives the engine the same position for the boat, 288 ticks out of
+1,152. After a second the water has gone through 144 of its 240 ticks and the
+wind through 144 of its 432. The boat is still a quarter of the way round.
+
+**Phaseblood** is the playback engine. Its timing core, **Lifeblood**, uses
+those exact fractions to choose a pose for each layer and check which events are
+active. At a quarter turn the boat has just entered the `east-turn` event.
+Phaseblood draws the layers in order. On
+[the previous slide](/phasepaint/#light), pause the whole scene. Inspect a
+frame, turn off the lights and inspect it again. The colours have changed while
+the clocks and events have stayed put. Both parts of the engine are written in
+**Blood**.
+
+_Last Ferry_ travels in a 20,673-byte file. The engine for this talk adds 11,970
+bytes of WebAssembly. The browser fetches it once for all three paintings. The
+captions, controls and browser code add to those figures.
+
+The
+[Phasepaint SDK](https://github.com/bayleafwalker/phasepaint/blob/main/ARCHITECTURE.md)
+gives another application the same choice of clocks. A music player could take
+the position of the boat from the playhead and let the water run while I pause
+the song. I tried
+[embedding a painting in two lines of HTML](/notes/who-pays-for-the-view-from-the-train/#two-tags-and-a-directory-of-files)
+with a local build.
 
 ## Two living paintings in 4K
 
@@ -130,22 +170,23 @@ around the loop seam.
 
 ## Bring another painting
 
-In [Rillpaint](https://github.com/bayleafwalker/rillpaint), open the example
-_Evening Sound_. In version 0.2.0 each active track has a strip of colour on the
-timeline. Click the dot beside a track to mute it. Click a colour to jump to
-that moment. The editor can hold a sequence up to 72 hours long.
+In [Rillpaint](https://github.com/bayleafwalker/rillpaint), a separate pixel
+painting editor for Wayland, open the example _Evening Sound_. In version 0.2.0
+each active track has a strip of colour on the timeline. Click the dot beside a
+track to mute it. Click a colour to jump to that moment. The editor can hold a
+sequence up to 72 hours long.
 
 To share the painting, choose **QFP**. The player gets the full cycles even if
 you marked a shorter interval. To send just that interval, use **Loop** for an
-animated PNG of up to 30 minutes. Keep the editable project too.
+animated PNG of up to 30 minutes. Keep the `.rill` project to resume editing.
 [Ten editing trials](https://github.com/bayleafwalker/rillpaint/blob/ed10d602702c17551875690622290f2b384f5fad/UX.md#ten-production-iterations)
 cover the timeline, crash recovery and importing indexed LBM pictures. The
 pressure test used simulated pen strokes.
 
-In the [browser player](https://bayleafwalker.github.io/phasepaint/web/), choose
-**Open QFP** and select the compressed file. The CPU runs the Blood renderer
-compiled to WebAssembly. On compatible paintings you can switch to WebGL2. Blood
-still works out the colours, and the GPU puts them in place.
+In [Phasepaint Player](https://bayleafwalker.github.io/phasepaint/web/), choose
+**Open QFP** and select the compressed file. The CPU runs the Phaseblood
+renderer compiled to WebAssembly. On compatible paintings you can switch to
+WebGL2. The engine still works out the colours, and the GPU puts them in place.
 
 The time beside the picture measures how long the browser spends submitting the
 work. The GPU can carry on after that call returns. The

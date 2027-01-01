@@ -56,10 +56,9 @@ I've looked in that window.
 That's a slightly unreasonable thing to ask of a film of a train. I think it's
 quite a reasonable thing to ask of a painting I just downloaded.
 
-[Phasepaint](/projects/phasepaint/) is a player for pictures in which an artist
-can give different parts of the picture their own timing. I started wondering
-what it cost me to put one of these on a web page. The first answer was a little
-disappointing.
+[Phasepaint](/projects/phasepaint/) lets an artist give different parts of a
+picture their own timing. I started wondering what it cost me to put one of
+these on a web page. The first answer was a little disappointing.
 
 ## The smaller waterfall
 

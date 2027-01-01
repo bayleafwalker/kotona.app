@@ -1,6 +1,6 @@
 {
-  "revision": "e077ffdc238c5c982cfc8ab575257f6add61b0d9",
-  "sha256": "8947c4fd02aae1f87795f3678486d95650b5766a89d19b5629ac30b49911f433",
+  "revision": "489ae6f54d55cebc952cb8030d714cd895cb6cf1",
+  "sha256": "c673827cb0d155c77945a624c2a7b95bffcc12d65dfc90e1c813c85c0005d853",
   "worker": "assets/figure-M2W25CAP.js",
   "engine": {
     "path": "assets/life-b5edf1ea6727109d.wasm",
