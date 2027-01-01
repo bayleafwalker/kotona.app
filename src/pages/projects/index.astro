@@ -1,7 +1,6 @@
 ---
 import { getCollection } from "astro:content";
 import ProjectRoutes from "../../components/ProjectRoutes.astro";
-import WorkshopVignettes from "../../components/WorkshopVignettes.astro";
 import { projectName, projectGuide } from "../../components/project-guide";
 import { knowledgeClusters } from "../../data/knowledge-clusters";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -13,7 +12,7 @@ import {
 } from "../../lib/content";
 import { buildKnowledgeGraph } from "../../lib/knowledge-map";
 import { getShowcases } from "../../lib/showcases";
-import { places } from "../../lib/workshop-map";
+import { topics } from "../../lib/topic-map";
 
 const [projects, notes] = await Promise.all([
   getCollection("projects"),
@@ -49,19 +48,17 @@ const sections = [
   description="What each project does, when I checked it and where to try it or inspect the evidence."
 >
   <section class="page-intro projects-intro">
-    <p class="eyebrow">Workshop</p>
     <h1 class="page-title">Projects</h1>
     <p class="page-copy">
       I keep a dated record of what I could check for each project. Open one to
       see the evidence, its limits and what I’d test next.
     </p>
     <a class="to-map" href="/map/"
-      >Map of the workshop <span aria-hidden="true">→</span></a
+      >Topic map <span aria-hidden="true">→</span></a
     >
   </section>
 
   <div class="page-section project-index">
-    <WorkshopVignettes />
     <nav aria-label="Sort projects" class="sort">
       <span>Sort by</span>
       <a href="/projects/" aria-current={!byName ? "page" : undefined}
@@ -82,7 +79,7 @@ const sections = [
             const { id, data } = entry;
             const name = projectName(entry);
             const cluster = graph.nodes.find((node) => node.id === id)?.cluster;
-            const island = places.find((place) => place.cluster === cluster);
+            const topic = topics.find((item) => item.cluster === cluster);
             const count = publishedNotes.filter((note) =>
               note.data.projects.some((ref) => ref.id === id),
             ).length;
@@ -90,24 +87,6 @@ const sections = [
               sections.length > 1 || title === "Drafts" ? "h3" : "h2";
             return (
               <article id={id} class="project-row">
-                {island && (
-                  <a
-                    class="island"
-                    href={`/map/#place-${island.id}`}
-                    aria-label={`Find ${name} at the ${island.name} on the map`}
-                  >
-                    <svg aria-hidden="true" viewBox="0 0 200 122">
-                      <use href={`#wk-${island.id}`} />
-                      <path
-                        class="glint"
-                        d="M66 107h10m10 3h31m-24 4h16m-11 3h6m29-10h3"
-                        stroke="#ffd681"
-                        stroke-width="2"
-                      />
-                    </svg>
-                    <span>{island.name} ↗</span>
-                  </a>
-                )}
                 <Heading>
                   <a href={`/projects/${id}/`}>
                     {name} <span aria-hidden="true">→</span>
@@ -118,6 +97,11 @@ const sections = [
                     Checked {formatDate(data.lastVerified)}
                   </time>
                   <p>{data.status}</p>
+                  {topic && (
+                    <a class="topic-link" href={`/map/#topic-${topic.cluster}`}>
+                      {topic.label} <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
                 </div>
                 <div class="scope">
                   <p>{projectGuide(entry).scope}</p>
@@ -147,11 +131,6 @@ const sections = [
   .projects-intro :is(h1, p) {
     grid-column: 1;
   }
-  .projects-intro .eyebrow {
-    border: 0;
-    padding: 0;
-    margin: 0 0 0.85rem;
-  }
   .projects-intro .page-copy {
     margin: 0.85rem 0 0;
     text-wrap: pretty;
@@ -162,9 +141,6 @@ const sections = [
   }
   .project-index {
     margin-top: 1.55rem;
-  }
-  .project-index :global(.wk-sprites) {
-    position: absolute;
   }
   .project-index h2.eyebrow {
     margin-top: 2rem;
@@ -200,11 +176,7 @@ const sections = [
   }
   .project-row {
     display: grid;
-    grid-template-columns: clamp(7.5rem, 15vw, 12rem) minmax(0, 1fr) clamp(
-        14rem,
-        22vw,
-        18rem
-      );
+    grid-template-columns: minmax(0, 1fr) clamp(14rem, 22vw, 18rem);
     gap: 0.5rem clamp(1.25rem, 3vw, 3rem);
     align-items: start;
     padding-block: 1.85rem;
@@ -212,7 +184,7 @@ const sections = [
     scroll-margin-top: 6rem;
   }
   .project-row :is(h2, h3) {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 1;
     margin: 0;
     font: 460 clamp(1.85rem, 2.7vw, 2.55rem)/1.08 var(--font-title);
@@ -229,13 +201,14 @@ const sections = [
     margin: 0;
   }
   .scope {
-    grid-column: 2;
+    max-width: 62ch;
+    grid-column: 1;
     grid-row: 2;
     font: 400 1.15rem/1.45 var(--font-body);
     text-wrap: pretty;
   }
   .state {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 1/3;
     min-width: 0;
     font: 450 0.96rem/1.5 var(--font-display);
@@ -248,56 +221,22 @@ const sections = [
   .state p {
     margin-top: 0.4rem;
   }
-  .island {
-    grid-column: 1;
-    grid-row: 1/3;
-    display: grid;
-    align-self: center;
-    justify-items: center;
-    gap: 0.3rem;
-    font: 500 0.78rem/1.35 var(--font-mono);
-    color: var(--muted);
-    text-decoration: none;
+  .topic-link {
+    display: inline-block;
+    margin-top: 0.7rem;
+    color: var(--text);
+    font-size: 0.88rem;
   }
-  .island svg {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .island:hover span,
-  .island:focus-visible span {
+  .topic-link span {
     color: var(--accent);
-    text-decoration: underline;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html[data-motion="play"]) .island svg {
-      transition: transform 240ms ease-out;
-    }
-    :global(html[data-motion="play"]) .island:is(:hover, :focus-visible) svg {
-      transform: translateY(-0.28rem);
-    }
-    :global(html[data-motion="play"]) .project-row:focus-within .glint,
-    :global(html[data-motion="play"]) .project-row:hover .glint {
-      animation: project-reflection 1.35s ease-in-out alternate 2;
-    }
-  }
-  @keyframes project-reflection {
-    from {
-      transform: translateX(-4px);
-      opacity: 0.2;
-    }
-    to {
-      transform: translateX(6px);
-      opacity: 1;
-    }
   }
   @media (max-width: 900px) {
     .project-row {
-      grid-template-columns: clamp(6rem, 20vw, 10rem) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.6rem 1.4rem;
     }
     .state {
-      grid-column: 2;
+      grid-column: 1;
       grid-row: 3;
       display: flex;
       flex-wrap: wrap;
@@ -305,12 +244,9 @@ const sections = [
       align-items: baseline;
       font-size: 0.86rem;
     }
-    .state p {
+    .state p,
+    .topic-link {
       margin: 0;
-    }
-    .island {
-      grid-row: 1/4;
-      align-self: start;
     }
     .projects-intro {
       display: block;
@@ -325,7 +261,7 @@ const sections = [
       padding-top: 2rem;
     }
     .project-row {
-      grid-template-columns: minmax(0, 1fr) 5.2rem;
+      grid-template-columns: minmax(0, 1fr);
       align-items: center;
       gap: 0.65rem 0.6rem;
       padding-block: 1.25rem;
@@ -333,12 +269,6 @@ const sections = [
     .project-row :is(h2, h3) {
       grid-column: 1;
       font-size: clamp(1.6rem, 7.2vw, 2rem);
-    }
-    .island {
-      grid-column: 2;
-      grid-row: 1;
-      gap: 0.1rem;
-      font-size: 0.67rem;
     }
     .scope,
     .state {

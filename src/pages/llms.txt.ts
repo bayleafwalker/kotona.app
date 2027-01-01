@@ -46,7 +46,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Explore](${new URL("/explore/", baseUrl)})`,
     `- [Showcases](${new URL("/showcases/", baseUrl)})`,
     `- [Guided workshop tour](${new URL("/workshop/", baseUrl)})`,
-    `- [Workshop map](${new URL("/map/", baseUrl)})`,
+    `- [Topic map](${new URL("/map/", baseUrl)})`,
     `- [Systems atlas](${new URL("/map/#systems", baseUrl)})`,
     `- [Systems atlas data](${new URL("/atlas.json", baseUrl)})`,
     `- [Knowledge graph data](${new URL("/knowledge.json", baseUrl)})`,

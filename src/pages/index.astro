@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 
 import HomeEntry from "../components/HomeEntry.astro";
-import WorkshopLake from "../components/WorkshopLake.astro";
+import TopicDiagram from "../components/TopicDiagram.astro";
 import LakeScene from "../components/LakeScene.astro";
 import { getShowcases } from "../lib/showcases";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -171,18 +171,18 @@ const projectRecords = sortByLastVerifiedAndTitle(getPublishedEntries(projects))
       </div>
     </section>
 
-    <section class="home-section home-islands" aria-labelledby="map-heading">
+    <section class="home-section home-topics" aria-labelledby="map-heading">
       <div class="home-section-heading">
-        <h2 id="map-heading">Map of the workshop</h2>
+        <h2 id="map-heading">Topic map</h2>
         <a href="/map/">Full map <span aria-hidden="true">→</span></a>
       </div>
       <p class="home-section-copy">
-        Pick an island to see what’s there, or <a
+        Browse the collection by topic, or <a
           href="/workshop/"
           aria-label="Open workshop">take the guided tour</a
         >.
       </p>
-      <WorkshopLake />
+      <TopicDiagram />
     </section>
 
     {

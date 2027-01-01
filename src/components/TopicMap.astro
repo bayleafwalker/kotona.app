@@ -1,31 +1,47 @@
 ---
+import type { KnowledgeGraph } from "../lib/knowledge-map";
+import type { getShowcases } from "../lib/showcases";
+import type { SystemsAtlas } from "../lib/systems-atlas";
 import { humanizeLabel } from "../lib/content-labels.js";
-import { workshopIslands, type WorkshopMapData } from "../lib/workshop-map";
-import WorkshopLake from "./WorkshopLake.astro";
+import { groupByTopic } from "../lib/topic-map";
+import TopicDiagram from "./TopicDiagram.astro";
 
-type Props = WorkshopMapData;
-const islands = workshopIslands(Astro.props);
+type Props = {
+  graph: KnowledgeGraph;
+  showcases: ReturnType<typeof getShowcases>;
+  atlas: SystemsAtlas;
+};
+const { graph, showcases, atlas } = Astro.props;
+const topics = groupByTopic(graph, showcases).map((topic) => {
+  const sources = new Set(
+    [...topic.notes, ...topic.projects].map((work) => work.id),
+  );
+  const systems = atlas.nodes.filter(
+    (node) =>
+      node.lifecycle !== "retired" &&
+      node.sources.some((source) => sources.has(source.id)),
+  );
+  return { ...topic, systems };
+});
 ---
 
 <div id="workshop-map">
-  <WorkshopLake islands={islands} />
+  <TopicDiagram topics={topics} />
   <div class="wk-guides">
     {
-      islands.map((island) => (
+      topics.map((topic) => (
         <section
-          id={`place-${island.id}`}
-          aria-labelledby={`title-${island.id}`}
+          id={`topic-${topic.cluster}`}
+          aria-labelledby={`title-${topic.cluster}`}
           tabindex="-1"
-          data-guide={island.id}
+          data-guide={topic.cluster}
         >
+          <span id={topic.legacy} class="legacy-target" aria-hidden="true" />
           <header>
-            <div>
-              <p class="eyebrow">{island.topic}</p>
-              <h2 id={`title-${island.id}`}>{island.name}</h2>
-            </div>
-            <a href="#workshop-map">Islands ↑</a>
+            <h2 id={`title-${topic.cluster}`}>{topic.label}</h2>
+            <a href="#topics">All topics ↑</a>
           </header>
-          {island.showcases.slice(0, 1).map((show) => (
+          {topic.showcases.slice(0, 1).map((show) => (
             <a class="wk-feature" data-showcase={show.id} href={show.href}>
               {show.poster && (
                 <img
@@ -57,11 +73,11 @@ const islands = workshopIslands(Astro.props);
               </span>
             </a>
           ))}
-          {island.showcases.length > 1 && (
+          {topic.showcases.length > 1 && (
             <details>
-              <summary>More showcases ({island.showcases.length - 1})</summary>
+              <summary>More showcases ({topic.showcases.length - 1})</summary>
               <ul>
-                {island.showcases.slice(1).map((show) => (
+                {topic.showcases.slice(1).map((show) => (
                   <li>
                     <a href={show.href} data-showcase={show.id}>
                       {show.title}
@@ -72,11 +88,11 @@ const islands = workshopIslands(Astro.props);
               </ul>
             </details>
           )}
-          {island.projects.length > 0 && (
+          {topic.projects.length > 0 && (
             <div class="wk-links">
-              <h3>{island.projects.length === 1 ? "Project" : "Projects"}</h3>
+              <h3>{topic.projects.length === 1 ? "Project" : "Projects"}</h3>
               <ul>
-                {island.projects.map((project) => (
+                {topic.projects.map((project) => (
                   <li>
                     <a href={project.href} data-work={project.id}>
                       {project.title}
@@ -86,11 +102,11 @@ const islands = workshopIslands(Astro.props);
               </ul>
             </div>
           )}
-          {island.notes.length > 0 && (
+          {topic.notes.length > 0 && (
             <div class="wk-links">
               <h3>Notes</h3>
               <ul>
-                {island.notes.slice(0, 2).map((note) => (
+                {topic.notes.slice(0, 2).map((note) => (
                   <li>
                     <a href={note.href} data-work={note.id}>
                       {note.title}
@@ -100,11 +116,11 @@ const islands = workshopIslands(Astro.props);
               </ul>
             </div>
           )}
-          {island.notes.length > 2 && (
+          {topic.notes.length > 2 && (
             <details>
-              <summary>More notes ({island.notes.length - 2})</summary>
+              <summary>More notes ({topic.notes.length - 2})</summary>
               <ul>
-                {island.notes.slice(2).map((note) => (
+                {topic.notes.slice(2).map((note) => (
                   <li>
                     <a href={note.href} data-work={note.id}>
                       {note.title}
@@ -114,11 +130,11 @@ const islands = workshopIslands(Astro.props);
               </ul>
             </details>
           )}
-          {island.history.length > 0 && (
+          {topic.history.length > 0 && (
             <details data-work-history>
-              <summary>Earlier work ({island.history.length})</summary>
+              <summary>Earlier work ({topic.history.length})</summary>
               <ul>
-                {island.history.map((item) => (
+                {topic.history.map((item) => (
                   <li>
                     <a href={item.href} data-work={item.id}>
                       {item.title}
@@ -129,13 +145,16 @@ const islands = workshopIslands(Astro.props);
               </ul>
             </details>
           )}
-          {island.routes.length > 0 && (
+          {topic.related.length > 0 && (
             <details>
-              <summary>Crossings to other islands</summary>
-              <ul class="wk-crossings">
-                {island.routes.map((route) => (
+              <summary>Related topics</summary>
+              <ul class="wk-related">
+                {topic.related.map((route) => (
                   <li>
-                    <a href={`#place-${route.id}`}>{route.name} →</a>
+                    <a href={`#topic-${route.cluster}`}>{route.label} →</a>{" "}
+                    <span>
+                      {route.count} {route.count === 1 ? "link" : "links"}
+                    </span>
                     <p>
                       <a href={route.from.href}>{route.from.title}</a>
                       {" and "}
@@ -146,11 +165,11 @@ const islands = workshopIslands(Astro.props);
               </ul>
             </details>
           )}
-          {island.systems.length > 0 && (
+          {topic.systems.length > 0 && (
             <details>
-              <summary>In the systems atlas ({island.systems.length})</summary>
+              <summary>In the systems atlas ({topic.systems.length})</summary>
               <ul>
-                {island.systems.map((system) => (
+                {topic.systems.map((system) => (
                   <li>
                     <a href={`#node-${system.id}`}>{system.title}</a>
                     <span>
@@ -170,34 +189,35 @@ const islands = workshopIslands(Astro.props);
 </div>
 
 <script>
-  const workshop = document.getElementById("workshop-map");
-  if (workshop) {
+  const map = document.getElementById("workshop-map");
+  if (map) {
     const guides = Array.from(
-      workshop.querySelectorAll<HTMLElement>("[data-guide]"),
+      map.querySelectorAll<HTMLElement>("[data-guide]"),
     );
-    const islands =
-      workshop.querySelectorAll<HTMLAnchorElement>("[data-island]");
-    const routes = workshop.querySelectorAll<SVGGElement>("[data-crossings]");
+    const links = map.querySelectorAll<HTMLAnchorElement>("[data-topic]");
+    const edges = map.querySelectorAll<SVGLineElement>("[data-pair]");
 
     function select(guide: HTMLElement) {
       for (const panel of guides) panel.hidden = panel !== guide;
-      for (const link of islands) {
-        if (link.dataset.island === guide.dataset.guide)
+      for (const link of links) {
+        if (link.dataset.topic === guide.dataset.guide)
           link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       }
-      for (const group of routes)
-        group.dataset.active = String(
-          group.dataset.crossings === guide.dataset.guide,
+      for (const edge of edges)
+        edge.dataset.active = String(
+          edge.dataset.pair!.split(" ").includes(guide.dataset.guide!),
         );
     }
 
-    // Ordinary fragment links work across documents, without JS, and with
-    // browser history. Reveal a destination before the browser scrolls to it.
-    const fromHash = () =>
-      guides.find((guide) => "#" + guide.id === location.hash);
-    select(fromHash() ?? guides[0]);
-    workshop.addEventListener("click", (event) => {
+    // Both current and legacy fragments resolve to static HTML without JS.
+    function resolve(hash: string) {
+      return document
+        .getElementById(hash.slice(1))
+        ?.closest<HTMLElement>("[data-guide]");
+    }
+    select(resolve(location.hash) ?? guides[0]);
+    map.addEventListener("click", (event) => {
       if (
         !(event.target instanceof Element) ||
         event.ctrlKey ||
@@ -208,11 +228,12 @@ const islands = workshopIslands(Astro.props);
       )
         return;
       const link = event.target.closest<HTMLAnchorElement>("a");
-      const guide = guides.find((item) => "#" + item.id === link?.hash);
+      if (!link || !link.getAttribute("href")?.startsWith("#topic-")) return;
+      const guide = resolve(link.hash);
       if (guide) select(guide);
     });
     window.addEventListener("hashchange", () => {
-      const guide = fromHash();
+      const guide = resolve(location.hash);
       if (guide?.hidden) {
         select(guide);
         guide.focus({ preventScroll: true });
