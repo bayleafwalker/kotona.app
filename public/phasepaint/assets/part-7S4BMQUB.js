@@ -34,14 +34,14 @@ ${i}
   ${t?"":`<section class="story" aria-labelledby="heading">
     <div aria-live="polite" aria-atomic="true">
       <p class="chapter" id="chapter"></p>
-      <h1 id="heading">${g(e.slides[0].title)}</h1>
-      <p class="body" id="body">${g(e.slides[0].body)}</p>
+      <h1 id="heading" dir="auto">${g(e.slides[0].title)}</h1>
+      <p class="body" id="body" dir="auto">${g(e.slides[0].body)}</p>
     </div>
     <div id="actions"></div>
   </section>`}
   <p id="fail" role="alert" hidden>The painting couldn’t open. Check the connection or try a browser with WebAssembly and gzip support. <button id="retry">Try again</button></p>
   <noscript><p>Turn on JavaScript to play the paintings. The slide text is available below.</p>
-    ${e.slides.map(o=>"<h2>"+g(o.title)+"</h2><p>"+g(o.body)+"</p>").join("")}</noscript>
+    ${e.slides.map(o=>'<h2 dir="auto">'+g(o.title)+'</h2><p dir="auto">'+g(o.body)+"</p>").join("")}</noscript>
 </main>
 ${t?"":`<nav aria-label="Slide navigation">
   <button id="prev" title="Previous slide (left arrow)" aria-label="Previous slide">${U}</button>

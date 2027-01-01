@@ -17,6 +17,26 @@ program reader and renderer. The name `life-*.wasm` is part of the existing
 publication layout. See the
 [engine architecture](https://github.com/bayleafwalker/phasepaint/blob/main/ARCHITECTURE.md).
 
+The [windmill guide](https://kotona.app/how-phasepaint-works/) and the river
+painting each travel with their own copy of this module. The
+[edition test](../tests/phasepaint-edition.test.mjs) compares the bytes. The
+copies have distinct URLs, so a warm cache for one folder does not give the
+other a free download.
+
+The ferry talk plays here without contacting GitHub. The
+[downloadable kit](https://github.com/bayleafwalker/phasepaint/releases/tag/present-harbour-2027-01-01)
+adds a self-contained editor, three projects and an eight-file website. The
+[original editions](https://github.com/bayleafwalker/phasepaint/releases/tag/editions-2027-01-01)
+include the separate SVG drawing exercise and lab.
+
+When updating the download, check the ZIP against its release checksum. Open the
+extracted editor offline and compare slides four and five of
+`Compare-attempts.phasepaint.json`. At ten seconds expect 57 letters and then
+zero. Open `Harbour.phasepaint.json` and check the last two sheets of the
+handout side by side. They show 57 and 49 letters at the same scale. The
+controls and account-free download are exercised separately from loading the
+hosted talk.
+
 ## Publish an update
 
 1. In a clean checkout of the intended **public** Phasepaint revision, install

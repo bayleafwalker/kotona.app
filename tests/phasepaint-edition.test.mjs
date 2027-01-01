@@ -11,9 +11,14 @@ import { inspect, metadata } from "../scripts/phasepaint-edition.mjs";
 const pin = JSON.parse(await readFile(metadata));
 const root = new URL("../public/phasepaint/", import.meta.url);
 
-test("the slides and both embedded paintings use the reviewed public edition", async () => {
+test("the windmill guide, ferry talk and embedded paintings share the reviewed engine", async () => {
   assert.deepEqual(await inspect(pin.revision), pin);
   const bytes = await readFile(new URL(pin.engine.path, root));
+  assert.deepEqual(
+    bytes,
+    await readFile(new URL("../how-phasepaint-works/life.wasm", root)),
+    "The windmill guide should carry the same engine as the ferry",
+  );
   assert.deepEqual(
     bytes,
     await readFile(
