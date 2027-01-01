@@ -579,6 +579,7 @@ build evidence.
 adjacent model for a decision: it records the subject, verifier, policy, and
 verification result, with fields for policy and evidence digests. That supplies
 a reusable verification record, not a standard definition of agent acceptance.
+
 The [kagent 1.1 release][kagent-1-1] documents crash recovery. Its [operating
 guide][kagent-recovery] says recovery restores the last durable Actor snapshot
 and marks the interrupted turn failed. If the Actor is missing or was replaced,
