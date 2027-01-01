@@ -47,16 +47,16 @@
       "sha256": "11054479766877fd4a1c44638f94286a163d5df9fc592e189b89c8e8c1f45444"
     },
     "deck.js": {
-      "length": 21260,
-      "sha256": "73738620f62932f10436bf5787fe4955558d1757c666d05190a0711d16b2b8e1"
+      "length": 22466,
+      "sha256": "852117f6f8a5d944c163eef0a5afbbca1313e739d857aa99a9f76c81a23ca6bd"
     },
     "deck.css": {
-      "length": 8679,
-      "sha256": "415780caf89559cc645001e6bd5bd103f3fc8052eea8f33f02034a957acdb388"
+      "length": 10308,
+      "sha256": "a6fce2772c5dec207cd6910b0c61f667d03307725a40686ca5b7d9ffdd540fb6"
     },
     "index.html": {
-      "length": 15206,
-      "sha256": "df12609a1c35721905691c735d045916a737822f7adb8c753a97dc91eddc7826"
+      "length": 15396,
+      "sha256": "cf99e8bde0477475c3cd0163dd21056bfad5d26af52d597b7dca92f513339872"
     }
   }
 }

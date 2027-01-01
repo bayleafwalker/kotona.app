@@ -136,6 +136,7 @@ const slides=book.slides, total=slides.length
 const hidden=()=>document.hidden||$('index').open||$('detail').open||lost
 let engine, scene, cue=0, requested=0, loading=true, version=0, nextProgram=null
 let paused=motion.matches, stay=motion.matches, lost=false, panel=false
+let triedSails=false
 let shown=null
 let tracks=[],elapsed=0,stamp=performance.now(),timer=0,frame=0,lastPose=''
 const markers=[],choices=[]
@@ -158,6 +159,31 @@ function updateButtons(){
   $('pause').innerHTML=paused?icon('play')+'Play motion':icon('pause')+'Pause motion'
   $('stay').classList.toggle('on',stay)
   $('pause').classList.toggle('on',paused)
+  updateMillCue()
+}
+function updateMillCue(){
+  const visible=slides[cue].id===2&&!loading
+  $('millCue').hidden=!visible
+  if(!visible)return
+  const [sails,water]=tracks
+  const waterStill=paused||water.held
+  const label=waterStill?'Play water only':sails.held?'Start the sails':'Stop the sails'
+  const hint=waterStill?'Keep the sails still.':sails.held?'Water keeps moving.':'Watch the water.'
+  $('sailDemo').innerHTML=icon(waterStill||sails.held?'play':'pause')+label
+  if($('waterHint').textContent!==hint)$('waterHint').textContent=hint
+  $('sailDemo').classList.toggle('invite',!triedSails&&!waterStill&&!sails.held&&!panel)
+}
+$('sailDemo').onclick=()=>{
+  if(loading||slides[cue].id!==2)return
+  const [sails,water]=tracks
+  if(!triedSails&&!panel)$('clockToggle').classList.toggle('invite',true)
+  triedSails=true
+  if(paused||water.held){
+    // Play water only is an explicit opt-in when motion starts paused.
+    advance()
+    holdTrack(sails,true)
+    edit(water,false)
+  }else edit(sails,!sails.held)
 }
 function selectSlide(){
   const s=slides[cue]
@@ -186,6 +212,8 @@ function setPanel(value){
   $('deck').classList.toggle('open',panel)
   $('clockToggle').classList.toggle('on',panel)
   $('clockToggle').setAttribute('aria-expanded',String(panel))
+  $('clockToggle').classList.toggle('invite',false)
+  updateMillCue()
   resizePanel()
   draw()
 }
@@ -313,6 +341,8 @@ async function load(i){
 async function go(index){
   const id=++version, i=requested=(index%total+total)%total
   loading=true
+  $('millCue').hidden=true
+  $('clockToggle').classList.toggle('invite',false)
   cancel()
   try{
     if(!engine)engine=await localAsset(book.engine)
@@ -325,8 +355,8 @@ async function go(index){
     lastPose=null
     selectSlide()
     buildTracks()
-    updateButtons()
     loading=false
+    updateButtons()
     stamp=performance.now()
     draw()
     $('poster').hidden=true
@@ -365,6 +395,7 @@ function toggleMotion(){
 function reset(){
   advance()
   for(const t of tracks){t.sample=0;holdTrack(t,false)}
+  updateMillCue()
   elapsed=0
   draw()
 }
