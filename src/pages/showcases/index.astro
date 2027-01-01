@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import WorkshopLake from "../../components/WorkshopLake.astro";
+import TopicDiagram from "../../components/TopicDiagram.astro";
 import edition from "../../data/phasepaint.json";
 import { getShowcases, snapshotStops } from "../../lib/showcases";
 import "../../styles/showcases.css";
@@ -45,7 +45,7 @@ const description =
         <h1 class="page-title">Showcases</h1>
         <p>{description}</p>
       </div>
-      <a href="/map/">Map of the workshop <span aria-hidden="true">↗</span></a>
+      <a href="/map/">Topic map <span aria-hidden="true">↗</span></a>
     </header>
     <div
       class="showcase-filters"
@@ -321,17 +321,13 @@ const description =
     }
     <section class="showcase-overview" aria-labelledby="gallery-map">
       <header>
-        <h2 id="gallery-map">Map of the workshop</h2>
-        <p>
-          Pick an island to find the projects and notes behind these works.
-          Start at the mill for the river spa or visit the studio for the
-          paintings.
-        </p>
+        <h2 id="gallery-map">Topic map</h2>
+        <p>Choose a topic to find the projects and notes behind these works.</p>
         <a href="/map/"
           >Explore all the work <span aria-hidden="true">→</span></a
         >
       </header>
-      <WorkshopLake />
+      <TopicDiagram />
     </section>
     <details class="showcase-credits">
       <summary>Artwork and licences</summary>

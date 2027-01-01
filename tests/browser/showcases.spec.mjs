@@ -30,7 +30,7 @@ test("filters preserve direct links, including every note-bound experiment", asy
   await expect(page.locator("#snapshot a")).toHaveCount(4);
   await expect(page.locator("#studio")).toBeHidden();
   const map = page.locator(".showcase-overview");
-  await expect(map.locator('a[href^="/map/#place-"]')).toHaveCount(6);
+  await expect(map.locator('a[href^="/map/#topic-"]')).toHaveCount(6);
   await expect(map.locator('a[href="/map/"]')).toBeVisible();
   await expect(page.locator("#workshop")).toBeVisible();
   await expect(page.locator("#night-mail")).toContainText("WebGL2");

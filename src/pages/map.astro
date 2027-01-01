@@ -2,14 +2,14 @@
 import { getCollection } from "astro:content";
 
 import SystemsAtlas from "../components/SystemsAtlas.astro";
-import WorkshopMap from "../components/WorkshopMap.astro";
+import TopicMap from "../components/TopicMap.astro";
 import { knowledgeClusters } from "../data/knowledge-clusters";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { buildKnowledgeGraph } from "../lib/knowledge-map";
 import { getShowcases } from "../lib/showcases";
 import { buildSystemsAtlas } from "../lib/systems-atlas";
 import "../styles/systems-atlas.css";
-import "../styles/workshop-map.css";
+import "../styles/topic-map.css";
 
 export const prerender = true;
 
@@ -27,48 +27,44 @@ const projectCount = graph.nodes.filter(
 ---
 
 <BaseLayout
-  title="Map of the workshop"
-  description="Explore Kotona’s paintings, experiments, projects and notes by island. The systems atlas traces their architecture and working history."
+  title="Topic map"
+  description="Explore Kotona’s paintings, experiments, projects and notes by topic. The systems atlas traces their architecture and working history."
   breadcrumbs={[
     { name: "Home", path: "/" },
-    { name: "Map of the workshop", path: "/map/" },
+    { name: "Topic map", path: "/map/" },
   ]}
 >
-  <section class="page-intro atlas-intro workshop-intro">
+  <section class="page-intro atlas-intro topic-intro">
     <div>
       <p class="eyebrow">
         <a href="/showcases/">{showcases.length} showcases</a> ·
         <a href="/projects/">{projectCount} projects</a> ·
         <a href="/notes/">{graph.nodes.length - projectCount} notes</a>
       </p>
-      <h1 class="page-title">Map of the workshop</h1>
+      <h1 class="page-title">Topic map</h1>
       <p class="page-copy">
-        Pick an island to see what I’ve made there. Dotted lines connect related
-        notes and projects.
+        Choose a topic to browse. Thicker lines mean more cross-references.
       </p>
     </div>
     <div class="atlas-intro-side">
       <a href="#systems">Skip to the systems atlas ↓</a>
     </div>
   </section>
-  <section
-    class="page-section atlas-page-section"
-    aria-label="Workshop islands"
-  >
-    <WorkshopMap graph={graph} showcases={showcases} atlas={atlas} />
+  <section class="page-section atlas-page-section" aria-label="Work by topic">
+    <TopicMap graph={graph} showcases={showcases} atlas={atlas} />
   </section>
   <section
     id="systems"
     class="page-section atlas-page-section"
     aria-label="Systems atlas"
   >
-    <header class="workshop-atlas-heading">
+    <header class="topic-atlas-heading">
       <h2>Systems atlas</h2>
       <p class="page-copy">
         Follow a project into its tools, interfaces and working notes. Each
         connection shows what’s documented, proposed or historical.
       </p>
-      <a href="#workshop-map">Back to the islands ↑</a>
+      <a href="#topics">Back to topics ↑</a>
     </header>
     <SystemsAtlas atlas={atlas} />
   </section>

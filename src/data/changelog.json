@@ -1,9 +1,9 @@
 [
   {
     "date": "2027-01-01",
-    "entry": "A map of the workshop",
+    "entry": "A topic map for the collection",
     "href": "/map/",
-    "summary": "Six islands collect the published notes, projects and showcases. The systems atlas still traces their dependencies. The front page runs a painting, and the river spa and harbour notes now let you change the time."
+    "summary": "The map groups notes, projects and showcases by topic. Line weight shows how often notes and projects link across topics. The systems atlas still traces their dependencies. The front page runs a painting, and the river spa and harbour notes now let you change the time."
   },
   {
     "date": "2026-09-28",
