@@ -29,7 +29,7 @@
     "test:worker": "node scripts/worker-smoke.mjs",
     "test:retrieval": "node scripts/retrieval-eval.mjs",
     "test:browser": "playwright test",
-    "format": "prettier --check . || (prettier --write src/lib/exhibits/porstua.js src/data/exhibits/porstua.json src/lib/porstua-score.js scripts/generate-porstua.mjs src/components/Porstua.astro src/lib/porstua-player.ts src/styles/porstua.css src/content/notes/porstua-a-phone-for-the-kitchen.mdx src/lib/showcases.ts src/components/ReproduceExhibit.astro scripts/reproduce-exhibit.mjs tests/exhibit-reproduction.test.mjs tests/browser/exhibit-reproduction.spec.mjs tests/porstua.test.mjs tests/browser/porstua.spec.mjs && git diff -U1; exit 1)",
+    "format": "prettier --check .",
     "format:write": "prettier --write .",
     "generate:porstua": "node scripts/generate-porstua.mjs",
     "generate:og": "node scripts/generate-og-images.mjs",

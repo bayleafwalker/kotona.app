@@ -22,7 +22,7 @@ export function porstuaScore() {
           if (i >= 0 && i < width) dots.add(1720 * row + i);
         }
       }
-      draw(line, (tau * frame) / periods[clock], frame);
+      draw(line, (tau * frame) / periods[clock]);
       const runs = [];
       for (const dot of [...dots].sort((a, b) => a - b)) {
         if (runs.at(-1) === dot) runs[runs.length - 1]++;
@@ -80,7 +80,7 @@ export function porstuaScore() {
     }
   });
 
-  // A decorative level meter. The final held pose masks it until Answer.
+  // A decorative level meter. The final held pose masks it until Join.
   paint(4, 0xff92d8ff, (line, phase) => {
     for (let i = 0; i < 28; i++) {
       const signal = Math.sin(phase * 3 + i * 0.8) + Math.cos(phase + i / 2);
@@ -88,8 +88,8 @@ export function porstuaScore() {
       for (let h = -half; h <= half; h++) line(146 + i * 5, 194 + h, 3);
     }
   });
-  paint(0, 0xff000000, (line, phase, frame) => {
-    if (frame) return;
+  paint(0, 0xff000000, (line, phase) => {
+    if (phase !== 0) return;
     for (let y = 176; y <= 212; y++) line(145, y, 141);
   });
 

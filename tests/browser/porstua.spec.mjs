@@ -17,12 +17,6 @@ test("a call, a dark screen and a dated bulletin", async ({ page }, info) => {
   await expect(scene.getByLabel("Play painting")).toBeVisible();
   await expect(state).toContainText("17:00 · Coffee?");
   await scene.screenshot({ path: info.outputPath("coffee.png") });
-  globalThis.console.log(
-    "Porstua-coffee " +
-      (await scene.screenshot({ type: "jpeg", quality: 72 })).toString(
-        "base64",
-      ),
-  );
   await next.click();
   await expect(state).toContainText("17:04 · Two kitchens");
   await expect(plate).toBeVisible();
@@ -42,12 +36,6 @@ test("a call, a dark screen and a dated bulletin", async ({ page }, info) => {
   await expect(scene.locator(".bulletin")).toHaveText("North bridge closed");
   await expect(scene.locator(".detail")).toHaveText("Received 17:16");
   await scene.screenshot({ path: info.outputPath("last-received.png") });
-  globalThis.console.log(
-    "Porstua-last-received " +
-      (await scene.screenshot({ type: "jpeg", quality: 72 })).toString(
-        "base64",
-      ),
-  );
   await next.click();
   await expect(scene.locator(".bulletin")).toHaveText("North bridge reopened");
   await expect(state).toContainText("Received 17:41");
@@ -82,12 +70,6 @@ test("phone keys work with reduced motion and a missing player", async ({
     true,
   );
   await scene.screenshot({ path: info.outputPath("phone.png") });
-  globalThis.console.log(
-    "Porstua-phone " +
-      (await scene.screenshot({ type: "jpeg", quality: 72 })).toString(
-        "base64",
-      ),
-  );
   await key("Coffee").click();
   await expect(scene.getByRole("status")).toContainText("Coffee?");
 });
