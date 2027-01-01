@@ -31,11 +31,17 @@ test("an unanswered invitation expires even when the painting is paused", () => 
 
 test("the pinned Phaseblood engine accepts the kitchen score", async () => {
   const { bytes } = porstuaScore();
-  const url = new URL("../public/phasepaint/" + edition.engine.path, import.meta.url);
-  const { instance } = await globalThis.WebAssembly.instantiate(await readFile(url));
+  const url = new URL(
+    "../public/phasepaint/" + edition.engine.path,
+    import.meta.url,
+  );
+  const { instance } = await globalThis.WebAssembly.instantiate(
+    await readFile(url),
+  );
   const engine = instance.exports;
   engine.__wasm_call_ctors?.();
-  const base = engine.memory.grow(Math.ceil((bytes.length + 2048) / 65536)) * 65536;
+  const base =
+    engine.memory.grow(Math.ceil((bytes.length + 2048) / 65536)) * 65536;
   const table = base + Math.ceil(bytes.length / 8) * 8;
   new Uint8Array(engine.memory.buffer, base, bytes.length).set(bytes);
   const valid = () => engine.program_index(base, bytes.length / 4, table, 129);

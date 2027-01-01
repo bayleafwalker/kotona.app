@@ -61,7 +61,9 @@ export function tune(root: HTMLElement) {
         if (!response.ok) return fallback();
         const work = await response.json();
         book = { engine: edition.engine, works: [work] };
-        worker = new Worker("/phasepaint/" + edition.worker, { type: "module" });
+        worker = new Worker("/phasepaint/" + edition.worker, {
+          type: "module",
+        });
         worker.onerror = fallback;
       }
       const request = revision;

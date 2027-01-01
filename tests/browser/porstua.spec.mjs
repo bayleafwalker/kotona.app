@@ -78,7 +78,9 @@ test("phone keys work with reduced motion and a missing player", async ({
   await key("Radio").click();
   await expect(scene.locator(".bulletin")).toBeVisible();
   await expect(scene.locator("img")).toBeVisible();
-  expect(await scene.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(await scene.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
   await scene.screenshot({ path: info.outputPath("phone.png") });
   globalThis.console.log(
     "Porstua-phone " +
@@ -101,7 +103,9 @@ test("without scripting the concept and written exercise survive", async ({
     await expect(scene.locator("img")).toBeVisible();
     await expect(scene.getByRole("button")).toHaveCount(0);
     await expect(scene).toContainText("Fictional exercise");
-    await expect(page.locator("article")).toContainText("I need a new bulletin");
+    await expect(page.locator("article")).toContainText(
+      "I need a new bulletin",
+    );
   } finally {
     await page.close();
   }

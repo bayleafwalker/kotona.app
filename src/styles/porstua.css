@@ -84,7 +84,12 @@
   inset: 69% auto auto 68%;
   width: 4.3%;
   aspect-ratio: 1;
-  background: radial-gradient(circle, #4a2d18 23%, #777052 32%, transparent 72%);
+  background: radial-gradient(
+    circle,
+    #4a2d18 23%,
+    #777052 32%,
+    transparent 72%
+  );
 }
 
 .porstua button {
