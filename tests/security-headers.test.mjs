@@ -42,8 +42,9 @@ test("static asset headers match the non-CSP middleware policy", async () => {
     "utf8",
   );
   const blocks = source.trimEnd().split("\n\n");
-  assert.equal(blocks.length, 8);
-  const [global, painting, brush, rain, fire, talk, guide, lake] = blocks;
+  assert.equal(blocks.length, 9);
+  const [global, painting, brush, rain, fire, talk, diagram, guide, lake] =
+    blocks;
   const [rule, ...lines] = global.split("\n");
   assert.deepEqual(painting.split("\n"), [
     "/paintings/river-hours/",
@@ -70,6 +71,14 @@ test("static asset headers match the non-CSP middleware policy", async () => {
     "  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
     "/phasepaint/assets/*",
     "  Cache-Control: public, max-age=31536000, immutable",
+  ]);
+  assert.deepEqual(diagram.split("\n"), [
+    "/which-letter/*",
+    talk.split("\n")[1],
+    "/which-letter/counter-*",
+    talk.split("\n")[3],
+    "/which-letter/life-*",
+    talk.split("\n")[3],
   ]);
   assert.deepEqual(guide.split("\n"), [
     "/how-phasepaint-works/*",

@@ -1,9 +1,19 @@
 import { test, expect } from "@playwright/test";
+import { URL } from "node:url";
 
 const project = "/projects/phasepaint/";
 const note = "/notes/what-keeps-moving-when-the-slide-changes/";
 const talk = "/phasepaint/";
 const picture = (canvas) => canvas.evaluate((c) => c.toDataURL());
+async function posterPixels(img) {
+  img.loading = "eager";
+  await img.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  canvas.getContext("2d").drawImage(img, 0, 0);
+  return canvas.toDataURL();
+}
 const count = (canvas) =>
   canvas.evaluate((c) => {
     const ctx = c.getContext("2d");
@@ -141,7 +151,7 @@ test("the project can hold the ferry and pass the remaining motion to the talk",
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(project);
-  const study = page.locator("phasepaint-figure");
+  const study = page.locator("#last-ferry");
   await study.scrollIntoViewIfNeeded();
   const frame = study.locator("canvas");
   await expect(frame).toBeVisible();
@@ -160,6 +170,108 @@ test("the project can hold the ferry and pass the remaining motion to the talk",
   await page.locator("#next").click();
   await expect(page.locator("h1")).toHaveText("Where does the light go?");
   await expect(page.getByRole("slider")).toHaveValue(position);
+});
+
+test("the project and diagram share the exact first pickup and a reader's new view", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  const media = [];
+  page.on("request", (r) => {
+    if (/\.(wasm|qfp\.gz)$/.test(r.url()))
+      media.push(new URL(r.url()).pathname);
+  });
+  await page.goto(project);
+  const figure = page.locator("#evening-post");
+  await figure.scrollIntoViewIfNeeded();
+  const frame = figure.locator("canvas");
+  await expect(frame).toBeVisible();
+  expect(media.some((s) => s.startsWith("/which-letter/counter-"))).toBe(true);
+  const engines = media.filter((s) => s.endsWith(".wasm"));
+  expect(engines.length).toBeGreaterThan(0);
+  expect(engines.every((s) => s.startsWith("/phasepaint/assets/life-"))).toBe(
+    true,
+  );
+  const first = await picture(frame);
+  const poster = await figure.locator("img").evaluate(posterPixels);
+  expect(first).toBe(poster);
+  const slider = figure.getByRole("slider", { name: "Upper belt position" });
+  await expect(slider).toHaveValue("14");
+  await slider.fill("168");
+  await expect(figure.locator(".reading")).toHaveText("Pick 8 of 8");
+  const aligned = await picture(frame);
+  expect(aligned).not.toBe(first);
+  await expect(figure.locator(".visit")).toHaveAttribute(
+    "href",
+    "/which-letter/#first/p0.168h.14h",
+  );
+  await figure.locator(".visit").click();
+  const canvas = page.locator('canvas[data-work="counter"]');
+  await expect(canvas).toBeVisible();
+  expect(await picture(canvas)).toBe(aligned);
+  await expect(page.locator(".reading")).toHaveText([
+    "Pick 8 of 8",
+    "B8 first",
+  ]);
+  await page.getByLabel("upper belt position").fill("14");
+  await expect(page.locator(".reading")).toHaveText(["B1 first", "B8 first"]);
+  expect(await picture(canvas)).toBe(first);
+  await expect(page.locator("#next")).toBeInViewport();
+  await page.locator("#chapters").click();
+  await page.getByRole("button", { name: "Inside the talk" }).click();
+  await page.locator(".snapshot summary").click();
+  await expect(page.locator(".snapshot")).toContainText(
+    "ordinary-b1, priority-b8",
+  );
+  await page.getByRole("button", { name: "Handout" }).click();
+  await expect(page.locator("#handout article")).toHaveCount(4);
+  expect(await picture(page.locator("#handout canvas").nth(1))).toBe(first);
+  expect(await picture(page.locator("#handout canvas").last())).toBe(aligned);
+});
+
+test("an explicit play moves only the upper belt and the last position replays", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(project + "#evening-post");
+  const figure = page.locator("#evening-post");
+  const input = figure.getByRole("slider");
+  await expect(input).toHaveValue("14");
+  await input.fill("175");
+  await figure.getByRole("button", { name: "Replay upper belt" }).click();
+  await expect(figure.locator(".visit")).toHaveAttribute(
+    "href",
+    /^\/which-letter\/#first\/0\.\d+\.14h$/,
+  );
+  await expect
+    .poll(async () => Number(await input.inputValue()))
+    .toBeGreaterThan(0);
+  await figure.getByRole("button", { name: "Pause upper belt" }).click();
+  await expect(figure.locator(".visit")).toHaveAttribute(
+    "href",
+    /^\/which-letter\/#first\/0\.\d+h\.14h$/,
+  );
+  await expect(
+    figure.getByRole("button", { name: "Play upper belt" }),
+  ).toBeVisible();
+});
+
+test("the poster and link survive a missing compact drawing", async ({
+  page,
+}) => {
+  await page.route("**/which-letter/counter-*.qfp.gz", (route) =>
+    route.abort(),
+  );
+  await page.goto(project + "#evening-post");
+  const figure = page.locator("#evening-post");
+  await expect(figure.locator(".problem")).toBeVisible();
+  await expect(figure.locator("img")).toBeVisible();
+  await expect(figure.locator(".strip")).toBeHidden();
+  await expect(figure.locator(".visit")).toHaveAttribute(
+    "href",
+    "/which-letter/#first",
+  );
 });
 
 test("direct links load one program, and visiting every slide reuses the same engine", async ({
@@ -239,7 +351,7 @@ test("a missing engine leaves the article readable and the static picture linked
     route.abort(),
   );
   await page.goto(project);
-  const study = page.locator("phasepaint-figure");
+  const study = page.locator("#last-ferry");
   await study.scrollIntoViewIfNeeded();
   await expect(study.locator(".problem")).toBeVisible();
   await expect(study.locator("img")).toBeVisible();
@@ -281,6 +393,28 @@ test("the optional editor binds a second recording to the same rack", async ({
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
+  test("the orange letter remains visible and the explanation is readable", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(project + "#evening-post");
+    const figure = page.locator("#evening-post");
+    await expect(figure.locator("img")).toBeVisible();
+    const poster = await figure.locator("img").evaluate(posterPixels);
+    await figure.locator(".visit").click();
+    const cover = page.locator("#poster");
+    await expect(cover).toBeVisible();
+    expect(await cover.evaluate(posterPixels)).toBe(poster);
+    await expect(page.locator("main :is(h1,h2):visible")).toHaveCount(4);
+    await expect(page.locator(".transcript p").last()).toContainText(
+      "171 samples",
+    );
+    await expect(page.locator("button:visible")).toHaveCount(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(320);
+  });
   test("the poster and transcript still work", async ({ page }) => {
     await page.goto(note);
     const study = page.locator("phasepaint-figure");

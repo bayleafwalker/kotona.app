@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111831">
+<title>Which letter went first? · Phasepaint Present</title>
+<meta name="description" content="Follow the orange envelope through two real queue runs. Both produced identical counter files. Can you spot the difference?">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20viewBox%3D%220%200%2032%2024%22%20fill%3D%22%23ffda88%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M1%2015h30v2h-2v2H5v-2H1zM4%2013V8h4V4h6V0h4v4h6v4h4v5h-3v-3h-3v3h-3v-3h-3v3h-3v-3h-3v3H7v-3H6v3z%22%2F%3E%3Cpath%20fill%3D%22%2379cec7%22%20d%3D%22M1%2021h7v2H1zm10%200h12v2H11zm15%200h5v2h-5z%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="stage.css">
+</head>
+<body>
+<div class="page">
+<header>
+  <a id="brand" href="#watch" aria-label="Phasepaint Present, start of the talk"><svg aria-hidden="true" viewBox="0 0 32 24" fill="currentColor" shape-rendering="crispEdges"><path d="M1 15h30v2h-2v2H5v-2H1zM4 13V8h4V4h6V0h4v4h6v4h4v5h-3v-3h-3v3h-3v-3h-3v3h-3v-3h-3v3H7v-3H6v3z"/><path fill="#79cec7" d="M1 21h7v2H1zm10 0h12v2H11zm15 0h5v2h-5z"/></svg>Phasepaint<span>Present</span></a>
+  <button type="button" class="quiet" id="inside" title="Inside this talk">Inside the talk</button>
+  <div class="tools">
+    <button id="pause" aria-label="Pause all motion" title="Pause all motion (space)"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14m6-14v14"/></svg><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16l13-8z"/></svg><span>Pause all</span></button>
+    <button id="share" aria-label="Copy link to this view" title="Copy link to this view"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11H6a3 3 0 0 0-3 3v4a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-4a3 3 0 0 0-3-3h-2M12 15V3m-4 4 4-4 4 4"/></svg><span>Copy link</span></button>
+    <button id="full" aria-label="Enter fullscreen" title="Enter fullscreen"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+    <button id="chapters" aria-label="Show slides" title="Show slides"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14M5 12h14M5 19h14"/></svg></button>
+  </div>
+</header>
+<main>
+  <figure>
+    <div class="mat">
+      <img id="poster" src="data:image/webp;base64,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" alt="First pickup on each belt. The upper belt took white envelope 1. The lower belt took orange envelope 8." />
+      
+      <canvas hidden role="img"></canvas>
+    </div>
+    <figcaption>
+      <span id="credit">The evening post</span>
+      
+    </figcaption>
+  </figure>
+  <section class="story" aria-labelledby="heading">
+    <div aria-live="polite" aria-atomic="true">
+      <p class="chapter" id="chapter"></p>
+      <h1 id="heading" dir="auto">Which letter went first?</h1>
+      <p class="body" id="body" dir="auto">Eight letters enter queue B in order. Watch the orange one, B8. We slowed two recorded runs down to one pickup at a time.</p>
+    </div>
+    <div id="actions"></div>
+  </section>
+  <p id="fail" role="alert" hidden>The painting couldn’t open. Check the connection or try a browser with WebAssembly and gzip support. <button id="retry">Try again</button></p>
+  <div class="transcript">
+    <p>Reading view · Enable JavaScript for motion and controls.</p>
+    <h2 dir="auto">B8 jumps the line.</h2><p dir="auto">The upper belt sent the oldest letter, B1, first. On the lower belt we gave B8 priority. Try moving just one belt.</p><h2 dir="auto">Who came last?</h2><p dir="auto">B8 came last above and B7 below. Drag the slider back through the pickups. Each cream envelope moved back one place.</p><h2 dir="auto">Last and first.</h2><p dir="auto">Here B8’s two pickups line up. All eight counters matched at every one of 171 samples. The files were identical. The event logs kept the order.</p>
+  </div>
+</main>
+<nav aria-label="Slide navigation">
+  <button id="prev" title="Previous slide (left arrow)" aria-label="Previous slide"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+  <span id="count"></span>
+  <div id="route"></div>
+  <button id="next" title="Next slide (right arrow)">Next <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</nav>
+</div>
+<output class="toast" id="notice" hidden></output>
+<dialog id="panel" aria-labelledby="dialogTitle"><div class="top"><h2 id="dialogTitle"></h2><form method="dialog"><button aria-label="Close"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div><div id="panelBody"></div></dialog>
+<script type="application/json" id="book">{"title":"Which letter went first?","description":"Follow the orange envelope through two real queue runs. Both produced identical counter files. Can you spot the difference?","slides":[{"id":"watch","work":"counter","chapter":"The evening post","title":"Which letter went first?","body":"Eight letters enter queue B in order. Watch the orange one, B8. We slowed two recorded runs down to one pickup at a time.","vector":[[0,true],[0,true]],"controls":[{"name":"Both belts","tracks":[0,1],"cue":0,"cueLabel":"Back to the start","startLabel":"Watch both belts"}]},{"id":"first","work":"counter","chapter":"Record 21","title":"B8 jumps the line.","body":"The upper belt sent the oldest letter, B1, first. On the lower belt we gave B8 priority. Try moving just one belt.","vector":[[14,false],[14,false]],"controls":[{"tracks":[0]},{"tracks":[1]}]},{"id":"last","work":"counter","chapter":"The last pickup","title":"Who came last?","body":"B8 came last above and B7 below. Drag the slider back through the pickups. Each cream envelope moved back one place.","vector":[[168,false],[168,false]],"controls":[{"name":"Both belts","tracks":[0,1],"cue":0,"cueLabel":"Back to the start","startLabel":"Watch both belts"}]},{"id":"evidence","work":"counter","chapter":"What the counters missed","title":"Last and first.","body":"Here B8’s two pickups line up. All eight counters matched at every one of 171 samples. The files were identical. The event logs kept the order.","vector":[[168,false],[14,false]],"controls":[{"tracks":[0]},{"tracks":[1]}]}],"works":[{"id":"counter","title":"The evening post","alt":"Two belts carry letters 1 to 8 from right to left beside a river at sunset. Orange letter 8 starts at the back of each line.","tracks":[{"name":"upper belt","rate":16,"max":175,"denominator":176,"finite":true,"marks":[[0,"Pick 1 of 8"],[22,"Pick 2 of 8"],[44,"Pick 3 of 8"],[66,"Pick 4 of 8"],[88,"Pick 5 of 8"],[110,"Pick 6 of 8"],[132,"Pick 7 of 8"],[154,"Pick 8 of 8"]],"event":"ordinary-b1","result":"B1 first"},{"name":"lower belt","rate":16,"max":175,"denominator":176,"finite":true,"marks":[[0,"Pick 1 of 8"],[22,"Pick 2 of 8"],[44,"Pick 3 of 8"],[66,"Pick 4 of 8"],[88,"Pick 5 of 8"],[110,"Pick 6 of 8"],[132,"Pick 7 of 8"],[154,"Pick 8 of 8"]],"event":"priority-b8","result":"B8 first"}],"program":{"path":"counter-da79a28bffacb608.qfp.gz","size":12721,"sha":"da79a28bffacb60868c9f88c1cdc855b0ff1cc9dc58f5a2cf3d8d59d7d540f9f","raw":541584},"width":272,"height":136,"hz":144}],"engine":{"path":"life-b5edf1ea6727109d.wasm","size":11970,"sha":"b5edf1ea6727109d742f1483c7891cdecf383373302d6b1e1e2f62bad01da98b"}}</script>
+<script type="module" src="play.js"></script>
+</body></html>

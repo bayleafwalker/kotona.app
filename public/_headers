@@ -28,6 +28,13 @@
 /phasepaint/assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+/which-letter/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+/which-letter/counter-*
+  Cache-Control: public, max-age=31536000, immutable
+/which-letter/life-*
+  Cache-Control: public, max-age=31536000, immutable
+
 /how-phasepaint-works/*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
   Cache-Control: public, max-age=0, must-revalidate

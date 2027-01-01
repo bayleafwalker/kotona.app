@@ -6,8 +6,8 @@ published: 2026-12-28
 lastRevised: 2027-01-01
 lastVerified: 2027-01-01
 revisionSummary: >-
-  Explore a windmill in nine animated slides or take the ferry talk, editor and
-  three editable projects offline.
+  Follow an orange envelope through two recorded runs and take the four-slide
+  diagram, its editor and the six-file website offline.
 draft: false
 project: phasepaint
 kind: engineering
@@ -49,6 +49,8 @@ evidence:
       href: /how-phasepaint-works/
     - label: Open the seven-slide Phasepaint talk
       href: /phasepaint/
+    - label: Compare two recorded pickup orders
+      href: /which-letter/
     - label: Inspect the source of the hosted edition
       href: https://github.com/bayleafwalker/phasepaint/tree/91b59151e034393b46784fa2d73382149e7c5a4f/present/stage
     - label: Watch Last Ferry on its own
@@ -78,6 +80,7 @@ evidence:
 ---
 
 import PassingLight from "../../components/PassingLight.astro";
+import PhasepaintFigure from "../../components/PhasepaintFigure.astro";
 import RiverControls from "../../components/RiverControls.astro";
 
 ## Experience
@@ -97,6 +100,21 @@ The [living diagram](/phasepaint/#split) follows one envelope through two
 possible histories. In one the sorting office recovers a fraction of a second
 earlier. Choose **Compare outcomes**, then run the two paths separately. A
 picture of the final counts would have missed the whole story.
+
+### Which letter went first?
+
+Look in the two windows under the letter B. The upper belt took the oldest
+envelope first. On the lower belt I gave the orange letter priority. Drag the
+slider until the two orange envelopes line up. How many other letters had to
+move back a place?
+
+<PhasepaintFigure work="counter" />
+
+[Watch both belts from the start](/which-letter/). The four slides slow down two
+recorded runs of the sorting office. All eight counters matched at every one of
+171 samples. The
+[event logs](https://github.com/bayleafwalker/phasepaint/tree/c8c558cc143819191f91cda5e19849126cd2990a/experiments/materials/event/posix)
+kept the order of the letters.
 
 ### Two living paintings in 4K
 
@@ -168,6 +186,19 @@ editor**. You can print, edit and export without a connection.
 
 The **Website ZIP** includes the player. Unzip it on a static host and send a
 link. The visitor needs a browser with WebAssembly and gzip decompression.
+
+### Put the orange letter in flight
+
+[Download the diagram and editor (142 kB ZIP)](https://github.com/bayleafwalker/phasepaint/releases/download/present-evening-post-2027-01-01.2/Which-letter.zip).
+Open its `Editor.html` and go to slide two. Drag the lower slider until B8 is
+above the tug. Choose **Inside the talk → Make a copy**, change the caption and
+add a slide. Save the project to keep that moment.
+
+The
+[six-file website (34 kB ZIP)](https://github.com/bayleafwalker/phasepaint/releases/download/present-evening-post-2027-01-01.2/Website.zip)
+is the same export served here. It includes the player. Serve the six files from
+one directory and open `index.html`. If scripts are blocked, the first pickup
+and all four captions stay visible.
 
 ### Bring another painting
 
@@ -317,6 +348,13 @@ much energy this page alone used.
 Yes, for two short loops of the sorting rack. A lossless animated WebP at 57
 letters and another at 49 took 20,634 bytes together. The 25,477-byte scene lets
 a reader choose among 111 readings and pause the light separately.
+
+For [the orange envelope](/which-letter/), one eleven-second WebP took 26,052
+bytes. Three WebPs showing both belts moving and each belt held in turn took
+56,600 bytes. The four slides, player and reading view transferred 35,878 body
+bytes in
+[a local browser test](https://github.com/bayleafwalker/phasepaint/tree/073d6c6157cbdcd64d7f5afc4db0dd3228327c81/present/stage/counter/#would-a-movie-be-smaller).
+I can also stop either belt at a moment I didn't think to record.
 
 The ferry gave a different answer. A two-minute lossless WebP that kept each
 change took 548,606 bytes. The painting and the shared engine together took

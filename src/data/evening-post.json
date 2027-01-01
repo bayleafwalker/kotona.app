@@ -1,0 +1,65 @@
+{
+  "revision": "073d6c6157cbdcd64d7f5afc4db0dd3228327c81",
+  "index": "54f9a2f0d1b8951be6c0ed6338318b67450068134b6ed0c1487db5925b5ed0fb",
+  "poster": "a7107a850a3855ff1ce8149e5e57a304e6d84844fc23627643a49b8637e6350d",
+  "work": {
+    "id": "counter",
+    "title": "The evening post",
+    "alt": "Two belts carry letters 1 to 8 from right to left beside a river at sunset. Orange letter 8 starts at the back of each line.",
+    "tracks": [
+      {
+        "name": "upper belt",
+        "rate": 16,
+        "max": 175,
+        "denominator": 176,
+        "finite": true,
+        "marks": [
+          [0, "Pick 1 of 8"],
+          [22, "Pick 2 of 8"],
+          [44, "Pick 3 of 8"],
+          [66, "Pick 4 of 8"],
+          [88, "Pick 5 of 8"],
+          [110, "Pick 6 of 8"],
+          [132, "Pick 7 of 8"],
+          [154, "Pick 8 of 8"]
+        ],
+        "event": "ordinary-b1",
+        "result": "B1 first"
+      },
+      {
+        "name": "lower belt",
+        "rate": 16,
+        "max": 175,
+        "denominator": 176,
+        "finite": true,
+        "marks": [
+          [0, "Pick 1 of 8"],
+          [22, "Pick 2 of 8"],
+          [44, "Pick 3 of 8"],
+          [66, "Pick 4 of 8"],
+          [88, "Pick 5 of 8"],
+          [110, "Pick 6 of 8"],
+          [132, "Pick 7 of 8"],
+          [154, "Pick 8 of 8"]
+        ],
+        "event": "priority-b8",
+        "result": "B8 first"
+      }
+    ],
+    "program": {
+      "path": "counter-da79a28bffacb608.qfp.gz",
+      "size": 12721,
+      "sha": "da79a28bffacb60868c9f88c1cdc855b0ff1cc9dc58f5a2cf3d8d59d7d540f9f",
+      "raw": 541584
+    },
+    "width": 272,
+    "height": 136,
+    "hz": 144,
+    "start": {
+      "vector": [
+        [14, false],
+        [14, false]
+      ]
+    }
+  }
+}

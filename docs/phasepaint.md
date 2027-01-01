@@ -8,6 +8,39 @@ The [edition record](../src/data/phasepaint.json) pins the public source commit
 and the SHA-256 digest of the upstream manifest. Each file in the directory is
 covered by that manifest or is the manifest itself.
 
+## A six-file edition
+
+[Which letter went first?](https://kotona.app/which-letter/) is the
+[website export](https://github.com/bayleafwalker/phasepaint/releases/download/present-evening-post-2027-01-01.2/Website.zip)
+of
+[the four-slide source](https://github.com/bayleafwalker/phasepaint/tree/073d6c6157cbdcd64d7f5afc4db0dd3228327c81/present/stage/counter).
+The archive SHA-256 is
+`a21af25ce76a556a4ac4b5d04cc67cd1a99a4d43ee18ab63693a2d96b0c0761e`. The HTML,
+style sheet, portable player, notices, compressed drawing and WebAssembly engine
+live together in `public/which-letter/`. The site caches the two assets with
+content digests in their names for a year. The portable player matches the ferry
+edition’s offline script.
+
+The [project example](/projects/phasepaint/#evening-post) uses the existing
+figure worker and its engine under `/phasepaint/assets/`. The worker opens the
+compact program from `/which-letter/`. Both inputs start at 14/176. Moving the
+slider changes the upper belt alone. The presentation link carries both clock
+settings. The project keeps a 2,576-byte fallback PNG outside the six-file
+export. The talk carries a 2,296-byte lossless WebP in the HTML. With scripts
+disabled, both show the same pickup. The talk also shows all four captions.
+
+To update it, review the public release, verify its checksums and extract
+`Website.zip` into an empty directory. Compare every file with the export from
+the pinned upstream revision. Copy the reviewed folder explicitly. The
+[figure record](../src/data/evening-post.json) stores the public revision, the
+HTML and poster digests and the work from the exported book. Its `start.vector`
+comes from the slide named `first`. Render that pose with the upstream program
+reader and store a lossless PNG at `public/paintings/evening-post.png`. The
+browser test compares the decoded poster with the live frame. It then seeks to
+168/176 above and 14/176 below and compares that picture with the talk and its
+printed view. Check this route again with scripts disabled. The two static
+images must also match when decoded.
+
 ## What ships
 
 Phasepaint Present supplies the slides and clock inputs. Phasepaint Player opens

@@ -13,6 +13,7 @@ export default [
       "worker-configuration.d.ts",
       // Hashed, minified Phasepaint distribution. The edition test checks every asset.
       "public/phasepaint/assets/*.js",
+      "public/which-letter/play.js",
     ],
   },
   js.configs.recommended,
