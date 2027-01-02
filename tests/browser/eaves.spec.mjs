@@ -11,6 +11,11 @@ test("the portrait loads only its own painting and carries the pause preference 
   await expect(scene.locator("canvas")).toBeVisible({ timeout: 15000 });
   expect(requests).toContain("portrait.pp");
   expect(requests).not.toContain("canopy.pp");
+  expect((await scene.locator(".run").boundingBox()).y).toBeGreaterThanOrEqual(
+    (await scene.locator(".art").boundingBox()).y +
+      (await scene.locator(".art").boundingBox()).height -
+      1,
+  );
   await scene.locator(".run").click();
   await scene.locator(".open").click();
   await expect(page).toHaveURL(/\/showcases\/under-the-eaves\/$/);
@@ -39,4 +44,21 @@ test("the portrait remains a still link under reduced motion", async ({
     "href",
     "/showcases/under-the-eaves/",
   );
+});
+test("the note plays the street without controls and links to the interactive painting", async ({
+  page,
+}) => {
+  await page.goto("/notes/how-many-winds/");
+  const scene = page.locator("[data-eaves]");
+  await scene.scrollIntoViewIfNeeded();
+  await expect(scene.locator("button, input")).toHaveCount(0);
+  const canvas = scene.locator("canvas");
+  await expect(canvas).toBeVisible({ timeout: 15000 });
+  const frame = () => canvas.evaluate((c) => c.toDataURL());
+  const start = await frame();
+  await expect.poll(async () => (await frame()) !== start).toBe(true);
+  await page
+    .getByRole("link", { name: "Open Under the Eaves", exact: true })
+    .click();
+  await expect(page.locator(".gust")).toBeVisible();
 });
