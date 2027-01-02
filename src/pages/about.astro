@@ -1,4 +1,5 @@
 ---
+import Eaves from "../components/Eaves.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { getContactLinks, relatedSites, siteConfig } from "../site";
 
@@ -14,6 +15,7 @@ const profileSite = relatedSites.find((site) => site.id === "profile")!;
   <section class="page-intro">
     <p class="eyebrow">About</p>
     <h1 class="page-title">{siteConfig.profile.name}</h1>
+    <aside class="portrait-slot"><Eaves portrait /></aside>
 
     <p class="page-copy">
       I’m a solution analyst in Finland working on data platforms and
@@ -128,3 +130,26 @@ const profileSite = relatedSites.find((site) => site.id === "profile")!;
     }
   </section>
 </BaseLayout>
+<style>
+  .portrait-slot {
+    margin: 1rem 0;
+  }
+  .page-intro > .portrait-slot + .page-copy {
+    margin-top: 1.5rem;
+    color: var(--text);
+    font-size: 1.16rem;
+    line-height: 1.55;
+  }
+  @media (min-width: 801px) {
+    .page-intro > .portrait-slot {
+      grid-column: 1;
+      grid-row: 2 / span 2;
+      margin-top: 1.6rem;
+    }
+  }
+  @media (min-width: 1100px) {
+    .page-intro {
+      --margin-column: 228px;
+    }
+  }
+</style>

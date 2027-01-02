@@ -1,0 +1,64 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Eaves from "../../components/Eaves.astro";
+---
+
+<BaseLayout
+  title="Under the Eaves"
+  description="A living pixel portrait in Phasepaint. Catch a gust and watch the leaves, umbrella, rain and kimono respond."
+>
+  <article class="container lane">
+    <header>
+      <a href="/showcases/#under-the-eaves">All showcases</a><h1
+        class="page-title"
+      >
+        Under the Eaves
+      </h1>
+    </header>
+    <Eaves />
+    <div class="reading">
+      <p>
+        Choose <strong>Catch a gust</strong> and follow the two leaves on the road.
+        Try it again with Rain held still. The next gust blows the other way.
+      </p>
+      <p>
+        The weather repeats every 40 seconds. Releasing a control brings that
+        part of the picture back to the current weather. Pause applies across
+        Kotona.
+      </p>
+      <p>
+        I started with a photograph of myself in Japan. The street is an
+        AI-assisted pixel painting. The wind and the falling leaves are drawn
+        with <a href="/projects/phasepaint/">Phasepaint</a>.
+      </p>
+      <a href="/notes/how-many-winds/"
+        >Read the research note · How many winds does a street need?</a
+      >
+    </div>
+  </article>
+</BaseLayout>
+<style>
+  .lane {
+    max-width: 1080px;
+    padding-top: 2rem;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1.25rem;
+  }
+  header a {
+    font: 1rem var(--font-display);
+  }
+  h1.page-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin: 0.5rem 0 0;
+  }
+  .reading {
+    max-width: 40rem;
+    margin: 2rem auto;
+  }
+</style>

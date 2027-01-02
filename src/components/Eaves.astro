@@ -1,0 +1,319 @@
+---
+type Props = { portrait?: boolean };
+const { portrait = false } = Astro.props;
+const tracks = [
+  "Lantern",
+  "Ripples",
+  "Rain",
+  "Trees",
+  "Kimono",
+  "Leaves",
+  "Umbrella",
+];
+const alt = portrait
+  ? "Juha Huotari under a green umbrella, in pixel art"
+  : "Juha under an umbrella on a wet Japanese street. A lantern casts a long reflection under the autumn trees.";
+---
+
+<figure class:list={["eaves", { portrait }]} data-eaves>
+  <div class="art">
+    <img
+      src={portrait ? "/eaves/portrait.png" : "/eaves/lane.webp"}
+      alt={alt}
+      width={portrait ? 228 : 1536}
+      height={portrait ? 228 : 1024}
+    />
+    <canvas
+      hidden
+      width={portrait ? 228 : 1536}
+      height={portrait ? 228 : 1024}
+      aria-hidden="true"></canvas>
+    {
+      portrait && (
+        <a
+          class="open"
+          href="/showcases/under-the-eaves/"
+          aria-label="Open Under the Eaves, the full street scene"
+        />
+      )
+    }
+  </div>
+  <figcaption>
+    {
+      portrait && (
+        <span>
+          <a href="/showcases/under-the-eaves/">Under the Eaves</a> ·{" "}
+          <a href="/projects/phasepaint/">Phasepaint</a>
+        </span>
+      )
+    }
+    <div class="tools" hidden>
+      <button type="button" class="run">Play</button>
+      {
+        !portrait && (
+          <>
+            <button type="button" class="gust">
+              Catch a gust
+            </button>
+            <button type="button" class="full">
+              Fullscreen
+            </button>
+            <fieldset>
+              <legend>Let these parts move</legend>
+              {tracks.map((name) => (
+                <label>
+                  <input type="checkbox" checked />
+                  {name}
+                </label>
+              ))}
+            </fieldset>
+          </>
+        )
+      }
+    </div>
+    <span role="status"></span>
+  </figcaption>
+</figure>
+<script>
+  for (const figure of document.querySelectorAll<HTMLElement>("[data-eaves]")) {
+    const small = figure.classList.contains("portrait");
+    const canvas = figure.querySelector("canvas")!;
+    const ctx = canvas.getContext("2d", { alpha: false });
+    if (!ctx || !window.Worker || !window.IntersectionObserver) continue;
+    const tools = figure.querySelector<HTMLElement>(".tools")!;
+    const run = figure.querySelector<HTMLButtonElement>(".run")!;
+    const tracks = Array.from(figure.querySelectorAll("input"));
+    const status = figure.querySelector<HTMLElement>("[role=status]")!;
+    const playing = () => document.documentElement.dataset.motion === "play";
+    let visible = false,
+      busy = false,
+      failed = false,
+      refresh = false,
+      timer = 0,
+      last = 0,
+      clock = 0;
+    let worker: Worker | undefined;
+    const times = tracks.map(() => 0);
+    function fail() {
+      failed = true;
+      worker?.terminate();
+      tools.hidden = canvas.hidden = true;
+      status.textContent = "Still image";
+    }
+    function draw() {
+      clearTimeout(timer);
+      if (!visible || document.hidden || failed) return;
+      if (busy) {
+        refresh = true;
+        return;
+      }
+      if (!playing() && !worker) return;
+      try {
+        if (!worker) {
+          if (!small) status.textContent = "Loading the painting…";
+          worker = new Worker("/eaves/player.mjs", { type: "module" });
+          worker.onerror = fail;
+          worker.onmessage = ({ data }) => {
+            if (data.error) return fail();
+            const frame = new ImageData(
+              new Uint8ClampedArray(data.pixels.buffer),
+              canvas.width,
+              canvas.height,
+            );
+            ctx!.putImageData(frame, 0, 0);
+            if (canvas.hidden) last = 0;
+            canvas.hidden = false;
+            status.textContent = "";
+            busy = false;
+            if (refresh) {
+              refresh = false;
+              draw();
+            } else if (
+              playing() &&
+              (small || tracks.some((box) => box.checked))
+            )
+              timer = window.setTimeout(
+                draw,
+                Math.max(1, 1000 / 24 - (performance.now() - last)),
+              );
+          };
+        }
+        const now = performance.now();
+        if (playing() && last) clock += (now - last) * 0.024;
+        last = now;
+        const tick = Math.floor(clock);
+        tracks.forEach((box, i) => {
+          if (box.checked) times[i] = tick;
+        });
+        busy = true;
+        worker.postMessage({ small, tick, times });
+      } catch {
+        fail();
+      }
+    }
+    function update() {
+      last = 0;
+      run.textContent = playing() ? "Pause" : "Play";
+      run.setAttribute(
+        "aria-label",
+        playing() ? "Pause Kotona scenes" : "Play Kotona scenes",
+      );
+      draw();
+    }
+    const motion = (detail: string) =>
+      document.dispatchEvent(new CustomEvent("kotona-motion", { detail }));
+    run.onclick = () => motion(playing() ? "still" : "play");
+    const gust = figure.querySelector<HTMLButtonElement>(".gust");
+    if (gust)
+      gust.onclick = () => {
+        clock =
+          Math.floor(clock / 960) * 960 +
+          (clock % 960 < 368 || clock % 960 >= 866 ? 365 : 863);
+        last = 0;
+        if (!playing()) motion("play");
+        else draw();
+      };
+    const full = figure.querySelector<HTMLButtonElement>(".full");
+    if (full) {
+      full.hidden = !document.fullscreenEnabled;
+      full.onclick = () => {
+        if (document.fullscreenElement) void document.exitFullscreen();
+        else void figure.requestFullscreen();
+      };
+      document.addEventListener("fullscreenchange", () => {
+        full.textContent = document.fullscreenElement
+          ? "Exit fullscreen"
+          : "Fullscreen";
+      });
+    }
+    tools.hidden = false;
+    tools.addEventListener("change", update);
+    document.addEventListener("kotona-motion", update);
+    document.addEventListener("visibilitychange", update);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    }).observe(figure);
+    update();
+  }
+</script>
+<style>
+  .eaves {
+    margin: 0 auto;
+    width: min(100%, 1080px);
+    font: 0.92rem/1.45 var(--font-display);
+  }
+  .art {
+    position: relative;
+  }
+  img,
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  canvas,
+  .open {
+    position: absolute;
+    inset: 0;
+  }
+  .eaves [hidden] {
+    display: none;
+  }
+  .portrait {
+    width: min(100%, 228px);
+    font-size: 0.82rem;
+  }
+  .portrait canvas,
+  .portrait img {
+    image-rendering: pixelated;
+  }
+  .portrait .run {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    background: #111b;
+    color: white;
+    border: 1px solid #fff9;
+    font-size: 0.8rem;
+    padding: 0.25rem 0.68rem;
+  }
+  .portrait {
+    position: relative;
+  }
+  .portrait .tools {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    aspect-ratio: 1;
+    pointer-events: none;
+  }
+  .portrait .run {
+    pointer-events: auto;
+  }
+  figcaption {
+    margin-top: 0.65rem;
+  }
+  .tools,
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  fieldset {
+    border: none;
+    margin: 0 0 0 auto;
+    padding: 0;
+  }
+  legend {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  label,
+  button {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    min-height: 2.4rem;
+  }
+  input {
+    accent-color: var(--accent);
+    margin: 0;
+  }
+  button {
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    font: inherit;
+    border-radius: 2rem;
+    padding: 0.38rem 0.9rem;
+  }
+  button:hover {
+    border-color: var(--accent);
+  }
+  .gust {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .eaves:fullscreen {
+    background: var(--bg);
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    overflow: auto;
+  }
+  .eaves:fullscreen .art {
+    width: min(100vw, calc(150vh - 10rem));
+  }
+  @media (max-width: 1100px) {
+    fieldset {
+      width: 100%;
+    }
+  }
+</style>

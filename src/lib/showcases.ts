@@ -101,6 +101,16 @@ const works: Showcase[] = [
     noteId: "how-long-is-a-painting",
   },
   {
+    id: "under-the-eaves",
+    title: "Under the Eaves",
+    kind: "painting",
+    href: "/showcases/under-the-eaves/",
+    summary: "Catch a gust. Watch the rain turn and two leaves lift together.",
+    poster: "/eaves/poster.webp",
+    projectId: phasepaint,
+    noteId: "how-many-winds",
+  },
+  {
     id: "after-the-rain",
     title: "After the Rain",
     kind: "painting",
