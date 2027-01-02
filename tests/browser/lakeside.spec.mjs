@@ -150,3 +150,28 @@ test("the lake and technical identifiers stay inside narrow screens", async ({
     ).toBeLessThanOrEqual(width);
   }
 });
+
+test("search accepts shifted slash on a Finnish layout and leaves typing alone", async ({
+  page,
+}) => {
+  await page.goto("/about/");
+  const finder = page.locator("#finder");
+  const slash = {
+    key: "/",
+    code: "Digit7",
+    shiftKey: true,
+    bubbles: true,
+    cancelable: true,
+  };
+  await page.locator("body").dispatchEvent("keydown", { ...slash, key: "?" });
+  await expect(finder).toBeHidden();
+  await page.locator("body").dispatchEvent("keydown", slash);
+  await expect(finder.getByRole("searchbox")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await page.goto("/explore/");
+  const input = page.locator("input[name=knowledge-search]");
+  await input.focus();
+  await input.dispatchEvent("keydown", slash);
+  await expect(finder).toBeHidden();
+  await expect(input).toBeFocused();
+});
